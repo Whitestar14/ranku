@@ -152,6 +152,8 @@ export const InboxStashGrid = React.memo<{ ctrl: DockCtrl }>(({ ctrl }) => {
               scrollerClassName="h-full"
               align="center"
               contentClassName="px-4"
+              /* Survives the dock collapsing mid-drag and springing back. */
+              persistKey={`dock-${key}`}
             >
               {!isAllView && (
                 <button
@@ -215,7 +217,6 @@ export const InboxStashGrid = React.memo<{ ctrl: DockCtrl }>(({ ctrl }) => {
         onClose={closeItemMenu}
         actions={menuActions}
         triggerPoint={menu ? { x: menu.x, y: menu.y, anchor: "left" } : null}
-        separators="explicit"
         ariaLabel="Image actions"
       />
 

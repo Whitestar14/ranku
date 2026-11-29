@@ -9,14 +9,8 @@ import { useCellInteraction } from "@/hooks/useCellInteraction";
 import { useStore } from "@/store/useStore";
 import { widthForHeight } from "@/utils/ui";
 import { useTile } from "./tile/useTile";
-import {
-  DEFAULT_TIER_ROW_HEIGHT,
-  DEFAULT_TIER_CORNERS,
-  dropTint,
-  tierItemRadius,
-  tileStateShadow,
-  type TierCorners,
-} from "@/utils/boardStyle";
+import { DEFAULT_TIER_ROW_HEIGHT, dropTint } from "@/utils/boardStyle";
+import { TileSelectionRing } from "./tile/TileSelectionRing";
 
 interface TierItemProps {
   rowId: string;
@@ -25,7 +19,6 @@ interface TierItemProps {
   aspectRatio: string;
   /** Item rail height, so every tier row lines up. */
   height?: number;
-  corners?: TierCorners;
 }
 
 export const TierItem = React.memo(function TierItem({
@@ -34,7 +27,6 @@ export const TierItem = React.memo(function TierItem({
   item,
   aspectRatio,
   height = DEFAULT_TIER_ROW_HEIGHT,
-  corners = DEFAULT_TIER_CORNERS,
 }: TierItemProps) {
   const handleItemTransfer = useStore((s) => s.handleItemTransfer);
   const handleUpdateTierItem = useStore((s) => s.handleUpdateTierItem);
@@ -75,7 +67,9 @@ export const TierItem = React.memo(function TierItem({
   );
 
   const width = widthForHeight(aspectRatio, height);
-  const radius = tierItemRadius(height, corners);
+  /* Artwork never inherits the board's corners: a tier sheet rounds its outer
+     edge and leaves the posters inside it square. */
+  const radius = 0;
 
   return (
     <div
@@ -86,33 +80,42 @@ export const TierItem = React.memo(function TierItem({
       tabIndex={0}
       aria-label={`Tier item, position ${idx + 1}`}
       onClick={tile.activate}
+      /* The focus ring is drawn inside the poster: a tier sheet clips its rows,
+         so an outer ring would be cut off. */
       onContextMenu={tile.openMenu}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          tile.openMenu(e as unknown as React.MouseEvent);
+          tile.openMenuFromKeyboard();
         }
       }}
       /* Draggable, so the touch sensor needs to own the gesture; without
          `touch-none` a phone treats the drag as a scroll. */
-      className={`relative shrink-0 group/tile outline-none touch-none
+      className={`relative shrink-0 group/tile outline-none touch-none focus-visible:focus-ring focus-visible:[outline-offset:-2px]
                   transition-[width,height,opacity] duration-240 ease-emphasized ${
                     isDragging ? "opacity-25" : ""
                   }`}
       style={{ width, height }}
     >
       <div
-        className="relative w-full h-full overflow-hidden squircle transition-[border-radius] duration-240 ease-emphasized"
-        style={{
-          borderRadius: radius,
-          boxShadow: tileStateShadow({
-            isSelected: tile.isSelected,
-            resting: "inset 0 0 0 0.5px var(--material-hairline)",
-          }),
-        }}
+        className="relative w-full h-full overflow-hidden"
+        style={{ borderRadius: radius }}
       >
+        {/* Painted above the artwork: an inset shadow on this box was covered
+            by the image it was meant to frame. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-10"
+          style={{ boxShadow: "inset 0 0 0 0.5px var(--material-hairline)" }}
+        />
         {tile.hasImage && (
-          <div ref={tile.imageRef} className="absolute inset-0">
+          <div
+            ref={tile.imageRef}
+            {...tile.panHandlers}
+            className={`absolute inset-0 ${
+              tile.canPan ? "cursor-grab active:cursor-grabbing" : ""
+            }`}
+          >
             <RemoteImage
               src={item.imageSrc!}
               alt=""
@@ -156,6 +159,7 @@ export const TierItem = React.memo(function TierItem({
           />
         )}
 
+        {tile.isSelected && <TileSelectionRing radius={radius} />}
       </div>
 
       <PopoverMenu
@@ -163,7 +167,6 @@ export const TierItem = React.memo(function TierItem({
         onClose={tile.closeMenu}
         actions={tile.actions}
         triggerPoint={tile.anchor}
-        separators="explicit"
       />
 
       <input

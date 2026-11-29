@@ -122,8 +122,8 @@ export function useGlobalShortcuts(options: ShortcutOptions) {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
         if (st.interactionState?.type === "cell" && rank) {
           e.preventDefault();
-          const maxCells = rank.cells.length;
-          const cols = rank.type === "ranking" ? rank.config.cols : 1;
+          const maxCells = rank.type === "tierlist" ? 0 : rank.cells.length;
+          const cols = rank.type === "ranking" ? rank.grid.cols : 1;
           let newIndex = st.interactionState.index;
 
           if (e.key === "ArrowRight") newIndex++;
@@ -147,10 +147,14 @@ export function useGlobalShortcuts(options: ShortcutOptions) {
         const selected = st.interactionState;
         let imageSrc: string | null = null;
         if (selected?.type === "cell") {
-          imageSrc = rank?.cells[selected.index]?.imageSrc ?? null;
-        } else if (selected?.type === "tier-item") {
           imageSrc =
-            rank?.tierRows
+            rank && rank.type !== "tierlist"
+              ? (rank.cells[selected.index]?.imageSrc ?? null)
+              : null;
+        } else if (selected?.type === "tier-item") {
+          const board = rank?.type === "tierlist" ? rank : null;
+          imageSrc =
+            board?.tiers
               .find((row) => row.id === selected.rowId)
               ?.items.find((item) => item.id === selected.itemId)?.imageSrc ??
             null;

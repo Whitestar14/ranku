@@ -9,10 +9,18 @@ export interface PanZoomState {
 
 export interface PanZoomOptions {
   /**
-   * Route drag, wheel and pinch input into the placement. Tiles only display a
-   * saved placement, while a crop overlay edits one.
+   * Route drag and pinch input into the placement. Tiles only display a saved
+   * placement until they are selected for adjusting; a crop overlay always
+   * edits one.
    */
   interactive?: boolean;
+  /**
+   * Whether the wheel zooms. Only the crop overlay wants that: on a board the
+   * wheel belongs to the page.
+   */
+  wheel?: boolean;
+  /** Called once per finished gesture, with the settled placement. */
+  onCommit?: (placement: PanZoomState) => void;
 }
 
 const MIN_ZOOM = 0.02;
@@ -30,8 +38,11 @@ const readPlacement = (state: Partial<PanZoomState>): PanZoomState => ({
   posY: clampPercent(finite(state.posY, 50)),
 });
 
+/* The smallest scale that still covers the frame. It is the **largest** of the
+   two ratios: choosing the smallest let a wide banner zoom out until the
+   artwork no longer filled it, leaving a strip of background behind. */
 const fitZoomFor = ({ boxW, boxH, coverW, coverH }: Geometry) =>
-  Math.min(1, boxW / coverW, boxH / coverH);
+  Math.max(boxW / coverW, boxH / coverH);
 
 interface Geometry {
   boxW: number;
@@ -44,15 +55,26 @@ interface Geometry {
 export function usePanZoom(
   initialState: Partial<PanZoomState> = {},
   containerRef: React.RefObject<HTMLElement | null>,
-  { interactive = false }: PanZoomOptions = {},
+  { interactive = false, wheel = true, onCommit }: PanZoomOptions = {},
 ) {
   const [isInteracting, setIsInteracting] = useState(false);
   const [placement, setPlacement] = useState(() => readPlacement(initialState));
   const [geometry, setGeometry] = useState<Geometry | null>(null);
 
+  /* The pointer handlers are rebuilt every render, but the commit fires from a
+     pointerup that may land before React has re-rendered the last movement, so
+     the latest placement is mirrored here. */
+  const placementRef = useRef(placement);
+  placementRef.current = placement;
+  const didPan = useRef(false);
+  const onCommitRef = useRef(onCommit);
+  onCommitRef.current = onCommit;
+
   const zoomFloor = geometry ? fitZoomFor(geometry) : MIN_ZOOM;
   const zoomFloorRef = useRef(zoomFloor);
   zoomFloorRef.current = zoomFloor;
+  const geometryRef = useRef<Geometry | null>(geometry);
+  geometryRef.current = geometry;
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const last = useRef<{ x: number; y: number } | null>(null);
@@ -87,15 +109,24 @@ export function usePanZoom(
   );
 
   useEffect(() => {
-    measure();
     const box = containerRef.current;
     if (!box) return;
+    measure();
     const unobserve = observeResize(box, measure);
     const onLoad = () => measure();
     box.addEventListener("load", onLoad, true);
+
+    /* A cached or inline image can finish decoding before the listener above
+       exists, and nothing would ever ask for its size again. Asking the
+       element directly closes that gap. */
+    const img = box.querySelector("img");
+    img?.addEventListener("load", onLoad);
+    if (img?.complete) measure();
+
     return () => {
       unobserve();
       box.removeEventListener("load", onLoad, true);
+      img?.removeEventListener("load", onLoad);
     };
   }, [measure, containerRef]);
 
@@ -106,11 +137,12 @@ export function usePanZoom(
     );
   }, [geometry, zoomFloor]);
 
-  /* A display-only surface mirrors the placement it is given; an interactive
-     one owns its own and must not be reset by a parent re-render. */
+  /* The placement a surface is given wins whenever it changes: a tile commits
+     its own gesture and re-reads the result, and a crop saved while the tile is
+     still selected has to show up too. The dependencies are the three values,
+     so a pan in progress — which only touches local state — never triggers it. */
   const { zoom: inputZoom, posX: inputPosX, posY: inputPosY } = initialState;
   useEffect(() => {
-    if (interactive) return;
     setPlacement(
       readPlacement({
         zoom: inputZoom,
@@ -118,7 +150,7 @@ export function usePanZoom(
         posY: inputPosY,
       }),
     );
-  }, [interactive, inputZoom, inputPosX, inputPosY]);
+  }, [inputZoom, inputPosX, inputPosY]);
 
   const panRange = useMemo(() => {
     if (!geometry) return null;
@@ -131,8 +163,15 @@ export function usePanZoom(
   const imageStyle = useMemo<React.CSSProperties>(() => {
     const { zoom, posX, posY } = placement;
     if (!geometry) {
+      /* Nothing has been measured yet, so there is no pan range to apply. CSS
+         `object-position` moves the visible window the opposite way from the
+         translate below, so using it here made a tile pan against the crop
+         overlay that produced it. Centred is the only honest answer until the
+         artwork's size is known. */
       return {
-        objectPosition: `${posX}% ${posY}%`,
+        objectPosition: "center",
+        objectFit: "cover",
+        transformOrigin: "center",
         transform: `scale(${zoom})`,
       };
     }
@@ -154,6 +193,7 @@ export function usePanZoom(
 
   const panBy = (dx: number, dy: number) => {
     if (!panRange) return;
+    didPan.current = true;
     setPlacement((prev) => ({
       zoom: prev.zoom,
       posX:
@@ -175,6 +215,11 @@ export function usePanZoom(
 
   const handlePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
+    didPan.current = false;
+    /* Captured so a drag keeps tracking once the pointer leaves the frame —
+       without it a fast pan stops following the cursor, and releasing outside
+       never ends the gesture, which leaves the next drag jumping. */
+    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 1) {
       last.current = { x: e.clientX, y: e.clientY };
@@ -210,11 +255,20 @@ export function usePanZoom(
   };
 
   const endPointer = (e: React.PointerEvent) => {
+    const target = e.currentTarget as Element;
+    if (target.hasPointerCapture?.(e.pointerId)) {
+      target.releasePointerCapture?.(e.pointerId);
+    }
     pointers.current.delete(e.pointerId);
     if (pointers.current.size === 0) {
       last.current = null;
       pinch.current = null;
       setIsInteracting(false);
+      /* A gesture that actually moved something is worth persisting; a press
+         that only selected the tile is not. */
+      if (interactive && didPan.current) {
+        onCommitRef.current?.(placementRef.current);
+      }
     } else {
       pinch.current = null;
       const [remaining] = [...pointers.current.values()];
@@ -223,26 +277,69 @@ export function usePanZoom(
   };
 
   useEffect(() => {
-    if (!interactive) return;
+    if (!interactive || !wheel) return;
     const box = containerRef.current;
     if (!box) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      setPlacement((prev) => ({
-        ...prev,
-        zoom: Math.min(
-          Math.max(
-            zoomFloorRef.current,
-            prev.zoom * WHEEL_SENSITIVITY ** -e.deltaY,
-          ),
+
+      /* Wheel deltas arrive in pixels, lines or pages depending on the device;
+         a line-mode delta of 3 used to feel like the wheel was dead. */
+      const unit =
+        e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientHeight : 1;
+      const delta = e.deltaY * unit;
+
+      /* Zoom about the pointer rather than the centre: whatever sits under the
+         cursor stays put, which is the difference between aiming at a face and
+         guessing where the middle of a 3:1 banner is. */
+      const rect = box.getBoundingClientRect();
+      const offsetX = e.clientX - (rect.left + rect.width / 2);
+      const offsetY = e.clientY - (rect.top + rect.height / 2);
+
+      setPlacement((prev) => {
+        const next = Math.min(
+          Math.max(zoomFloorRef.current, prev.zoom * WHEEL_SENSITIVITY ** -delta),
           MAX_ZOOM,
-        ),
-      }));
+        );
+        if (next === prev.zoom) return prev;
+
+        const current = geometryRef.current;
+        if (!current) return { ...prev, zoom: next };
+
+        /* `imageStyle` applies the scale before the translate, so an image point
+           at offset u from the centre lands at u * zoom + t. Solving for t at
+           the new scale keeps the pointer's point in place. */
+        const overflow = (cover: number, boxSize: number, z: number) =>
+          Math.max(0, (cover * z - boxSize) / 2);
+        const before = {
+          x: overflow(current.coverW, current.boxW, prev.zoom),
+          y: overflow(current.coverH, current.boxH, prev.zoom),
+        };
+        const after = {
+          x: overflow(current.coverW, current.boxW, next),
+          y: overflow(current.coverH, current.boxH, next),
+        };
+        const scale = next / prev.zoom;
+        const tx = ((prev.posX - 50) / 50) * before.x;
+        const ty = ((prev.posY - 50) / 50) * before.y;
+        const nextTx = offsetX - (offsetX - tx) * scale;
+        const nextTy = offsetY - (offsetY - ty) * scale;
+
+        return {
+          zoom: next,
+          posX: clampPercent(
+            after.x > 0 ? 50 + (nextTx / after.x) * 50 : 50,
+          ),
+          posY: clampPercent(
+            after.y > 0 ? 50 + (nextTy / after.y) * 50 : 50,
+          ),
+        };
+      });
     };
     box.addEventListener("wheel", onWheel, { passive: false });
     return () => box.removeEventListener("wheel", onWheel);
-  }, [interactive, containerRef]);
+  }, [interactive, wheel, containerRef]);
 
   /** Back to the default framing: full cover, centred. */
   const resetPlacement = () => {
@@ -256,6 +353,10 @@ export function usePanZoom(
     zoom: placement.zoom,
     posX: placement.posX,
     posY: placement.posY,
+    /** True while the artwork has room to move, so a drag means "pan". */
+    canPan: !!panRange && (panRange.x > 0 || panRange.y > 0),
+    /** Read by the click handler: a pan must not also select or deselect. */
+    didPan,
     imageStyle,
     handlePointerDown,
     handlePointerMove,

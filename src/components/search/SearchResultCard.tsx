@@ -2,20 +2,25 @@ import React from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { Check, Plus } from "lucide-react";
 import { RemoteImage } from "@/components/ui/RemoteImage";
+import type { ImageMeta } from "@/types";
+import { metaFromSearchResult } from "@/utils/imageMeta";
 import type { MediaResult } from "@/core/metadata";
 
 interface SearchResultCardProps {
   item: MediaResult;
   /** The same image is already on the board or in a collection. */
   isAdded: boolean;
-  onAdd: (imageSrc: string) => void;
+  onAdd: (imageSrc: string, meta: ImageMeta) => void;
 }
 
 export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
   ({ item, isAdded, onAdd }) => {
+    /* The card knows which catalogue and entry the poster came from; the drop
+       has no other way to learn it. */
+    const meta = metaFromSearchResult(item);
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
       id: `search-${item.id}`,
-      data: { type: "search-item", imageSrc: item.imageUrl },
+      data: { type: "search-item", imageSrc: item.imageUrl, meta },
     });
 
     return (
@@ -52,7 +57,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
             aria-label={isAdded ? "Already in library" : `Add ${item.title}`}
             onClick={(e) => {
               e.stopPropagation();
-              if (!isAdded) onAdd(item.imageUrl);
+              if (!isAdded) onAdd(item.imageUrl, meta);
             }}
             className={`absolute top-1.5 right-1.5 z-10 flex items-center justify-center w-[24px] h-[24px]
                       squircle transition-transform duration-150 touch-target

@@ -18,7 +18,7 @@ export interface PopoverAction {
   disabled?: boolean;
   /** Shown under the label; use for the reason an item is disabled. */
   hint?: string;
-  /** Only honored when `separators="explicit"`. */
+  /** Draws a divider above this item. */
   separator?: boolean;
   /** Marks the current choice, for menus that act as a picker. */
   selected?: boolean;
@@ -43,8 +43,6 @@ interface PopoverMenuProps {
       on it don't count as "outside". */
   returnFocusRef?: React.RefObject<HTMLElement | null>;
   ariaLabel?: string;
-  /** "every" (legacy default), "explicit" (only flagged items), or "none". */
-  separators?: "every" | "explicit" | "none";
 }
 
 const GAP = 12;
@@ -59,7 +57,6 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
   triggerPoint = null,
   returnFocusRef,
   ariaLabel,
-  separators = "every",
 }) => {
   const isFixed = !!triggerPoint;
   const menuRef = React.useRef<HTMLDivElement>(null);
@@ -182,12 +179,9 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
     }
   };
 
-  const renderSeparator = (i: number, action: PopoverAction) => {
-    if (separators === "none") return false;
-    if (i === 0) return false;
-    if (separators === "every") return true;
-    return !!action.separator;
-  };
+  /* A divider is drawn where an action asks for one; the menu never guesses. */
+  const renderSeparator = (i: number, action: PopoverAction) =>
+    i > 0 && !!action.separator;
 
   const style: React.CSSProperties = isFixed
     ? {

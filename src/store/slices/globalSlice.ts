@@ -1,11 +1,13 @@
 import { StateCreator } from "zustand";
 import { AppState } from "../useStore";
 import {
+  boardItems,
   checkAndRescueImages,
   resolveActiveRankId,
   targetCollectionId,
 } from "@/utils/storeUtils";
-import { GlobalState, InteractionState, Placement } from "@/types";
+import { GlobalState, InteractionState, Placement, Rank } from "@/types";
+import { SCHEMA_VERSION, coerceRank } from "@/utils/storage";
 
 export interface GlobalSlice {
   /** Recently active project ids, oldest first. */
@@ -31,7 +33,8 @@ export interface GlobalSlice {
   checkDuplicateAndProceed: (imageSrc: string, action: () => void) => void;
   updateGlobalTheme: (themeUpdates: Partial<GlobalState["theme"]>) => void;
   handleClearAll: () => void;
-  importState: (newState: GlobalState, mode: "merge" | "overwrite") => void;
+  /** Restores a backup. False when nothing in it could be read. */
+  importState: (newState: GlobalState, mode: "merge" | "overwrite") => boolean;
   setSkipDuplicateWarning: (skip: boolean) => void;
   updatePreferences: (p: Partial<GlobalState["preferences"]>) => void;
 }
@@ -72,14 +75,9 @@ export const createGlobalSlice: StateCreator<
       return;
     }
 
-    let isDuplicate = false;
-    if (activeRank.type === "ranking") {
-      isDuplicate = activeRank.cells.some((c) => c.imageSrc === imageSrc);
-    } else if (activeRank.type === "tierlist") {
-      isDuplicate = activeRank.tierRows.some((row) =>
-        row.items.some((item) => item.imageSrc === imageSrc),
-      );
-    }
+    const isDuplicate = boardItems(activeRank).some(
+      (item) => item.imageSrc === imageSrc,
+    );
 
     if (isDuplicate) {
       set((draft: AppState) => {
@@ -123,12 +121,12 @@ export const createGlobalSlice: StateCreator<
       const col = state.inbox.collections.find((c) => c.id === targetColId);
 
       if (activeRank.type === "tierlist") {
-        const allItems = activeRank.tierRows.flatMap((r) => r.items);
+        const allItems = activeRank.tiers.flatMap((r) => r.items);
         const rescued = checkAndRescueImages(allItems, state);
         if (col && rescued.length > 0) {
           col.items.push(...rescued);
         }
-        activeRank.tierRows.forEach((r) => {
+        activeRank.tiers.forEach((r) => {
           r.items = [];
         });
       } else {
@@ -141,17 +139,29 @@ export const createGlobalSlice: StateCreator<
           c.imageSrc = null;
           c.textLabel = undefined;
           c.rating = undefined;
+          delete c.meta;
+          delete c.crop;
         });
       }
       activeRank.updatedAt = Date.now();
     }),
 
-  importState: (newState, mode) =>
+  importState: (newState, mode) => {
+    if (newState.version !== SCHEMA_VERSION) return false;
+    let imported = false;
     set((state: AppState) => {
       /* A backup can be hand-edited or come from an older build. Rebuilding the
          shape here means a missing `inbox` or `preferences` block cannot leave
          the store in a half-valid state that crashes on the next read. */
-      const ranks = newState.ranks ?? {};
+      /* A backup is read only if its boards are already this schema. Ranks that
+         are not are skipped, never guessed at. */
+      const ranks: Record<string, Rank> = {};
+      Object.entries(newState.ranks ?? {}).forEach(([id, candidate]) => {
+        const rank = coerceRank(candidate);
+        if (rank) ranks[id] = rank;
+      });
+      if (Object.keys(ranks).length === 0) return;
+      imported = true;
       const collections = newState.inbox?.collections ?? [];
       const restoredInbox = {
         collections,
@@ -208,7 +218,9 @@ export const createGlobalSlice: StateCreator<
           state.inbox.collections.push({ ...newCol, id: targetColId });
         }
       });
-    }),
+    });
+    return imported;
+  },
 
   updatePreferences: (p) =>
     set((state: AppState) => {

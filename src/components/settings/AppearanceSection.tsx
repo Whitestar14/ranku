@@ -8,15 +8,19 @@ import {
   SectionHeader,
   SettingsCard,
 } from "./SettingsParts";
-import { ProjectType, Rank } from "@/types";
+import type {
+  AspectRatio,
+  BoardCorners,
+  ProjectType,
+  TierJustify,
+  TierSpacing,
+} from "@/types";
+import type { BoardPatch } from "@/store/slices/rankSlice";
 import {
-  DEFAULT_CARD_RADIUS,
-  DEFAULT_TIER_CORNERS,
-  DEFAULT_TIER_SPACING,
-  type TierCorners,
-  type TierSpacing,
+  IMAGE_GAP_MAX,
+  IMAGE_RADIUS_MAX,
+  type BoardStyle,
 } from "@/utils/boardStyle";
-import { DEFAULT_ASPECT } from "@/utils/ui";
 
 const GRID_BG_COLORS = [
   { value: "auto", name: "Auto — matches light or dark mode" },
@@ -90,8 +94,7 @@ const BackgroundColorRow: React.FC<{
 /*  Aspect glyph                                                      */
 /* ------------------------------------------------------------------ */
 
-const ASPECT_RATIOS = ["1:1", "3:4", "4:3", "16:9", "9:16"] as const;
-type AspectRatio = (typeof ASPECT_RATIOS)[number];
+const ASPECT_RATIOS: readonly AspectRatio[] = ["1:1", "3:4", "4:3", "16:9", "9:16"];
 const GLYPH_MAX = 22;
 
 const AspectGlyph: React.FC<{ ratio: AspectRatio; active: boolean }> = ({
@@ -127,95 +130,96 @@ const AspectGlyph: React.FC<{ ratio: AspectRatio; active: boolean }> = ({
 
 interface AppearanceSectionProps {
   projectType: ProjectType;
-  aspectRatio: string;
-  borderless: boolean;
-  gap: number;
-  borderRadius?: number;
-  gridJustify?: "left" | "center" | "right";
-  tierSpacing?: TierSpacing;
-  tierCorners?: TierCorners;
-  rankBackgroundColor: string;
-  onUpdateRank: (updates: Partial<Rank>) => void;
+  /** Resolved once by the rail, so this panel never re-derives the board. */
+  board: BoardStyle;
+  backgroundColor: string;
+  onUpdateRank: (updates: BoardPatch) => void;
 }
 
 export const AppearanceSection: React.FC<AppearanceSectionProps> = ({
   projectType,
-  aspectRatio,
-  borderless,
-  gap,
-  borderRadius,
-  gridJustify,
-  tierSpacing = DEFAULT_TIER_SPACING,
-  tierCorners = DEFAULT_TIER_CORNERS,
-  rankBackgroundColor,
+  board,
+  backgroundColor,
   onUpdateRank,
 }) => {
-  const showsBorders = projectType === "ranking" || projectType === "list";
-
-  const radius = borderRadius ?? DEFAULT_CARD_RADIUS;
-  const aspect = aspectRatio || DEFAULT_ASPECT;
+  const showsArtworkStyle = projectType === "ranking" || projectType === "list";
 
   return (
     <div className="flex flex-col gap-2.5">
       <SectionHeader>Appearance</SectionHeader>
 
       <SettingsCard className="divide-y divide-hairline">
-        <Field label="Aspect Ratio" value={aspect}>
+        <Field label="Aspect Ratio" value={board.aspectRatio}>
           <SegmentedControl
-            value={aspect as AspectRatio}
+            value={board.aspectRatio}
             onChange={(val) => onUpdateRank({ aspectRatio: val })}
             options={ASPECT_RATIOS.map((ratio) => ({
               value: ratio,
-              label: <AspectGlyph ratio={ratio} active={aspect === ratio} />,
+              label: <AspectGlyph ratio={ratio} active={board.aspectRatio === ratio} />,
               ariaLabel: `${ratio} aspect ratio`,
             }))}
           />
         </Field>
 
-        {(projectType === "ranking" || projectType === "list") && (
+        {/* One board-level control for every project type. It shapes the
+            surface the items sit on, never the items themselves, so a tier
+            sheet can be rounded without every poster in it turning into a
+            card. */}
+        <Field label="Board Corners">
+          <SegmentedControl
+            value={board.boardCorners}
+            onChange={(val) =>
+              onUpdateRank({ boardCorners: val as BoardCorners })
+            }
+            options={[
+              { value: "rounded", label: "Rounded" },
+              { value: "square", label: "Square" },
+            ]}
+          />
+        </Field>
+
+        {showsArtworkStyle && (
           <>
+            {/* Shapes the artwork only — the board keeps its own corners — so
+                it says so. */}
             <NumberedSlider
-              label="Corner Radius"
-              value={radius}
+              label="Image Radius"
+              value={board.imageRadius}
               min={0}
-              max={32}
+              max={IMAGE_RADIUS_MAX}
               step={2}
               suffix="px"
-              onChange={(v) => onUpdateRank({ borderRadius: v })}
+              onChange={(v) => onUpdateRank({ imageRadius: v })}
             />
 
             <NumberedSlider
               label="Gap"
-              value={gap}
+              value={board.imageGap}
               min={0}
-              max={32}
+              max={IMAGE_GAP_MAX}
               step={2}
               suffix="px"
-              onChange={(v) => onUpdateRank({ gap: v })}
+              onChange={(v) => onUpdateRank({ imageGap: v })}
             />
 
-            {showsBorders && (
-              <Field label="Borders">
-                <SegmentedControl
-                  value={borderless ? "true" : "false"}
-                  onChange={(val) =>
-                    onUpdateRank({ borderless: val === "true" })
-                  }
-                  options={[
-                    {
-                      value: "false",
-                      label: "Visible",
-                      icon: <SquareDashed size={14} />,
-                    },
-                    {
-                      value: "true",
-                      label: "Hidden",
-                      icon: <Square size={14} />,
-                    },
-                  ]}
-                />
-              </Field>
-            )}
+            <Field label="Borders">
+              <SegmentedControl
+                value={board.borderless ? "true" : "false"}
+                onChange={(val) => onUpdateRank({ borderless: val === "true" })}
+                options={[
+                  {
+                    value: "false",
+                    label: "Visible",
+                    icon: <SquareDashed size={14} />,
+                  },
+                  {
+                    value: "true",
+                    label: "Hidden",
+                    icon: <Square size={14} />,
+                  },
+                ]}
+              />
+            </Field>
           </>
         )}
 
@@ -223,8 +227,10 @@ export const AppearanceSection: React.FC<AppearanceSectionProps> = ({
           <>
             <Field label="Alignment">
               <SegmentedControl
-                value={gridJustify || "left"}
-                onChange={(val) => onUpdateRank({ gridJustify: val })}
+                value={board.justify}
+                onChange={(val) =>
+                  onUpdateRank({ justify: val as TierJustify })
+                }
                 options={[
                   { value: "left", label: "Left" },
                   { value: "center", label: "Center" },
@@ -235,26 +241,13 @@ export const AppearanceSection: React.FC<AppearanceSectionProps> = ({
 
             <Field label="Image Spacing">
               <SegmentedControl
-                value={tierSpacing}
+                value={board.spacing}
                 onChange={(val) =>
-                  onUpdateRank({ tierSpacing: val as TierSpacing })
+                  onUpdateRank({ spacing: val as TierSpacing })
                 }
                 options={[
                   { value: "tight", label: "No Gap" },
                   { value: "spaced", label: "Padded" },
-                ]}
-              />
-            </Field>
-
-            <Field label="Tier Corners">
-              <SegmentedControl
-                value={tierCorners}
-                onChange={(val) =>
-                  onUpdateRank({ tierCorners: val as TierCorners })
-                }
-                options={[
-                  { value: "rounded", label: "Rounded" },
-                  { value: "square", label: "Square" },
                 ]}
               />
             </Field>
@@ -263,7 +256,7 @@ export const AppearanceSection: React.FC<AppearanceSectionProps> = ({
 
         <Field label="Background">
           <BackgroundColorRow
-            value={rankBackgroundColor}
+            value={backgroundColor}
             onChange={(v) => onUpdateRank({ backgroundColor: v })}
           />
         </Field>

@@ -22,9 +22,7 @@ import { SectionLabel } from "./ui/SectionLabel";
 import {
   DEFAULT_TIER_ROW_HEIGHT,
   DEFAULT_TIER_SPACING,
-  DEFAULT_TIER_CORNERS,
   tierGapFor,
-  type TierCorners,
   type TierSpacing,
 } from "@/utils/boardStyle";
 import { TIER_COLORS, normalizeTierColor } from "@/constants/tierColors";
@@ -42,7 +40,6 @@ interface TierRowProps {
   aspectRatio: string;
   height?: number;
   spacing?: TierSpacing;
-  corners?: TierCorners;
   justify?: "left" | "center" | "right";
   onUpdate: (rowId: string, updates: Partial<TierRowData>) => void;
   onMove: (index: number, direction: "up" | "down") => void;
@@ -55,7 +52,6 @@ export const TierRow = React.memo(function TierRow({
   aspectRatio,
   height = DEFAULT_TIER_ROW_HEIGHT,
   spacing = DEFAULT_TIER_SPACING,
-  corners = DEFAULT_TIER_CORNERS,
   justify,
   onUpdate,
   onMove,
@@ -128,7 +124,7 @@ export const TierRow = React.memo(function TierRow({
       transition={layoutMotion}
       exit={{ opacity: 0, height: 0 }}
       className="item-enter group/tier relative flex items-stretch overflow-hidden bg-surface
-                 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-hairline"
+                 not-first:border-t not-first:border-hairline"
       style={
         {
           "--enter-delay": `${Math.min(index, 14) * 26}ms`,
@@ -209,7 +205,6 @@ export const TierRow = React.memo(function TierRow({
             item={item}
             aspectRatio={aspectRatio}
             height={height}
-            corners={corners}
           />
         ))}
       </TierRail>
@@ -309,6 +304,8 @@ export const TierRow = React.memo(function TierRow({
                 value={draftLabel}
                 maxLength={24}
                 autoFocus
+                onFocus={(e) => e.target.select()}
+                spellCheck={false}
                 onChange={(e) => setDraftLabel(e.target.value)}
                 placeholder="S"
               />

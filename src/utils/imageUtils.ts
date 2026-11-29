@@ -87,6 +87,49 @@ const flattenOnWhite = (source: HTMLCanvasElement): HTMLCanvasElement => {
   return flat;
 };
 
+/**
+ * The board has already fetched and decoded every poster. Handing those pixels
+ * to html-to-image as data URLs means the export makes no network request for
+ * them at all, instead of one fetch per tile. Only artwork the browser lets us
+ * read is converted; anything else is left to html-to-image's own fetch.
+ */
+const inlineLoadedImages = async (root: HTMLElement) => {
+  const restores: Array<() => void> = [];
+  const images = Array.from(root.querySelectorAll("img"));
+
+  await Promise.all(
+    images.map(async (img) => {
+      const src = img.currentSrc || img.src;
+      if (!/^https?:/i.test(src)) return;
+      if (!img.complete || img.naturalWidth === 0) return;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0);
+        /* WebP keeps alpha and is far smaller than PNG for a poster. */
+        const dataUrl = canvas.toDataURL("image/webp", 0.95);
+        canvas.width = 0;
+        canvas.height = 0;
+
+        const previous = img.getAttribute("src");
+        img.setAttribute("src", dataUrl);
+        restores.push(() => {
+          if (previous === null) img.removeAttribute("src");
+          else img.setAttribute("src", previous);
+        });
+      } catch {
+        /* A cross-origin artwork without CORS headers taints the canvas. It is
+           left to the normal fetch path, which reports it as usual. */
+      }
+    }),
+  );
+
+  return () => restores.forEach((restore) => restore());
+};
+
 const pixelRatioFor = (node: HTMLElement, requested: number) => {
   const pixels = node.offsetWidth * node.offsetHeight;
   if (!pixels) return requested;
@@ -100,21 +143,30 @@ async function renderImage(
   qualityScale: number,
 ): Promise<Blob> {
   const { toCanvas } = await loadExportLib();
-  const canvas = await toCanvas(node, {
-    pixelRatio: pixelRatioFor(node, qualityScale),
-    /* Posters are already in the browser cache from the board. A plain fetch
-       can reuse the wrong (uncors) entry, which shows up as a blank or stale
-       tile in the export, so every resource is asked for fresh. */
-    cacheBust: true,
-    includeQueryParams: true,
-    skipAutoScale: false,
-    imagePlaceholder: TRANSPARENT_PIXEL,
-    /* html-to-image rejects the whole render when a poster cannot be inlined;
-       a blank tile is the better failure mode. */
-    onImageErrorHandler: () => undefined,
-    preferredFontFormat: "woff2",
-    fontEmbedCSS: await fontEmbed(),
-  });
+
+  /* Artwork already on the board is inlined from its decoded pixels, so it is
+     not fetched again. Anything that cannot be read — a host without CORS, an
+     image not loaded yet — still goes through html-to-image, which asks for it
+     fresh: a plain fetch can reuse the wrong (uncors) cache entry, which shows
+     up as a blank tile. */
+  const restoreSources = await inlineLoadedImages(node);
+  let canvas;
+  try {
+    canvas = await toCanvas(node, {
+      pixelRatio: pixelRatioFor(node, qualityScale),
+      cacheBust: true,
+      includeQueryParams: true,
+      skipAutoScale: false,
+      imagePlaceholder: TRANSPARENT_PIXEL,
+      /* html-to-image rejects the whole render when a poster cannot be inlined;
+         a blank tile is the better failure mode. */
+      onImageErrorHandler: () => undefined,
+      preferredFontFormat: "woff2",
+      fontEmbedCSS: await fontEmbed(),
+    });
+  } finally {
+    restoreSources();
+  }
 
   /* JPG has no alpha, so a transparent board would otherwise turn black. */
   const target = format === "jpeg" ? flattenOnWhite(canvas) : canvas;

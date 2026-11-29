@@ -1,8 +1,17 @@
+import type { ImageMeta, ImageProvider } from "@/types";
+
 /**
  * Everything the UI can say about an image without asking a provider. The
  * library stores only the source and when it arrived, so these helpers turn
  * that into the facts someone needs while debugging a poster.
  */
+
+/** Names for the catalogues a poster can carry with it. */
+export const PROVIDER_LABELS: Record<ImageProvider, string> = {
+  myanimelist: "MyAnimeList",
+  anilist: "AniList",
+  local: "Local",
+};
 
 /** CDN hosts worth naming; anything else is shown as its hostname. */
 const KNOWN_HOSTS: Record<string, string> = {
@@ -30,8 +39,12 @@ export function imageHost(src: string): string | null {
   }
 }
 
-/** A human source label: provider name, hostname, or how it was added. */
-export function imageSourceLabel(src: string): string {
+/**
+ * A human source label: what the catalogue recorded, then hostname, then how it
+ * was added. Provenance beats inference, so `meta` wins when it exists.
+ */
+export function imageSourceLabel(src: string, meta?: ImageMeta): string {
+  if (meta?.provider) return PROVIDER_LABELS[meta.provider];
   if (src.startsWith("data:")) return "Local upload";
   if (src.startsWith("blob:")) return "Local paste";
   const host = imageHost(src);

@@ -16,6 +16,32 @@ export interface RemoteImageProps extends React.ImgHTMLAttributes<HTMLImageEleme
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 1_200;
 
+/**
+ * Poster hosts that answer with permissive CORS headers. Loading their artwork
+ * in CORS mode keeps the pixels readable, which is what lets an export inline a
+ * tile's image from the copy already on screen instead of downloading it again.
+ * A URL from anywhere else is left alone: asking for CORS on a host that does
+ * not grant it would stop the image from loading at all.
+ */
+const CORS_READABLE_HOSTS = [/\.myanimelist\.net$/i, /\.anilist\.co$/i];
+
+type CrossOriginAttr = "anonymous" | "use-credentials" | "" | undefined;
+
+const crossOriginFor = (
+  src: string,
+  requested?: CrossOriginAttr,
+): CrossOriginAttr => {
+  if (requested) return requested;
+  try {
+    const { hostname } = new URL(src);
+    return CORS_READABLE_HOSTS.some((host) => host.test(hostname))
+      ? "anonymous"
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 type Status = "loading" | "loaded" | "failed";
 
 /**
@@ -37,6 +63,7 @@ export const RemoteImage: React.FC<RemoteImageProps> = ({
   noPlaceholder = false,
   fit = "cover",
   style,
+  crossOrigin,
   ...props
 }) => {
   const [attempt, setAttempt] = useState(0);
@@ -120,6 +147,7 @@ export const RemoteImage: React.FC<RemoteImageProps> = ({
         ref={imgRef}
         key={`${imageKey(src)}:${attempt}`}
         src={src}
+        crossOrigin={crossOriginFor(src, crossOrigin)}
         draggable={false}
         referrerPolicy="no-referrer"
         className={`absolute inset-0 h-full w-full pointer-events-none transition-opacity duration-300 ease-standard ${

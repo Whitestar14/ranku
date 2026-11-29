@@ -1,13 +1,22 @@
 import { StateCreator } from "zustand";
 import { AppState } from "../useStore";
-import { InboxCollection, InboxItem } from "@/types";
-import { createId, isImageTracked, trackImage } from "@/utils/storeUtils";
+import { ImageMeta, InboxCollection, InboxItem } from "@/types";
+import {
+  createId,
+  createInboxItem,
+  isImageTracked,
+  trackImage,
+} from "@/utils/storeUtils";
 
 export interface InboxSlice {
   updateActiveCollection: (updates: Partial<InboxCollection>) => void;
 
   /** False when the image is already tracked in the dock. */
-  handleAddToCollection: (imageSrc: string, collectionId: string) => boolean;
+  handleAddToCollection: (
+    imageSrc: string,
+    collectionId: string,
+    meta?: ImageMeta,
+  ) => boolean;
   handleUpdateLastTarget: (colId: string) => void;
   handleRestoreItem: (item: InboxItem, collectionId: string) => void;
   /** False when the image is already tracked in the dock. */
@@ -34,17 +43,13 @@ export const createInboxSlice: StateCreator<
       if (collection) Object.assign(collection, updates);
     }),
 
-  handleAddToCollection: (imageSrc, collectionId) => {
+  handleAddToCollection: (imageSrc, collectionId, meta) => {
     if (isImageTracked(get().inbox, imageSrc, collectionId)) return false;
     let added = false;
     set((state) => {
       const col = state.inbox.collections.find((c) => c.id === collectionId);
       if (col) {
-        col.items.unshift({
-          id: createId("inbox"),
-          imageSrc,
-          createdAt: Date.now(),
-        });
+        col.items.unshift(createInboxItem(imageSrc, meta));
         added = true;
       }
     });

@@ -15,7 +15,11 @@ import {
   Keyboard,
   Sparkles,
 } from "lucide-react";
-import { ACCENT_BLUE_DARK, exportStateToJson } from "@/utils/storage";
+import {
+  ACCENT_BLUE_DARK,
+  SCHEMA_VERSION,
+  exportStateToJson,
+} from "@/utils/storage";
 import { isUntouchedWorkspace } from "@/utils/storeUtils";
 import { SettingButtonGroup, SettingRow } from "@/components/ui/SettingCard";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -116,6 +120,15 @@ export const SettingsDockPanel: React.FC<{
         typeof json.version === "number" &&
         json.ranks
       ) {
+        /* A backup from another schema is not converted: its boards would have
+           to be guessed at, so it is refused with the reason instead. */
+        if (json.version !== SCHEMA_VERSION) {
+          addToast(
+            "error",
+            "This backup was made by a different version of Ranku.",
+          );
+          return;
+        }
         setPendingState(json as GlobalState);
         setIsChoiceModalOpen(true);
       } else {
@@ -323,10 +336,15 @@ export const SettingsDockPanel: React.FC<{
         onClose={() => setIsChoiceModalOpen(false)}
         onSelect={(mode) => {
           if (pendingState) {
-            useStore.getState().importState(pendingState, mode);
+            const imported = useStore.getState().importState(pendingState, mode);
             setIsChoiceModalOpen(false);
             setPendingState(null);
-            addToast("success", "Data restored successfully!");
+            addToast(
+              imported ? "success" : "error",
+              imported
+                ? "Data restored successfully!"
+                : "No projects in that backup could be read.",
+            );
           }
         }}
       />

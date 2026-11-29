@@ -34,10 +34,11 @@ export interface TileAdapter {
   filename: string;
 }
 
+/** The placement an overlay works in, read from the artwork's stored crop. */
 const parsePlacement = (item: CellData | undefined) => ({
-  zoom: item?.zoom,
-  posX: item?.objectPosition ? parseInt(item.objectPosition.split(" ")[0]) : 50,
-  posY: item?.objectPosition ? parseInt(item.objectPosition.split(" ")[1]) : 50,
+  zoom: item?.crop?.zoom,
+  posX: item?.crop?.x,
+  posY: item?.crop?.y,
 });
 
 /** Shared behavior for every position that can hold an image. */
@@ -62,7 +63,16 @@ export function useTile(adapter: TileAdapter) {
   const { copyImage, downloadImage } = useImageTransferActions();
   const openCropSession = useCropState((state) => state.open);
   const tileRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLDivElement>(null);
+  /* The artwork frame only exists once the tile has an artwork, so a plain ref
+     hands `usePanZoom` null on the first render and never tells it about the
+     node that appears later — a just-added image could not be panned until the
+     page was reloaded. A callback ref publishes the node as state, which gives
+     the hook a ref object whose identity changes when the frame mounts. */
+  const [imageNode, setImageNode] = useState<HTMLDivElement | null>(null);
+  const imageRef = useCallback((node: HTMLDivElement | null) => {
+    setImageNode(node);
+  }, []);
+  const panRef = useMemo(() => ({ current: imageNode }), [imageNode]);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const [isUrlModalOpen, setIsUrlModalOpen] = useState(false);
@@ -83,7 +93,20 @@ export function useTile(adapter: TileAdapter) {
     },
   );
 
-  const { imageStyle } = usePanZoom(parsePlacement(item), imageRef);
+  const hasImage = !!item?.imageSrc;
+
+  /* A selected tile is being adjusted, so its artwork can be dragged to pan.
+     The wheel stays with the page, and the placement is written back once the
+     gesture settles so a move carries it and a reload keeps it. */
+  const { imageStyle, canPan, didPan, handlePointerDown, handlePointerMove, handlePointerUp, handlePointerCancel } =
+    usePanZoom(parsePlacement(item), panRef, {
+      interactive: isSelected && hasImage,
+      wheel: false,
+      onCommit: ({ zoom, posX, posY }) =>
+        update({
+          crop: { zoom, x: Math.round(posX), y: Math.round(posY) },
+        }),
+    });
 
   const openCrop = useCallback(() => {
     if (!item?.imageSrc) return;
@@ -96,13 +119,11 @@ export function useTile(adapter: TileAdapter) {
       posY: placement.posY,
       onSave: ({ zoom, posX, posY }) =>
         update({
-          zoom,
-          objectPosition: `${Math.round(posX)}% ${Math.round(posY)}%`,
+          crop: { zoom, x: Math.round(posX), y: Math.round(posY) },
         }),
     });
   }, [item, aspectRatio, update, openCropSession]);
 
-  const hasImage = !!item?.imageSrc;
   const dropId =
     adapter.dropId ??
     (rowId ? `tier-drop-${rowId}-${index}` : `cell-drop-${item?.id ?? index}`);
@@ -162,7 +183,10 @@ export function useTile(adapter: TileAdapter) {
     ],
   );
 
-  const dragDisabled = !hasImage && !draggableWhenEmpty;
+  /* While a selected artwork is pannable, dragging it adjusts the crop instead
+     of moving the tile. Selection then does the moving, as it always has. */
+  const dragDisabled =
+    (!hasImage && !draggableWhenEmpty) || (isSelected && canPan);
 
   const wasSelected = useRef(isSelected);
   useEffect(() => {
@@ -214,9 +238,22 @@ export function useTile(adapter: TileAdapter) {
 
   const closeMenu = useCallback(() => setIsMenuOpen(false), []);
 
+  /** Enter and Space mean "open this tile's menu" on every board surface. */
+  const openMenuFromKeyboard = useCallback(() => {
+    const rect = tileRef.current?.getBoundingClientRect();
+    setAnchor(rect ? { x: rect.left + rect.width / 2, y: rect.top + 12 } : null);
+    setIsMenuOpen(true);
+  }, []);
+
+  /* A pan ends where the pointer was released, and the click that follows is
+     the tail of that gesture rather than a tap. The window is time-based so a
+     later tap is never swallowed by a gesture that already finished. */
+  const suppressClickUntil = useRef(0);
+
   const activate = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
+      if (performance.now() < suppressClickUntil.current) return;
       handleInteraction(e.clientX, e.clientY, e.target as HTMLElement);
     },
     [handleInteraction],
@@ -294,11 +331,32 @@ export function useTile(adapter: TileAdapter) {
     [importFromUrl, setImage, clearInteraction],
   );
 
+  /* Spread onto the image frame: only a selected artwork accepts a pan. */
+  const panHandlers = isSelected
+    ? {
+        onPointerDown: handlePointerDown,
+        onPointerMove: handlePointerMove,
+        onPointerUp: (e: React.PointerEvent) => {
+          handlePointerUp(e);
+          if (didPan.current) {
+            suppressClickUntil.current = performance.now() + 350;
+            didPan.current = false;
+          }
+        },
+        onPointerCancel: (e: React.PointerEvent) => {
+          handlePointerCancel(e);
+          didPan.current = false;
+        },
+      }
+    : undefined;
+
   return {
     setNodeRef,
     imageRef,
     dropId,
     hasImage,
+    canPan,
+    panHandlers,
 
     isSelected,
     isOver,
@@ -315,6 +373,7 @@ export function useTile(adapter: TileAdapter) {
     isMenuOpen,
     anchor,
     openMenu,
+    openMenuFromKeyboard,
     closeMenu,
     actions,
 

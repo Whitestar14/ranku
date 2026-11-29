@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useStore } from "@/store/useStore";
+import { boardItems } from "@/utils/storeUtils";
 
 const SEPARATOR = "\u0000";
 
@@ -14,9 +15,7 @@ export function useImagePresenceSets() {
   const boardSources = useStore((s) => {
     const rank = s.ranks[s.activeRankId];
     if (!rank) return "";
-    const items =
-      rank.type === "tierlist" ? rank.tierRows.flatMap((r) => r.items) : rank.cells;
-    return items
+    return boardItems(rank)
       .map((item) => item.imageSrc ?? "")
       .filter(Boolean)
       .join(SEPARATOR);

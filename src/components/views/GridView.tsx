@@ -13,7 +13,10 @@ import { getContrastColor } from "@/theme/palettes";
 export const GridView = React.memo(function GridView() {
   const board = useStore(useShallow(selectActiveBoard));
   const cells = useStore(selectCells);
-  const cols = useStore((s) => s.ranks[s.activeRankId]?.config.cols ?? 3);
+  const cols = useStore((s) => {
+    const rank = s.ranks[s.activeRankId];
+    return rank && rank.type === "ranking" ? rank.grid.cols : 3;
+  });
   const title = useStore((s) => s.ranks[s.activeRankId]?.title ?? "");
   const backgroundColor = useStore(
     (s) => s.ranks[s.activeRankId]?.backgroundColor ?? "transparent"
@@ -24,7 +27,10 @@ export const GridView = React.memo(function GridView() {
   const [focusIndex, setFocusIndex] = useState(0);
 
   const count = cells.length;
-  const gap = board?.gap ?? 0;
+  const gap = board?.imageGap ?? 0;
+  /* A seamless grid is one collage, so rounding the board rounds its outer
+     edge. Card layouts round each tile instead, and the board adds nothing. */
+  const seamless = !!board && !board.isCard;
 
   /* One contrast colour for every empty tile instead of one per tile. */
   const labelColor = useMemo(
@@ -96,7 +102,11 @@ export const GridView = React.memo(function GridView() {
       aria-colcount={cols}
       onKeyDown={handleKeyDown}
       className="grid w-full mx-auto"
-      style={boardStyle}
+      style={{
+        ...boardStyle,
+        borderRadius: seamless ? board.boardRadius : undefined,
+        overflow: seamless ? "hidden" : undefined,
+      }}
     >
       {cells.map((cell, index) => (
         <Cell

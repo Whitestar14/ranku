@@ -5,7 +5,7 @@ import { temporal } from "zundo";
 import {
   idbStorage,
   createDefaultState,
-  migratePersistedState,
+  SCHEMA_VERSION,
 } from "@/utils/storage";
 import { GlobalState } from "@/types";
 import { resolveActiveRankId } from "@/utils/storeUtils";
@@ -74,7 +74,7 @@ export const useStore = create<AppState>()(
       {
         name: "anime-ranker-state",
         storage: createJSONStorage(() => idbStorage),
-        version: 5,
+        version: SCHEMA_VERSION,
         partialize: (state) => ({
           version: state.version,
           activeRankId: state.activeRankId,
@@ -84,10 +84,12 @@ export const useStore = create<AppState>()(
           preferences: state.preferences,
           rankHistory: state.rankHistory,
         }),
-        migrate: (persistedState: unknown) =>
-          migratePersistedState(persistedState) as AppState,
         merge: (persistedState: unknown, currentState: AppState) => {
           const persisted = (persistedState ?? {}) as Partial<AppState>;
+          /* A save written in another schema is not this app's state. The
+             project defaults stand in for it rather than a guessed-upgrade. */
+          if (persisted.version !== SCHEMA_VERSION) return currentState;
+
           const merged = {
             ...currentState,
             ...persisted,

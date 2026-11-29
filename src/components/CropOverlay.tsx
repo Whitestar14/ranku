@@ -11,11 +11,16 @@ import { aspectToCss, ratioValue } from "@/utils/ui";
 
 /* The frame is bounded on both axes. Without the width cap a 16:9 artwork on a
    desktop monitor grew to more than a thousand pixels and pushed the controls
-   off-screen, which made cropping feel different on every project. */
-const FRAME_MAX_WIDTH = "min(46rem, calc(100vw - 3.5rem))";
-const FRAME_HEIGHT = "62dvh";
+   off-screen, which made cropping feel different on every project.
+
+   Wide targets (a banner row is around 3:1) are the opposite problem: the frame
+   is width-bound, so every pixel of cap it is allowed buys it height. It
+   therefore takes almost the whole viewport width before the cap applies, and
+   the chrome below it was slimmed so portrait targets keep their height too. */
+const FRAME_MAX_WIDTH = "min(58rem, calc(100vw - 2.5rem))";
+const FRAME_HEIGHT = "64dvh";
 /** Room kept for the hint, the controls, and the window padding. */
-const CHROME_HEIGHT = "15rem";
+const CHROME_HEIGHT = "12rem";
 
 const HUD_VISIBLE_MS = 1100;
 const DEFAULT_ZOOM = 1;
@@ -137,7 +142,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
           {/* A mat around the crop window: the artwork sits in something, so
               the frame reads as a window you can move the picture behind. */}
           <div
-            className="material-card relative p-2.5"
+            className="material-card relative p-2"
             style={{ borderRadius: "calc(var(--radius-card) + 10px)" }}
           >
             <div
@@ -183,10 +188,10 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
                   }}
                 />
                 {[
-                  "top-2.5 left-2.5 border-t-2 border-l-2 rounded-tl-lg",
-                  "top-2.5 right-2.5 border-t-2 border-r-2 rounded-tr-lg",
-                  "bottom-2.5 left-2.5 border-b-2 border-l-2 rounded-bl-lg",
-                  "bottom-2.5 right-2.5 border-b-2 border-r-2 rounded-br-lg",
+                  "top-2.5 left-2.5 border-t-2 border-l-2 rounded-tl-xl",
+                  "top-2.5 right-2.5 border-t-2 border-r-2 rounded-tr-xl",
+                  "bottom-2.5 left-2.5 border-b-2 border-l-2 rounded-bl-xl",
+                  "bottom-2.5 right-2.5 border-b-2 border-r-2 rounded-br-xl",
                 ].map((corner) => (
                   <span
                     key={corner}

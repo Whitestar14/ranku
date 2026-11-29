@@ -1,4 +1,15 @@
-import { GlobalState, CellData, InboxItem, Rank } from "@/types";
+import { GlobalState, CellData, ImageMeta, InboxItem, Rank } from "@/types";
+
+/** Every position that can hold an artwork, whatever shape the board is. */
+export const boardItems = (rank: Rank): CellData[] =>
+  rank.type === "tierlist"
+    ? rank.tiers.flatMap((row) => row.items)
+    : rank.cells;
+
+export const createBlankCell = (): CellData => ({
+  id: createId("cell"),
+  imageSrc: null,
+});
 
 export const isUntouchedWorkspace = (
   state: Pick<GlobalState, "ranks" | "inbox">,
@@ -9,10 +20,7 @@ export const isUntouchedWorkspace = (
   const rank = state.ranks[rankIds[0]];
   if (!rank) return false;
 
-  const boardEmpty =
-    rank.type === "tierlist"
-      ? rank.tierRows.every((row) => row.items.length === 0)
-      : rank.cells.every((cell) => !cell.imageSrc);
+  const boardEmpty = boardItems(rank).every((cell) => !cell.imageSrc);
 
   const inboxEmpty = (state.inbox?.collections ?? []).every(
     (col) => col.items.length === 0,
@@ -45,10 +53,14 @@ export const resolveActiveRankId = (
 export const createId = (prefix: string): string =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-export const createInboxItem = (imageSrc: string): InboxItem => ({
+export const createInboxItem = (
+  imageSrc: string,
+  meta?: ImageMeta,
+): InboxItem => ({
   id: createId("inbox"),
   imageSrc,
   createdAt: Date.now(),
+  ...(meta ? { meta } : {}),
 });
 
 /**
@@ -66,7 +78,7 @@ export const checkAndRescueImages = (
   const rescueItems: InboxItem[] = [];
   removedCells.forEach((cell) => {
     if (cell.imageSrc && !allKnownImages.has(cell.imageSrc)) {
-      rescueItems.push(createInboxItem(cell.imageSrc));
+      rescueItems.push(createInboxItem(cell.imageSrc, cell.meta));
     }
   });
   return rescueItems;
@@ -85,6 +97,7 @@ export const isImageTracked = (
 export const trackImage = (
   inbox: GlobalState["inbox"],
   imageSrc: string,
+  meta?: ImageMeta,
 ): boolean => {
   if (!imageSrc) return false;
   const collection =
@@ -93,7 +106,7 @@ export const trackImage = (
   if (!collection || isImageTracked(inbox, imageSrc, collection.id)) {
     return false;
   }
-  collection.items.unshift(createInboxItem(imageSrc));
+  collection.items.unshift(createInboxItem(imageSrc, meta));
   return true;
 };
 
@@ -131,19 +144,9 @@ export const findInboxItems = (
   }
 };
 
-/** Every poster a project shows, across both board shapes. */
-export const projectImageSources = (rank: Rank): string[] => {
-  const sources: string[] = [];
-  rank.cells.forEach((cell) => {
-    if (cell.imageSrc) sources.push(cell.imageSrc);
-  });
-  rank.tierRows.forEach((row) => {
-    row.items.forEach((item) => {
-      if (item.imageSrc) sources.push(item.imageSrc);
-    });
-  });
-  return sources;
-};
+/** Every poster a project shows, across all three board shapes. */
+export const projectImageSources = (rank: Rank): string[] =>
+  boardItems(rank).flatMap((item) => (item.imageSrc ? [item.imageSrc] : []));
 
 /**
  * The posters that would leave the Library if these projects were deleted.
@@ -180,18 +183,13 @@ export const resizeCells = (
   nextCols: number,
 ): CellData[] => {
   const total = nextRows * nextCols;
-  const next: CellData[] = Array.from({ length: total }, (_, index) => ({
-    id: createId("cell"),
-    imageSrc: null,
-    position: index,
-  }));
+  const next: CellData[] = Array.from({ length: total }, createBlankCell);
 
   cells.forEach((cell, index) => {
     const row = Math.floor(index / cols);
     const col = index % cols;
     if (row >= nextRows || col >= nextCols) return;
-    const target = row * nextCols + col;
-    next[target] = { ...cell, position: target };
+    next[row * nextCols + col] = cell;
   });
 
   return next;
@@ -199,10 +197,6 @@ export const resizeCells = (
 
 export const ensureCells = (cells: CellData[], toIndex: number) => {
   while (cells.length <= toIndex) {
-    cells.push({
-      id: createId("cell"),
-      imageSrc: null,
-      position: cells.length,
-    });
+    cells.push(createBlankCell());
   }
 };

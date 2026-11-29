@@ -12,9 +12,9 @@ import { useTile } from "./tile/useTile";
 import {
   dropTint,
   restingTileShadow,
-  tileStateShadow,
   type BoardStyle,
 } from "@/utils/boardStyle";
+import { TileSelectionRing } from "./tile/TileSelectionRing";
 
 interface CellProps {
   index: number;
@@ -41,7 +41,10 @@ export const Cell = React.memo(function Cell({
   isPlacing,
   onFocusTile,
 }: CellProps) {
-  const cell = useStore((s) => s.ranks[s.activeRankId]?.cells[index]);
+  const cell = useStore((s) => {
+    const rank = s.ranks[s.activeRankId];
+    return rank && rank.type !== "tierlist" ? rank.cells[index] : undefined;
+  });
 
   const handleUpdateCell = useStore((s) => s.handleUpdateCell);
   const handleItemTransfer = useStore((s) => s.handleItemTransfer);
@@ -91,7 +94,7 @@ export const Cell = React.memo(function Cell({
 
   const resting = restingTileShadow({
     borderless: board.borderless,
-    gap: board.gap,
+    gap: board.imageGap,
     index,
     cols,
     count,
@@ -132,6 +135,14 @@ export const Cell = React.memo(function Cell({
       onDoubleClick={tile.handleDoubleClick}
       onFocus={() => onFocusTile(index)}
       onContextMenu={tile.openMenu}
+      /* Enter and Space open the menu here too, so a keyboard user gets the
+         same action on a grid, a list row, and a tier item. */
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          tile.openMenuFromKeyboard();
+        }
+      }}
       onDragOver={tile.handleFileDragOver}
       onDragLeave={tile.handleFileDragLeave}
       onDrop={tile.handleFileDrop}
@@ -139,15 +150,18 @@ export const Cell = React.memo(function Cell({
       <div
         className="relative w-full h-full overflow-hidden squircle"
         style={{
-          borderRadius: board.radius,
-          boxShadow: tileStateShadow({
-            isSelected: tile.isSelected,
-            resting,
-          }),
+          borderRadius: board.imageRadius,
+          boxShadow: resting,
         }}
       >
         {tile.hasImage ? (
-          <div ref={tile.imageRef} className="absolute inset-0">
+          <div
+            ref={tile.imageRef}
+            {...tile.panHandlers}
+            className={`absolute inset-0 ${
+              tile.canPan ? "cursor-grab active:cursor-grabbing" : ""
+            }`}
+          >
             <RemoteImage
               src={cell.imageSrc!}
               alt=""
@@ -205,9 +219,11 @@ export const Cell = React.memo(function Cell({
             key={tile.dropPulse}
             aria-hidden
             className="drop-land absolute inset-0 z-30 pointer-events-none"
-            style={{ borderRadius: board.radius }}
+            style={{ borderRadius: board.imageRadius }}
           />
         )}
+
+        {tile.isSelected && <TileSelectionRing radius={board.imageRadius} />}
       </div>
 
       <input
@@ -223,7 +239,6 @@ export const Cell = React.memo(function Cell({
         onClose={tile.closeMenu}
         actions={tile.actions}
         triggerPoint={tile.anchor}
-        separators="explicit"
       />
 
       <UrlInputModal

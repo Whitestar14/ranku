@@ -98,7 +98,6 @@ const ProjectActionsMenu: React.FC<ProjectActionsMenuProps> = ({
         onClose={handleClose}
         returnFocusRef={triggerRef}
         ariaLabel="Project actions"
-        separators="explicit"
         triggerPoint={
           anchor ? { ...anchor, anchor: "right", prefer: "below" } : null
         }
@@ -139,7 +138,8 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
             id: rank.id,
             title: rank.title,
             type: rank.type,
-            config: rank.config,
+            grid: rank.type === "ranking" ? rank.grid : null,
+            cellCount: rank.type === "tierlist" ? 0 : rank.cells.length,
             backgroundColor: rank.backgroundColor,
           }
         : null;
@@ -147,7 +147,8 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
   );
   const board = useStore(useShallow(selectActiveBoard));
   const rankCount = useStore((s) => Object.keys(s.ranks).length);
-  const handleConfigChange = useStore((s) => s.handleConfigChange);
+  const handleGridChange = useStore((s) => s.handleGridChange);
+  const handleListLength = useStore((s) => s.handleListLength);
   const handleVisualToggle = useStore((s) => s.handleVisualToggle);
   const updateActiveRank = useStore((s) => s.updateActiveRank);
   const storedRailWidth = useStore(
@@ -315,15 +316,10 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
 
   if (!project || !board) return null;
 
-  const { config, type: projectType } = project;
+  const { grid, cellCount, type: projectType } = project;
 
   const meta = projectTypeMeta(projectType);
   const TypeIcon = meta.icon;
-
-  const handleRowsChange = (val: number) =>
-    handleConfigChange({ ...config, rows: Math.max(1, Math.min(50, val)) });
-  const handleColsChange = (val: number) =>
-    handleConfigChange({ ...config, cols: Math.max(1, Math.min(20, val)) });
 
   const handleClearAll = () => {
     requestConfirm(
@@ -451,27 +447,22 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
             <div className="flex flex-col gap-6 py-5 pb-6">
               <DimensionsSection
                 projectType={projectType}
-                config={config}
-                cellWidth={board.cellWidth}
-                tierRowHeight={board.tierRowHeight}
-                onRowsChange={handleRowsChange}
-                onColsChange={handleColsChange}
+                board={board}
+                grid={grid}
+                cellCount={cellCount}
+                onGridChange={handleGridChange}
+                onListLengthChange={handleListLength}
                 onCellWidthChange={(v) => updateActiveRank({ cellWidth: v })}
-                onTierRowHeightChange={(v) =>
-                  updateActiveRank({ tierRowHeight: v })
+                onRowHeightChange={(v) => updateActiveRank({ rowHeight: v })}
+                onImagePaddingChange={(padded) =>
+                  updateActiveRank({ imagePadding: padded })
                 }
               />
 
               <AppearanceSection
                 projectType={projectType}
-                aspectRatio={board.aspectRatio}
-                borderless={board.borderless}
-                gap={board.gap}
-                borderRadius={board.radius}
-                gridJustify={board.justify}
-                tierSpacing={board.tierSpacing}
-                tierCorners={board.tierCorners}
-                rankBackgroundColor={project.backgroundColor}
+                board={board}
+                backgroundColor={project.backgroundColor}
                 onUpdateRank={updateActiveRank}
               />
 
@@ -481,6 +472,8 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
                 showTitle={board.showTitle}
                 showDate={board.showDate}
                 showWatermark={board.showWatermark}
+                showScores={board.showScores}
+                showImages={board.showImages}
                 onVisualToggle={handleVisualToggle}
               />
             </div>

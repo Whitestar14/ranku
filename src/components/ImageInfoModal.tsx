@@ -130,9 +130,20 @@ export const ImageInfoModal: React.FC<ImageInfoModalProps> = ({
           )}
         </div>
 
-        <div className="divide-y divide-hairline border-y border-hairline">
+        {/* Rows are separated from each other; the footer owns the board's
+            bottom edge, so there is no trailing rule to double up with it. */}
+        <div className="divide-y divide-hairline border-t border-hairline">
+          {item.meta?.title && (
+            <Row label="Title" value={item.meta.title} wrap />
+          )}
+          {item.meta?.subtitle && (
+            <Row label="Details" value={item.meta.subtitle} wrap />
+          )}
           <Row label="Name" value={imageFileName(item.imageSrc)} wrap />
-          <Row label="Source" value={imageSourceLabel(item.imageSrc)} />
+          <Row label="Source" value={imageSourceLabel(item.imageSrc, item.meta)} />
+          {item.meta?.providerId && (
+            <Row label="Catalogue ID" value={item.meta.providerId} />
+          )}
           <Row label="Format" value={imageFormatLabel(item.imageSrc)} />
           <Row label="Dimensions" value={dimensions ?? "Reading…"} />
           <Row
@@ -142,7 +153,10 @@ export const ImageInfoModal: React.FC<ImageInfoModalProps> = ({
           {collectionName && (
             <Row label="Collection" value={collectionName} wrap />
           )}
-          <Row label="Added" value={formatAdded(item.createdAt)} />
+          <Row
+            label="Added"
+            value={formatAdded(item.meta?.addedAt ?? item.createdAt)}
+          />
           <Row label="On board" value={isOnBoard ? "Yes" : "No"} />
           {isRemote && (
             <Row

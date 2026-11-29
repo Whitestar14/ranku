@@ -1,4 +1,10 @@
-import React, { ReactNode, useCallback, useEffect, useRef } from "react";
+import React, {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   DndContext,
@@ -13,13 +19,12 @@ import {
   type CollisionDetection,
 } from "@dnd-kit/core";
 import { useStore } from "@/store/useStore";
+import type { ImageMeta } from "@/types";
 import { useDragState, DragKind } from "@/state/dragState";
 import { DRAG_TYPE, DROP_TYPE } from "@/constants/drag";
 import { selectActiveRank } from "@/store/selectors";
-import { aspectToCss } from "@/utils/ui";
 import { requestDockExpand } from "@/utils/inboxDrag";
 import { RemoteImage } from "@/components/ui/RemoteImage";
-import { Star } from "lucide-react";
 
 const PREVIEW_MAX = 124;
 
@@ -40,6 +45,45 @@ function previewSize(ratio?: string, width?: number, fallbackRatio = "3:4") {
     aspectRatio: `${safeRw} / ${safeRh}`,
   };
 }
+
+/**
+ * The moving copy of a List row. Cloning the mounted row means the preview
+ * cannot drift from the row's appearance as it is restyled — there is no
+ * second layout to keep in step. The copy is inert and is never registered
+ * with dnd-kit, so it cannot answer a drop.
+ */
+const RowGhost: React.FC<{ index?: number; width?: number }> = ({
+  index,
+  width,
+}) => {
+  const host = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const node = host.current;
+    if (!node || index === undefined) return;
+    const source = document.querySelector<HTMLElement>(
+      `[data-list-row="${index}"]`,
+    );
+    if (!source) return;
+
+    const clone = source.cloneNode(true) as HTMLElement;
+    clone.removeAttribute("data-list-row");
+    clone.removeAttribute("tabindex");
+    clone.setAttribute("aria-hidden", "true");
+    /* The row is faded in place while it is dragged; the preview is the row at
+       full weight. */
+    clone.classList.remove("opacity-25", "z-0");
+    clone.style.width = `${width ? Math.min(width, 560) : source.offsetWidth}px`;
+    clone.style.transform = "none";
+    clone.style.pointerEvents = "none";
+    clone.style.boxShadow = "var(--material-shadow-high)";
+
+    node.replaceChildren(clone);
+    return () => node.replaceChildren();
+  }, [index, width]);
+
+  return <div ref={host} className="pointer-events-none" />;
+};
 
 const CustomDragOverlay = () => {
   const { active } = useDndContext();
@@ -68,47 +112,14 @@ const CustomDragOverlay = () => {
     );
   }
 
-  if (!data.imageSrc) return null;
-
+  /* A ranked List row is previewed by the row itself: the markup, classes,
+     rank numeral, score column and artwork framing are copied from what the
+     board is showing, so the drag looks exactly like the thing it will drop. */
   if (data.isRow) {
-    return (
-      <div
-        className="flex items-center gap-4 p-3 material-thick squircle pointer-events-none"
-        style={{
-          width: data.width || "100%",
-          opacity: 0.95,
-          borderRadius: "var(--radius-tile)",
-        }}
-      >
-        <div
-          className="shrink-0 overflow-hidden squircle"
-          style={{
-            width: rank.aspectRatio === "1:1" ? 56 : 48,
-            aspectRatio: aspectToCss(rank.aspectRatio),
-            borderRadius: "var(--radius-mini)",
-          }}
-        >
-          <RemoteImage
-            src={data.imageSrc}
-            alt=""
-            noPlaceholder
-            className="w-full h-full"
-          />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-headline font-semibold text-text truncate">
-            {data.textLabel || ""}
-          </div>
-          {data.rating ? (
-            <div className="flex items-center gap-1 text-caption-1 font-medium text-accent-yellow">
-              <Star size={11} className="fill-accent-yellow" />
-              <span>{data.rating}/10</span>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    );
+    return <RowGhost index={data.index} width={data.width} />;
   }
+
+  if (!data.imageSrc) return null;
 
   if (data.type === DRAG_TYPE.TIER_ITEM) {
     const size = previewSize(data.aspectRatio, data.width, rank.aspectRatio);
@@ -218,6 +229,8 @@ interface ActivePayload {
   rowId?: string;
   collectionId?: string;
   imageSrc?: string;
+  /** Catalogue facts travelling with a search result. */
+  meta?: ImageMeta;
   isRow?: boolean;
 }
 
@@ -250,7 +263,7 @@ const DROP_HANDLERS: DropHandler[] = [
       const from = active.index;
       const to = over.index;
       if (from === undefined || to === undefined || from === to) return;
-      store.handleReorderTierRows(from, to);
+      store.handleReorderTiers(from, to);
     },
   },
   {
@@ -271,7 +284,7 @@ const DROP_HANDLERS: DropHandler[] = [
     run: ({ active, over, store }) => {
       if (over.index === undefined || !active.imageSrc) return;
       store.handleItemTransfer(
-        { type: "search", imageSrc: active.imageSrc },
+        { type: "search", imageSrc: active.imageSrc, meta: active.meta },
         { type: "cell", index: over.index },
       );
     },
@@ -316,7 +329,7 @@ const DROP_HANDLERS: DropHandler[] = [
     run: ({ active, over, store }) => {
       if (!over.rowId || !active.imageSrc) return;
       store.handleItemTransfer(
-        { type: "search", imageSrc: active.imageSrc },
+        { type: "search", imageSrc: active.imageSrc, meta: active.meta },
         { type: "tier", rowId: over.rowId, targetIndex: over.index ?? -1 },
       );
     },

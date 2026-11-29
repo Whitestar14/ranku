@@ -1,10 +1,15 @@
 import { StateCreator } from "zustand";
 import { AppState } from "../useStore";
-import {
-  TierRow,
-  ProjectType,
-  GridConfig,
+import type {
   CellData,
+  Crop,
+  GridBoard,
+  GridConfig,
+  ImageMeta,
+  ListBoard,
+  ProjectType,
+  TierBoard,
+  TierRow,
   VisualToggleKey,
 } from "@/types";
 import {
@@ -15,19 +20,21 @@ import {
   resolveActiveRankId,
   trackImage,
 } from "@/utils/storeUtils";
-import {
-  createBlankRank,
-  createRankLike,
-  defaultBoardBackground,
-} from "@/utils/storage";
+import { createBlankRank, createRankLike } from "@/utils/storage";
+import { localMeta } from "@/utils/imageMeta";
+
+/** A patch any board may receive; each board applies the fields it owns. */
+export type BoardPatch = Partial<Omit<GridBoard, "id" | "type">> &
+  Partial<Omit<ListBoard, "id" | "type">> &
+  Partial<Omit<TierBoard, "id" | "type">>;
 
 export interface RankSlice {
-  updateActiveRank: (updates: Partial<AppState["ranks"][string]>) => void;
-  updateRankById: (
-    id: string,
-    updates: Partial<AppState["ranks"][string]>,
-  ) => void;
-  handleConfigChange: (newConfig: GridConfig) => void;
+  updateActiveRank: (updates: BoardPatch) => void;
+  updateRankById: (id: string, updates: BoardPatch) => void;
+  /** Grid shape. Ranking boards only; a list's length is its row count. */
+  handleGridChange: (grid: GridConfig) => void;
+  /** Adds or removes rows at the end of a ranked List. */
+  handleListLength: (length: number) => void;
 
   handleVisualToggle: (key: VisualToggleKey) => void;
   handleCellUpload: (index: number, dataUrl: string) => void;
@@ -41,8 +48,8 @@ export interface RankSlice {
     itemId: string,
     data: Partial<CellData>,
   ) => void;
-  handleUpdateTierRows: (rows: TierRow[]) => void;
-  handleReorderTierRows: (fromIndex: number, toIndex: number) => void;
+  handleSetTiers: (rows: TierRow[]) => void;
+  handleReorderTiers: (fromIndex: number, toIndex: number) => void;
   handleTierItemRemove: (rowId: string, itemId: string) => void;
 
   handleNewRank: (type: ProjectType) => void;
@@ -75,7 +82,7 @@ export const createRankSlice: StateCreator<
     set((state) => {
       const current = state.ranks[state.activeRankId];
       if (current) {
-        Object.assign(current, updates);
+        Object.assign(current as object, updates);
         current.updatedAt = Date.now();
       }
     }),
@@ -83,98 +90,136 @@ export const createRankSlice: StateCreator<
     set((state) => {
       const current = state.ranks[id];
       if (current) {
-        Object.assign(current, updates);
+        Object.assign(current as object, updates);
         current.updatedAt = Date.now();
       }
     }),
-  handleConfigChange: (newConfig) =>
+  handleGridChange: (next) =>
     set((state) => {
       const current = state.ranks[state.activeRankId];
-      if (!current) return;
+      if (!current || current.type !== "ranking") return;
 
-      const totalCells =
-        current.type === "list"
-          ? newConfig.rows
-          : newConfig.rows * newConfig.cols;
-
-      if (current.type === "list") {
-        if (totalCells > current.cells.length) {
-          ensureCells(current.cells, totalCells - 1);
-        } else if (totalCells < current.cells.length) {
-          current.cells = current.cells.slice(0, totalCells);
-        }
-      } else if (totalCells !== current.cells.length) {
+      const total = next.rows * next.cols;
+      if (total !== current.cells.length) {
         current.cells = resizeCells(
           current.cells,
-          current.config.cols,
-          newConfig.rows,
-          newConfig.cols,
+          current.grid.cols,
+          next.rows,
+          next.cols,
         );
       }
-      current.config = newConfig;
+      current.grid = next;
+      current.updatedAt = Date.now();
+    }),
+  handleListLength: (length) =>
+    set((state) => {
+      const current = state.ranks[state.activeRankId];
+      if (!current || current.type !== "list") return;
+
+      if (length > current.cells.length) {
+        ensureCells(current.cells, length - 1);
+      } else if (length < current.cells.length) {
+        current.cells = current.cells.slice(0, length);
+      }
       current.updatedAt = Date.now();
     }),
 
   handleVisualToggle: (key) =>
     set((state) => {
       const current = state.ranks[state.activeRankId];
-      if (current) {
-        const toggles = current as unknown as Record<
-          VisualToggleKey,
-          boolean | undefined
-        >;
-        toggles[key] = !toggles[key];
-        current.updatedAt = Date.now();
+      if (!current) return;
+
+      switch (key) {
+        case "showTitle":
+        case "showDate":
+        case "showWatermark":
+          current[key] = !current[key];
+          break;
+        case "showNumbers":
+          if (current.type === "tierlist") return;
+          current.showNumbers = !current.showNumbers;
+          break;
+        case "borderless":
+          if (current.type === "tierlist") return;
+          current.borderless = !current.borderless;
+          break;
+        case "showScores":
+        case "showImages":
+          if (current.type !== "list") return;
+          current[key] = !current[key];
+          break;
       }
+      current.updatedAt = Date.now();
     }),
-  handleCellUpload: (index, dataUrl) =>
+  handleCellUpload: (index, dataUrl) => {
+    /* Built outside the producer so the library item and the cell do not share
+       an immer draft. */
+    const meta = localMeta();
     set((state) => {
       const current = state.ranks[state.activeRankId];
-      if (current && current.cells[index]) {
-        current.cells[index].imageSrc = dataUrl;
-        trackImage(state.inbox, dataUrl);
-        current.updatedAt = Date.now();
+      if (!current || current.type === "tierlist" || !current.cells[index]) {
+        return;
       }
-    }),
+      const cell = current.cells[index];
+      cell.imageSrc = dataUrl;
+      cell.meta = meta;
+      /* A new artwork brings its own framing; the old crop belongs to the
+         picture that just left. */
+      delete cell.crop;
+      trackImage(state.inbox, dataUrl, meta);
+      current.updatedAt = Date.now();
+    });
+  },
   handleUpdateCell: (index, data) =>
     set((state) => {
       const current = state.ranks[state.activeRankId];
-      if (current && current.cells[index]) {
-        Object.assign(current.cells[index], data);
-        if (typeof data.imageSrc === "string" && data.imageSrc) {
-          trackImage(state.inbox, data.imageSrc);
-        }
-        current.updatedAt = Date.now();
+      if (!current || current.type === "tierlist") return;
+      const cell = current.cells[index];
+      if (!cell) return;
+
+      Object.assign(cell, data);
+      if (typeof data.imageSrc === "string" && data.imageSrc) {
+        /* A patch that swaps the artwork without describing it invalidates
+           whatever the previous image claimed to be — its metadata and its
+           framing both. */
+        if (!("crop" in data)) delete cell.crop;
+        const meta = "meta" in data ? data.meta : undefined;
+        setCellMeta(cell, meta);
+        trackImage(state.inbox, data.imageSrc, meta);
       }
+      current.updatedAt = Date.now();
     }),
   handleCellClear: (index) =>
     set((state) => {
       const current = state.ranks[state.activeRankId];
-      if (current && current.cells[index]) {
-        current.cells[index].imageSrc = null;
-        current.cells[index].textLabel = undefined;
-        current.cells[index].rating = undefined;
-        current.updatedAt = Date.now();
-      }
+      if (!current || current.type === "tierlist") return;
+      const cell = current.cells[index];
+      if (!cell) return;
+
+      cell.imageSrc = null;
+      cell.textLabel = undefined;
+      cell.rating = undefined;
+      delete cell.meta;
+      delete cell.crop;
+      current.updatedAt = Date.now();
     }),
   handleSwapCells: (fromIndex, toIndex) =>
     set((state) => {
       const current = state.ranks[state.activeRankId];
-      if (current && current.cells[fromIndex] && current.cells[toIndex]) {
-        const tempImage = current.cells[fromIndex].imageSrc;
-        const tempLabel = current.cells[fromIndex].textLabel;
-        const tempRating = current.cells[fromIndex].rating;
+      if (!current || current.type === "tierlist") return;
+      const from = current.cells[fromIndex];
+      const to = current.cells[toIndex];
+      if (!from || !to) return;
 
-        current.cells[fromIndex].imageSrc = current.cells[toIndex].imageSrc;
-        current.cells[fromIndex].textLabel = current.cells[toIndex].textLabel;
-        current.cells[fromIndex].rating = current.cells[toIndex].rating;
+      /* The whole payload moves, framing included: an artwork must not leave
+         its crop behind on the position it came from. Plain copies, so the two
+         positions never swap live drafts. */
+      const moved = snapshotCell(from);
+      const replaced = snapshotCell(to);
+      applyCellSnapshot(from, replaced);
+      applyCellSnapshot(to, moved);
 
-        current.cells[toIndex].imageSrc = tempImage;
-        current.cells[toIndex].textLabel = tempLabel;
-        current.cells[toIndex].rating = tempRating;
-
-        current.updatedAt = Date.now();
-      }
+      current.updatedAt = Date.now();
     }),
   handleRecallFromBoard: (imageSrc) =>
     set((state) => {
@@ -182,67 +227,80 @@ export const createRankSlice: StateCreator<
       if (!current || !imageSrc) return;
 
       let cleared = false;
-
-      current.cells.forEach((cell) => {
-        if (cell.imageSrc !== imageSrc) return;
-        cell.imageSrc = null;
-        cell.textLabel = undefined;
-        cell.rating = undefined;
-        cell.zoom = undefined;
-        cell.objectPosition = undefined;
+      let recalledMeta: ImageMeta | undefined;
+      const recall = (item: CellData) => {
+        recalledMeta ??= item.meta ? { ...item.meta } : undefined;
+        item.imageSrc = null;
+        item.textLabel = undefined;
+        item.rating = undefined;
+        delete item.crop;
+        delete item.meta;
         cleared = true;
-      });
+      };
 
-      current.tierRows.forEach((row) => {
-        if (!row.items.some((i) => i.imageSrc === imageSrc)) return;
-        row.items = row.items.filter((i) => i.imageSrc !== imageSrc);
-        cleared = true;
-      });
+      if (current.type === "tierlist") {
+        current.tiers.forEach((row) => {
+          /* Taken out before it is emptied, or the filter would no longer
+             recognise it. */
+          const matches = row.items.filter((i) => i.imageSrc === imageSrc);
+          if (matches.length === 0) return;
+          row.items = row.items.filter((i) => i.imageSrc !== imageSrc);
+          matches.forEach(recall);
+        });
+      } else {
+        current.cells.forEach((cell) => {
+          if (cell.imageSrc === imageSrc) recall(cell);
+        });
+      }
 
       if (!cleared) return;
 
-      trackImage(state.inbox, imageSrc);
+      trackImage(state.inbox, imageSrc, recalledMeta);
 
       current.updatedAt = Date.now();
     }),
   handleReorderCells: (fromIndex, toIndex) =>
     set((state) => {
       const current = state.ranks[state.activeRankId];
-      if (current && fromIndex !== toIndex) {
-        const [movedItem] = current.cells.splice(fromIndex, 1);
-        current.cells.splice(toIndex, 0, movedItem);
-        current.updatedAt = Date.now();
-      }
+      if (!current || current.type === "tierlist") return;
+      if (fromIndex === toIndex) return;
+      if (!current.cells[fromIndex] || !current.cells[toIndex]) return;
+
+      const [movedItem] = current.cells.splice(fromIndex, 1);
+      current.cells.splice(toIndex, 0, movedItem);
+      current.updatedAt = Date.now();
     }),
   handleUpdateTierItem: (rowId, itemId, data) =>
     set((state) => {
       const current = state.ranks[state.activeRankId];
-      if (current) {
-        const row = current.tierRows.find((r) => r.id === rowId);
-        if (row) {
-          const item = row.items.find((i) => i.id === itemId);
-          if (item) {
-            Object.assign(item, data);
-            if (typeof data.imageSrc === "string" && data.imageSrc) {
-              trackImage(state.inbox, data.imageSrc);
-            }
-            current.updatedAt = Date.now();
-          }
-        }
+      if (!current || current.type !== "tierlist") return;
+
+      const row = current.tiers.find((r) => r.id === rowId);
+      const item = row?.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      Object.assign(item, data);
+      if (typeof data.imageSrc === "string" && data.imageSrc) {
+        if (!("crop" in data)) delete item.crop;
+        const meta = "meta" in data ? data.meta : undefined;
+        setCellMeta(item, meta);
+        trackImage(state.inbox, data.imageSrc, meta);
       }
-    }),
-  handleUpdateTierRows: (rows) =>
-    set((state) => {
-      const current = state.ranks[state.activeRankId];
-      if (!current) return;
-      current.tierRows = rows.map(ensureTierRowId);
       current.updatedAt = Date.now();
     }),
-  handleReorderTierRows: (fromIndex, toIndex) =>
+  handleSetTiers: (rows) =>
     set((state) => {
       const current = state.ranks[state.activeRankId];
-      if (!current) return;
-      const rows = current.tierRows;
+      if (!current || current.type !== "tierlist") return;
+
+      current.tiers = rows.map(ensureTierRowId);
+      current.updatedAt = Date.now();
+    }),
+  handleReorderTiers: (fromIndex, toIndex) =>
+    set((state) => {
+      const current = state.ranks[state.activeRankId];
+      if (!current || current.type !== "tierlist") return;
+      const rows = current.tiers;
       if (
         fromIndex === toIndex ||
         fromIndex < 0 ||
@@ -259,23 +317,19 @@ export const createRankSlice: StateCreator<
   handleTierItemRemove: (rowId, itemId) =>
     set((state) => {
       const current = state.ranks[state.activeRankId];
-      if (current) {
-        const row = current.tierRows.find((r) => r.id === rowId);
-        if (row) {
-          row.items = row.items.filter((i) => i.id !== itemId);
-          current.updatedAt = Date.now();
-        }
-      }
+      if (!current || current.type !== "tierlist") return;
+
+      const row = current.tiers.find((r) => r.id === rowId);
+      if (!row) return;
+      row.items = row.items.filter((i) => i.id !== itemId);
+      current.updatedAt = Date.now();
     }),
 
   handleNewRank: (type) =>
     set((state) => {
-      // A new project is created *into* the current appearance, so a board made
-      // in light mode does not open as a black rectangle.
-      const newRank = createBlankRank(
-        type,
-        defaultBoardBackground(state.theme?.isDark ?? true),
-      );
+      /* A new project is created *into* the current appearance, so a board made
+         in light mode does not open as a black rectangle. */
+      const newRank = createBlankRank(type);
       rememberRank(state, state.activeRankId);
       state.activeRankId = newRank.id;
       state.ranks[newRank.id] = newRank;
@@ -318,10 +372,7 @@ export const createRankSlice: StateCreator<
       );
 
       if (Object.keys(state.ranks).length === 0) {
-        const newRank = createBlankRank(
-          "ranking",
-          defaultBoardBackground(state.theme?.isDark ?? true),
-        );
+        const newRank = createBlankRank("ranking");
         state.activeRankId = newRank.id;
         state.ranks[newRank.id] = newRank;
         state.rankHistory = [];
@@ -337,6 +388,38 @@ export const createRankSlice: StateCreator<
       state.activeRankId = id;
     }),
 });
+
+/** Assigns or removes metadata without leaving an `undefined` key behind. */
+const setCellMeta = (cell: CellData, meta: ImageMeta | undefined) => {
+  if (meta) cell.meta = meta;
+  else delete cell.meta;
+};
+
+/** Everything that belongs to the artwork rather than to its position. */
+interface CellSnapshot {
+  imageSrc: string | null;
+  textLabel?: string;
+  rating?: number;
+  meta?: ImageMeta;
+  crop?: Crop;
+}
+
+const snapshotCell = (cell: CellData): CellSnapshot => ({
+  imageSrc: cell.imageSrc,
+  textLabel: cell.textLabel,
+  rating: cell.rating,
+  meta: cell.meta ? { ...cell.meta } : undefined,
+  crop: cell.crop ? { ...cell.crop } : undefined,
+});
+
+const applyCellSnapshot = (cell: CellData, snap: CellSnapshot) => {
+  cell.imageSrc = snap.imageSrc;
+  cell.textLabel = snap.textLabel;
+  cell.rating = snap.rating;
+  if (snap.crop) cell.crop = snap.crop;
+  else delete cell.crop;
+  setCellMeta(cell, snap.meta);
+};
 
 /** Gives a row an id only if it arrived without one, so ids survive a save. */
 const ensureTierRowId = (row: TierRow): TierRow =>

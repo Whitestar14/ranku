@@ -14,6 +14,7 @@ import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { PROJECT_TYPES, projectTypeMeta } from "@/constants/projectTypes";
 import { Rank, ProjectType } from "@/types";
+import type { BoardPatch } from "@/store/slices/rankSlice";
 
 interface ProjectsModalProps {
   isOpen: boolean;
@@ -25,7 +26,7 @@ interface ProjectsModalProps {
   /** Bulk variant; the caller confirms once and applies each id. */
   onDeleteRanks: (ids: string[]) => void;
   onNewRank: (type: ProjectType) => void;
-  onUpdateRank: (id: string, updates: Partial<Rank>) => void;
+  onUpdateRank: (id: string, updates: BoardPatch) => void;
 }
 
 function formatProjectDate(timestamp: number): string {
@@ -186,7 +187,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
         </Button>
       }
     >
-      <div className="flex-1 overflow-y-auto scrollbar-ios min-h-0 px-4 pt-4 pb-6">
+      <div className="flex-1 overflow-y-auto scrollbar-ios min-h-0 p-4">
         <SectionLabel className="mb-2">New Project</SectionLabel>
 
         <div className="grid grid-cols-3 gap-2">
@@ -206,7 +207,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
               <span
                 className="grid place-items-center w-9 h-9 rounded-chip squircle
                            transition-transform duration-200 ease-spring
-                           group-hover:scale-110 group-active:scale-95"
+                           group-active:scale-95"
                 style={{
                   backgroundColor: `color-mix(in srgb, ${tint} 18%, transparent)`,
                   color: tint,

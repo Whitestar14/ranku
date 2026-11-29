@@ -12,6 +12,7 @@ import {
   SearchLoadingPane,
 } from "@/components/search/SearchPanes";
 import { useMediaSearch } from "@/hooks/useMediaSearch";
+import type { ImageMeta } from "@/types";
 import { observeResize } from "@/utils/resizeObserver";
 import type { SearchMode, SourcePreference } from "@/core/metadata";
 
@@ -20,7 +21,7 @@ interface SearchPanelProps {
   onQueryChange: (q: string) => void;
   mode: SearchMode;
   onModeChange: (m: SearchMode) => void;
-  onAdd: (imageSrc: string) => void;
+  onAdd: (imageSrc: string, meta: ImageMeta) => void;
   usedImageSrcs: Set<string>;
   autoFocus?: boolean;
   /** Which catalogue to ask first. */
@@ -104,7 +105,10 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
             type="text"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            onFocus={() => setIsFocused(true)}
+            onFocus={(e) => {
+              setIsFocused(true);
+              e.target.select();
+            }}
             onBlur={() => setIsFocused(false)}
             autoCorrect="off"
             placeholder={`Search ${
@@ -121,7 +125,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
                 aria-haspopup="menu"
                 aria-expanded={isSourceMenuOpen}
                 title="Where to search"
-                className="flex items-center gap-1 h-[26px] pl-2 pr-2.5 rounded-full
+                className="flex items-center gap-1 h-6.5 pl-2 pr-2.5 rounded-full
                            bg-surface-secondary text-caption-1 font-semibold text-muted
                            hover:text-text hover:bg-hover transition-colors duration-150"
               >

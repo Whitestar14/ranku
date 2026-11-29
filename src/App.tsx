@@ -147,7 +147,14 @@ const AppContent: React.FC = () => {
           <div className="flex-1 flex flex-col min-w-0 relative bg-background">
             <main
               ref={mainRef}
-              className={`flex-1 overflow-y-auto scrollbar-ios flex flex-col items-center ${mainPadding} pb-40`}
+              /* The bottom inset follows the dock: whatever it currently covers
+                 can be scrolled clear of it, so a drop at the end of the board
+                 is never hidden under the panel. */
+              style={{
+                paddingBottom:
+                  "calc(var(--dock-clearance, 4rem) + 2.5rem)",
+              }}
+              className={`flex-1 overflow-y-auto scrollbar-ios flex flex-col items-center ${mainPadding}`}
               onClick={() =>
                 ctrl.interactionState && ctrl.setInteractionState(null)
               }

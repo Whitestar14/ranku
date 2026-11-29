@@ -39,7 +39,7 @@ const GROUPS: { title: string; items: Shortcut[] }[] = [
     items: [
       { keys: ["↑", "↓"], label: "Move selection" },
       { keys: ["⌫"], label: "Remove item" },
-      { keys: ["Enter"], label: "Open tile menu" },
+      { keys: ["Enter", "Space"], label: "Open tile menu" },
       { keys: ["Esc"], label: "Clear selection" },
     ],
   },

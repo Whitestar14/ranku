@@ -1,25 +1,38 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { NumberedSlider, SectionHeader, SettingsCard } from "./SettingsParts";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import {
+  Field,
+  NumberedSlider,
+  SectionHeader,
+  SettingsCard,
+} from "./SettingsParts";
 import { Input } from "@/components/ui/Input";
-import { ProjectType } from "@/types";
+import type { GridConfig, ProjectType } from "@/types";
+import type { BoardStyle } from "@/utils/boardStyle";
 import {
   CELL_WIDTH_MAX,
   CELL_WIDTH_MIN,
-  DEFAULT_CELL_WIDTH,
-  DEFAULT_TIER_ROW_HEIGHT,
+  LIST_ROW_HEIGHT_MAX,
+  LIST_ROW_HEIGHT_MIN,
+  TIER_ROW_HEIGHT_MAX,
+  TIER_ROW_HEIGHT_MIN,
 } from "@/utils/boardStyle";
 import { cn } from "@/utils";
 
 interface DimensionsSectionProps {
   projectType: ProjectType;
-  config: { rows: number; cols: number };
-  cellWidth?: number | null;
-  tierRowHeight?: number;
-  onRowsChange: (v: number) => void;
-  onColsChange: (v: number) => void;
+  /** Resolved once by the rail, so this panel never re-derives the board. */
+  board: BoardStyle;
+  /** The grid's shape; null on a board that has no grid. */
+  grid: GridConfig | null;
+  /** Rows in a ranked List. */
+  cellCount: number;
+  onGridChange: (grid: GridConfig) => void;
+  onListLengthChange: (length: number) => void;
   onCellWidthChange: (v: number) => void;
-  onTierRowHeightChange: (v: number) => void;
+  onRowHeightChange: (v: number) => void;
+  onImagePaddingChange: (padded: boolean) => void;
 }
 
 /* ------------------------------------------------------------------ */
@@ -198,13 +211,14 @@ const HoldButton: React.FC<{
 
 export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
   projectType,
-  config,
-  cellWidth,
-  tierRowHeight,
-  onRowsChange,
-  onColsChange,
+  board,
+  grid,
+  cellCount,
+  onGridChange,
+  onListLengthChange,
   onCellWidthChange,
-  onTierRowHeightChange,
+  onRowHeightChange,
+  onImagePaddingChange,
 }) => {
   if (projectType === "tierlist") {
     return (
@@ -213,19 +227,58 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
         <SettingsCard className="divide-y divide-hairline">
           <NumberedSlider
             label="Image Size"
-            value={tierRowHeight ?? DEFAULT_TIER_ROW_HEIGHT}
-            min={56}
-            max={180}
+            value={board.rowHeight}
+            min={TIER_ROW_HEIGHT_MIN}
+            max={TIER_ROW_HEIGHT_MAX}
             step={4}
             suffix="px"
-            onChange={onTierRowHeightChange}
+            onChange={onRowHeightChange}
           />
         </SettingsCard>
       </div>
     );
   }
 
-  const isRanking = projectType === "ranking";
+  if (projectType === "list") {
+    return (
+      <div className="flex flex-col gap-2.5">
+        <SectionHeader>Dimensions</SectionHeader>
+        <SettingsCard className="divide-y divide-hairline">
+          <StepperRow
+            label="Items"
+            value={cellCount}
+            min={1}
+            max={50}
+            onChange={onListLengthChange}
+          />
+          <NumberedSlider
+            label="Row Height"
+            value={board.rowHeight}
+            min={LIST_ROW_HEIGHT_MIN}
+            max={LIST_ROW_HEIGHT_MAX}
+            step={4}
+            suffix="px"
+            onChange={onRowHeightChange}
+          />
+          {/* Two states are all this ever needed: the artwork sits inset by
+              the default padding, or it runs flush to the row. */}
+          <Field
+            label="Image Padding"
+            value={board.imageInset > 0 ? "Padded" : "No pad"}
+          >
+            <SegmentedControl
+              value={board.imageInset > 0 ? "padded" : "flush"}
+              onChange={(val) => onImagePaddingChange(val === "padded")}
+              options={[
+                { value: "padded", label: "Padded" },
+                { value: "flush", label: "No pad" },
+              ]}
+            />
+          </Field>
+        </SettingsCard>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -233,34 +286,28 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
 
       <SettingsCard className="divide-y divide-hairline">
         <StepperRow
-          label={isRanking ? "Rows" : "Items"}
-          value={config.rows}
+          label="Rows"
+          value={grid?.rows ?? 0}
           min={1}
           max={50}
-          onChange={onRowsChange}
+          onChange={(rows) => onGridChange({ rows, cols: grid?.cols ?? 3 })}
         />
-
-        {isRanking && (
-          <StepperRow
-            label="Columns"
-            value={config.cols}
-            min={1}
-            max={20}
-            onChange={onColsChange}
-          />
-        )}
-
-        {isRanking && (
-          <NumberedSlider
-            label="Cell Width"
-            value={cellWidth ?? DEFAULT_CELL_WIDTH}
-            min={CELL_WIDTH_MIN}
-            max={CELL_WIDTH_MAX}
-            step={5}
-            suffix="px"
-            onChange={onCellWidthChange}
-          />
-        )}
+        <StepperRow
+          label="Columns"
+          value={grid?.cols ?? 0}
+          min={1}
+          max={20}
+          onChange={(cols) => onGridChange({ rows: grid?.rows ?? 3, cols })}
+        />
+        <NumberedSlider
+          label="Cell Width"
+          value={board.cellWidth}
+          min={CELL_WIDTH_MIN}
+          max={CELL_WIDTH_MAX}
+          step={5}
+          suffix="px"
+          onChange={onCellWidthChange}
+        />
       </SettingsCard>
     </div>
   );

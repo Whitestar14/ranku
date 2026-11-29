@@ -10,9 +10,17 @@ export interface ScrollRailProps {
   align?: "start" | "center";
   /** Width of the trailing space that keeps the last item clear of the edge. */
   trailingSpace?: string;
+  /**
+   * Remembers the horizontal offset under this key. The dock unmounts its
+   * library while an item is dragged out, and without a memory the rail came
+   * back at offset 0 every time it auto-reopened.
+   */
+  persistKey?: string;
 }
 
 const EDGE_FADE = 34;
+
+const scrollMemory = new Map<string, number>();
 
 export const ScrollRail: React.FC<ScrollRailProps> = ({
   children,
@@ -21,23 +29,43 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
   contentClassName,
   align = "start",
   trailingSpace = "pr-10",
+  persistKey,
 }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
   const childCount = React.Children.count(children);
+  /* Zero while the dock hides the rail; the saved offset is restored on the
+     first frame where it has a width again. */
+  const lastWidthRef = useRef(0);
 
   const measure = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
+    const { scrollWidth, clientWidth } = el;
+
+    if (clientWidth === 0) {
+      lastWidthRef.current = 0;
+      return;
+    }
+
+    if (persistKey && lastWidthRef.current === 0) {
+      const saved = scrollMemory.get(persistKey);
+      if (saved && saved > 0 && el.scrollLeft === 0) {
+        el.scrollLeft = saved;
+      }
+    }
+    lastWidthRef.current = clientWidth;
+    const left = el.scrollLeft;
+    if (persistKey) scrollMemory.set(persistKey, left);
+
     const next = {
-      start: scrollLeft > 8,
-      end: scrollLeft < scrollWidth - clientWidth - 8,
+      start: left > 8,
+      end: left < scrollWidth - clientWidth - 8,
     };
     setEdges((prev) =>
       prev.start === next.start && prev.end === next.end ? prev : next,
     );
-  }, []);
+  }, [persistKey]);
 
   useEffect(() => {
     measure();

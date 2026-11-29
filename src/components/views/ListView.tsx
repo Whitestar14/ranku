@@ -15,6 +15,11 @@ export const ListView = React.memo(function ListView() {
 
   if (!board) return null;
 
+  /* The frame is part of the table, not of the spacing: giving the rows room or
+     a radius must not make the board's edge disappear. Its corners belong to
+     the board's own setting — not to a radius no control can reach. */
+  const showsFrame = !board.borderless;
+
   return (
     <div data-export-board="" className="flex flex-col w-full">
       <SortableContext
@@ -22,14 +27,13 @@ export const ListView = React.memo(function ListView() {
         strategy={verticalListSortingStrategy}
       >
         <div
-          className={
-            board.isCard
-              ? "flex flex-col"
-              : `flex flex-col rounded-panel overflow-hidden squircle ${
-                  board.borderless ? "" : "border border-border"
-                }`
-          }
-          style={board.isCard ? { gap: board.gap } : undefined}
+          className={`flex flex-col ${
+            board.boardRadius > 0 ? "overflow-hidden" : ""
+          } ${showsFrame ? "border border-hairline" : ""}`}
+          style={{
+            gap: board.isCard ? board.imageGap : undefined,
+            borderRadius: board.boardRadius,
+          }}
         >
           {cells.map((cell, index) => (
             <ListRow key={cell.id} index={index} data={cell} />

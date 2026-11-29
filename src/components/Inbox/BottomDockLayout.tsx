@@ -61,6 +61,22 @@ export const BottomDockLayout: React.FC<{
 
   const open = ctrl.isExpanded;
 
+  /* The board scrolls behind the dock, so it reserves exactly the space the
+     dock occupies: a bar when collapsed, the full panel when open. Publishing
+     it as a variable keeps App from having to know the dock's height. */
+  React.useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty(
+      "--dock-clearance",
+      open
+        ? `calc(${OPEN_HEIGHT} + 1rem + env(safe-area-inset-bottom, 0px))`
+        : "calc(3rem + 1rem + env(safe-area-inset-bottom, 0px))",
+    );
+    return () => {
+      root.style.removeProperty("--dock-clearance");
+    };
+  }, [open]);
+
   const isDropActive = ctrl.isDragOver || isDndOver;
   /* The panel stays mounted after it collapses so a drag keeps its source
      node, but none of it may show through the collapsed bar. */

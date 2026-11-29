@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { GlobalState, Rank } from "@/types";
+import type { GlobalState, GridBoard, Rank, TierBoard } from "@/types";
+import { createBlankRank } from "./storage";
 import {
+  checkAndRescueImages,
   createId,
+  createInboxItem,
   exclusiveProjectImages,
   isImageTracked,
   isUntouchedWorkspace,
@@ -40,6 +43,20 @@ describe("dock identity", () => {
     expect(state.collections[1].items).toHaveLength(1);
   });
 
+  it("files the catalogue facts alongside the image", () => {
+    const state = inbox();
+    const meta = { provider: "anilist" as const, title: "Bebop" };
+    trackImage(state, "img-a", meta);
+    expect(state.collections[0].items[0].meta).toEqual(meta);
+  });
+
+  it("leaves metadata off an item that has none", () => {
+    const state = inbox();
+    trackImage(state, "img-a");
+    expect("meta" in state.collections[0].items[0]).toBe(false);
+    expect(createInboxItem("img-b")).not.toHaveProperty("meta");
+  });
+
   it("allows the same image in two different collections", () => {
     const state = inbox();
     expect(trackImage(state, "img-a")).toBe(true);
@@ -58,7 +75,6 @@ const filledBlock = (size: number, cols: number) =>
       Math.floor(index / cols) < size && index % cols < size
         ? `img-${index}`
         : null,
-    position: index,
   }));
 
 describe("resizeCells", () => {
@@ -124,10 +140,9 @@ describe("isUntouchedWorkspace", () => {
       id: "r1",
       type: "ranking" as const,
       cells: [
-        { id: "c1", imageSrc: null, position: 0 },
-        { id: "c2", imageSrc: null, position: 1 },
+        { id: "c1", imageSrc: null },
+        { id: "c2", imageSrc: null },
       ],
-      tierRows: [],
     };
     expect(
       isUntouchedWorkspace({
@@ -143,8 +158,7 @@ describe("isUntouchedWorkspace", () => {
     const rank = {
       id: "r1",
       type: "ranking" as const,
-      cells: [{ id: "c1", imageSrc: null, position: 0 }],
-      tierRows: [],
+      cells: [{ id: "c1", imageSrc: null }],
     };
     expect(
       isUntouchedWorkspace({
@@ -155,6 +169,25 @@ describe("isUntouchedWorkspace", () => {
   });
 });
 
+describe("checkAndRescueImages", () => {
+  it("keeps a recalled poster's catalogue facts", () => {
+    const rescued = checkAndRescueImages(
+      [
+        {
+          id: "cell-1",
+          imageSrc: "img-a",
+          meta: { provider: "myanimelist", title: "Bebop" },
+        },
+      ],
+      { inbox: inbox() },
+    );
+    expect(rescued[0].meta).toEqual({
+      provider: "myanimelist",
+      title: "Bebop",
+    });
+  });
+});
+
 describe("targetCollectionId", () => {
   it("falls back to the first collection in the aggregate view", () => {
     const state = inbox();
@@ -162,64 +195,60 @@ describe("targetCollectionId", () => {
   });
 });
 
-const rank = (cells: string[], tierItems: string[] = []): Rank =>
-  ({
-    cells: cells.map((imageSrc, index) => ({
-      id: `cell-${index}`,
-      imageSrc,
-      position: index,
-    })),
-    tierRows: tierItems.length
-      ? [
-          {
-            id: "tier-s",
-            label: "S",
-            color: "#000000",
-            items: tierItems.map((imageSrc, index) => ({
-              id: `item-${index}`,
-              imageSrc,
-              position: index,
-            })),
-          },
-        ]
-      : [],
-  }) as unknown as Rank;
+/** A grid board holding these posters, in order. */
+const gridRank = (cells: string[]): Rank => ({
+  ...(createBlankRank("ranking") as GridBoard),
+  cells: cells.map((imageSrc, index) => ({ id: `cell-${index}`, imageSrc })),
+});
+
+/** A tier board holding these posters in one row. */
+const tierRank = (items: string[]): Rank => ({
+  ...(createBlankRank("tierlist") as TierBoard),
+  tiers: [
+    {
+      id: "tier-s",
+      label: "S",
+      color: "#000000",
+      items: items.map((imageSrc, index) => ({ id: `item-${index}`, imageSrc })),
+    },
+  ],
+});
 
 describe("projectImageSources", () => {
-  it("counts posters used by both board shapes", () => {
-    expect(projectImageSources(rank(["a", "b"], ["c"]))).toEqual([
-      "a",
-      "b",
-      "c",
-    ]);
+  it("counts every tile on a grid board", () => {
+    expect(projectImageSources(gridRank(["a", "b"]))).toEqual(["a", "b"]);
+  });
+
+  it("counts every item on a tier board", () => {
+    expect(projectImageSources(tierRank(["c"]))).toEqual(["c"]);
   });
 });
 
 describe("exclusiveProjectImages", () => {
   it("returns only posters no surviving project uses", () => {
     const ranks = {
-      doomed: rank(["shared", "exclusive"]),
-      kept: rank(["shared"]),
+      doomed: gridRank(["shared", "exclusive"]),
+      kept: gridRank(["shared"]),
     };
     expect(exclusiveProjectImages(ranks, ["doomed"])).toEqual(["exclusive"]);
   });
 
   it("includes tier items when deciding what is exclusive", () => {
     const ranks = {
-      doomed: rank([], ["tier-only", "shared"]),
-      kept: rank(["shared"]),
+      doomed: tierRank(["tier-only", "shared"]),
+      kept: gridRank(["shared"]),
     };
     expect(exclusiveProjectImages(ranks, ["doomed"])).toEqual(["tier-only"]);
   });
 
   it("keeps a shared poster when every project is deleted", () => {
-    const ranks = { a: rank(["shared"]), b: rank(["shared"]) };
+    const ranks = { a: gridRank(["shared"]), b: tierRank(["shared"]) };
     expect(exclusiveProjectImages(ranks, ["a", "b"])).toEqual(["shared"]);
   });
 
   it("ignores ids that are not projects", () => {
-    expect(exclusiveProjectImages({ a: rank(["poster"]) }, ["missing"])).toEqual(
-      [],
-    );
+    expect(
+      exclusiveProjectImages({ a: gridRank(["poster"]) }, ["missing"]),
+    ).toEqual([]);
   });
 });

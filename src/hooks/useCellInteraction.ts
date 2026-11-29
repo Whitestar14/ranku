@@ -57,7 +57,6 @@ export function useCellInteraction(config: CellInteractionConfig) {
       // Nested controls own their own click.
       if (
         target.closest(".popover-menu") ||
-        target.closest(".adjust-controls") ||
         target.closest("button") ||
         target.closest("select") ||
         target.closest("input")

@@ -1,63 +1,126 @@
-import type { ProjectType, Rank } from "@/types";
+import type {
+  AspectRatio,
+  BoardCorners,
+  ProjectType,
+  Rank,
+  TierJustify,
+  TierSpacing,
+} from "@/types";
 import { autoBoardBackground } from "@/theme/palettes";
-import { DEFAULT_ASPECT } from "./ui";
+
+export type { BoardCorners };
 
 const HAIRLINE = "var(--material-hairline)";
 
 /** Card tiles are individually rounded; this is the default when none is set. */
 export const DEFAULT_CARD_RADIUS = 16;
-/** The width a grid tile opens at before the user narrows it. */
-export const DEFAULT_CELL_WIDTH = 240;
-/** The range every control that resizes a grid tile shares. */
-export const CELL_WIDTH_MIN = 60;
-export const CELL_WIDTH_MAX = 300;
-/** How tall one tier row's item rail stands. */
-export const DEFAULT_TIER_ROW_HEIGHT = 88;
+/** The width a grid tile opens at, and the narrowest it may be made. */
+export const DEFAULT_CELL_WIDTH = 120;
+export const CELL_WIDTH_MIN = 120;
+export const CELL_WIDTH_MAX = 320;
+/** How tall one row stands, in a tier list's rail or a ranked list's band. */
+export const DEFAULT_TIER_ROW_HEIGHT = 120;
+export const TIER_ROW_HEIGHT_MIN = 120;
+export const TIER_ROW_HEIGHT_MAX = 260;
+export const LIST_ROW_HEIGHT_MIN = 48;
+export const LIST_ROW_HEIGHT_MAX = 240;
+export const DEFAULT_LIST_ROW_HEIGHT = 80;
+/** How much room a List row gives its artwork by default, in px. */
+export const LIST_IMAGE_PADDING = 8;
+/** The corner an artwork may be given, and the gutter it may be given. */
+export const IMAGE_RADIUS_MAX = 32;
+export const IMAGE_GAP_MAX = 32;
 
-export const TIER_SPACING = { spaced: 8, tight: 0 } as const;
-export type TierSpacing = keyof typeof TIER_SPACING;
+export type { TierSpacing };
+export const TIER_SPACING: Record<TierSpacing, number> = { spaced: 8, tight: 0 };
 export const DEFAULT_TIER_SPACING: TierSpacing = "tight";
 
 export const tierGapFor = (spacing: TierSpacing) => TIER_SPACING[spacing];
 
-/** Corner treatment for tier artwork. Labels and the sheet itself stay square. */
-export type TierCorners = "rounded" | "square";
-export const DEFAULT_TIER_CORNERS: TierCorners = "square";
+/**
+ * Corner treatment for the board surface — the tier sheet, a seamless grid, or
+ * a List table. It never reaches the items inside: a flush collage rounds its
+ * outer edge, not every tile within it, and a card layout keeps its own radius.
+ */
+export const DEFAULT_BOARD_CORNERS: BoardCorners = "square";
 
-export const tierRadiusFor = (corners: TierCorners) =>
-  corners === "square" ? 0 : DEFAULT_CARD_RADIUS;
+/**
+ * The radius the board container draws. A rounded board reuses the project's
+ * own radius when it has one, so the surface and its contents agree — except
+ * for a List table, whose corner belongs to the board setting alone: the
+ * artwork's radius must not reshape the table around it.
+ */
+export const boardRadiusFor = (
+  corners: BoardCorners,
+  itemRadius: number,
+  followsItems = true,
+): number => {
+  if (corners === "square") return 0;
+  if (!followsItems) return DEFAULT_CARD_RADIUS;
+  return itemRadius > 0 ? itemRadius : DEFAULT_CARD_RADIUS;
+};
 
-export const tierItemRadius = (height: number, corners: TierCorners) =>
-  corners === "square" ? 0 : Math.min(12, Math.round(height / 7));
 /** Gutter a board seeds when the Card style is first chosen. */
 export const DEFAULT_CARD_GAP = 8;
 
+const clampInt = (value: unknown, min: number, max: number, fallback: number) =>
+  typeof value === "number" && Number.isFinite(value)
+    ? Math.min(max, Math.max(min, Math.round(value)))
+    : fallback;
+
+export const clampImageRadius = (radius?: number): number =>
+  clampInt(radius, 0, IMAGE_RADIUS_MAX, 0);
+
+export const clampImageGap = (gap?: number): number =>
+  clampInt(gap, 0, IMAGE_GAP_MAX, 0);
+
+export const clampCellWidth = (width?: number): number =>
+  clampInt(width, CELL_WIDTH_MIN, CELL_WIDTH_MAX, DEFAULT_CELL_WIDTH);
+
+export const clampTierRowHeight = (height?: number): number =>
+  clampInt(
+    height,
+    TIER_ROW_HEIGHT_MIN,
+    TIER_ROW_HEIGHT_MAX,
+    DEFAULT_TIER_ROW_HEIGHT,
+  );
+
+export const clampListRowHeight = (height?: number): number =>
+  clampInt(height, LIST_ROW_HEIGHT_MIN, LIST_ROW_HEIGHT_MAX, DEFAULT_LIST_ROW_HEIGHT);
+
 export interface BoardStyle {
   isCard: boolean;
-  /** Corner radius in px. A seamless board is square so it reads as one collage. */
-  radius: number;
+  /** Corner radius of an artwork, in px. */
+  imageRadius: number;
   /** Gutter between positions or rows, in px. */
-  gap: number;
+  imageGap: number;
   borderless: boolean;
   showNumbers: boolean;
+  /** The board's heading, and a List row's titles. */
   showTitle: boolean;
+  /** Whether a ranked List draws its score column. */
+  showScores: boolean;
+  /** Whether a ranked List draws its artwork. */
+  showImages: boolean;
   showDate: boolean;
   showWatermark: boolean;
-  /** Aspect ratio in `w:h` form. */
-  aspectRatio: string;
+  aspectRatio: AspectRatio;
   /** Horizontal placement of tier rail contents. */
-  justify: "left" | "center" | "right";
+  justify: TierJustify;
   /** Tile edge length for a grid board, in px. */
   cellWidth: number;
-  /** Item rail height for a tier list row, in px. */
-  tierRowHeight: number;
+  /** Row band: a tier rail's height, or a List row's height, in px. */
+  rowHeight: number;
   /** The resolved tier spacing preset. */
-  tierSpacing: TierSpacing;
-  /** Whether the tier sheet and its artwork are rounded or square. */
-  tierCorners: TierCorners;
-  tierRadius: number;
-  /** Gutter and inset around a tier row's items, in px. Derived from spacing. */
-  tierGap: number;
+  spacing: TierSpacing;
+  /** The gutter a spacing preset resolves to, in px. */
+  spacingGap: number;
+  /** Whether the board surface is rounded or square. */
+  boardCorners: BoardCorners;
+  /** Outer radius of the board surface, in px. */
+  boardRadius: number;
+  /** Inset around a List row's artwork, in px. 0 means flush. */
+  imageInset: number;
 }
 
 export const SHEET_WIDTH: Record<ProjectType, string> = {
@@ -74,28 +137,83 @@ export const selectActiveBoard = (state: {
   return rank ? resolveBoardStyle(rank) : null;
 };
 
+/**
+ * Results are cached per rank object. Without this every store read handed
+ * `useShallow(selectActiveBoard)` a fresh object, so the shallow compare never
+ * settled. Immer replaces the rank object whenever anything below it changes,
+ * which makes the reference a sound cache key.
+ */
+const styleCache = new WeakMap<Rank, BoardStyle>();
+
 export const resolveBoardStyle = (rank: Rank): BoardStyle => {
-  const legacyCard = rank.style === "card";
-  const radius = rank.borderRadius ?? (legacyCard ? DEFAULT_CARD_RADIUS : 0);
-  const gap = rank.gap ?? 0;
-  const isCard = radius > 0 || gap > 0;
+  const cached = styleCache.get(rank);
+  if (cached) return cached;
+  const style = buildBoardStyle(rank);
+  styleCache.set(rank, style);
+  return style;
+};
+
+/**
+ * One flattened shape for the views to read. Every field is present whatever
+ * the board type; the ones a type does not use hold a neutral value, so a
+ * component never has to ask what kind of board it is drawing.
+ */
+const buildBoardStyle = (rank: Rank): BoardStyle => {
+  const imageRadius = rank.type === "tierlist" ? 0 : clampImageRadius(rank.imageRadius);
+  const common = {
+    aspectRatio: rank.aspectRatio,
+    showTitle: rank.showTitle,
+    showDate: rank.showDate,
+    showWatermark: rank.showWatermark,
+    boardCorners: rank.boardCorners,
+    boardRadius: boardRadiusFor(
+      rank.boardCorners,
+      imageRadius,
+      rank.type !== "list",
+    ),
+    imageRadius,
+  };
+
+  if (rank.type === "tierlist") {
+    return {
+      ...common,
+      isCard: false,
+      imageGap: 0,
+      borderless: false,
+      showNumbers: false,
+      showScores: false,
+      showImages: true,
+      justify: rank.justify,
+      cellWidth: DEFAULT_CELL_WIDTH,
+      rowHeight: clampTierRowHeight(rank.rowHeight),
+      spacing: rank.spacing,
+      spacingGap: tierGapFor(rank.spacing),
+      imageInset: 0,
+    };
+  }
+
+  const imageGap = clampImageGap(rank.imageGap);
   return {
-    isCard,
-    radius,
-    gap,
-    borderless: rank.borderless ?? false,
-    showNumbers: rank.showNumbers ?? true,
-    showTitle: rank.showTitle !== false,
-    showDate: rank.showDate !== false,
-    showWatermark: rank.showWatermark !== false,
-    aspectRatio: rank.aspectRatio || DEFAULT_ASPECT,
-    justify: rank.gridJustify ?? (rank.type === "tierlist" ? "left" : "center"),
-    cellWidth: rank.cellWidth ?? DEFAULT_CELL_WIDTH,
-    tierRowHeight: rank.tierRowHeight ?? DEFAULT_TIER_ROW_HEIGHT,
-    tierSpacing: rank.tierSpacing ?? DEFAULT_TIER_SPACING,
-    tierGap: tierGapFor(rank.tierSpacing ?? DEFAULT_TIER_SPACING),
-    tierCorners: rank.tierCorners ?? DEFAULT_TIER_CORNERS,
-    tierRadius: tierRadiusFor(rank.tierCorners ?? DEFAULT_TIER_CORNERS),
+    ...common,
+    isCard: imageRadius > 0 || imageGap > 0,
+    imageGap,
+    borderless: rank.borderless,
+    showNumbers: rank.showNumbers,
+    showScores: rank.type === "list" ? rank.showScores : false,
+    showImages: rank.type === "list" ? rank.showImages : true,
+    justify: "left",
+    cellWidth:
+      rank.type === "ranking"
+        ? clampCellWidth(rank.cellWidth)
+        : DEFAULT_CELL_WIDTH,
+    rowHeight:
+      rank.type === "list"
+        ? clampListRowHeight(rank.rowHeight)
+        : DEFAULT_TIER_ROW_HEIGHT,
+    spacing: DEFAULT_TIER_SPACING,
+    spacingGap: 0,
+    imageInset:
+      rank.type === "list" && rank.imagePadding ? LIST_IMAGE_PADDING : 0,
   };
 };
 
@@ -132,15 +250,6 @@ export const restingTileShadow = ({
     .filter(Boolean)
     .join(", ");
 };
-
-export const tileStateShadow = ({
-  isSelected,
-  resting,
-}: {
-  isSelected: boolean;
-  resting: string | undefined;
-}): string | undefined =>
-  isSelected ? "0 0 0 2px var(--color-primary)" : resting;
 
 /** The wash a drop target takes on while something hovers over it. */
 export const dropTint = (amount = 20) =>

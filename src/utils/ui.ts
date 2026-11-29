@@ -1,4 +1,6 @@
-export const DEFAULT_ASPECT = "3:4";
+import type { AspectRatio } from "@/types";
+
+export const DEFAULT_ASPECT: AspectRatio = "3:4";
 
 /** Numeric width ÷ height for a project ratio, e.g. "16:9" -> 1.777. */
 export const ratioValue = (ratio?: string): number => {

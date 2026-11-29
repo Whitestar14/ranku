@@ -1,5 +1,12 @@
 import React from "react";
-import { Hash, Type, Calendar, Droplets } from "lucide-react";
+import {
+  Hash,
+  Type,
+  Calendar,
+  Droplets,
+  Star,
+  Image as ImageIcon,
+} from "lucide-react";
 import { SettingButtonGroup, SettingRow } from "@/components/ui/SettingCard";
 import { Toggle } from "@/components/ui/Toggle";
 import { SectionHeader, settingsCardStyle } from "./SettingsParts";
@@ -11,6 +18,8 @@ interface VisibilitySectionProps {
   showTitle: boolean;
   showDate: boolean;
   showWatermark: boolean;
+  showScores: boolean;
+  showImages: boolean;
   onVisualToggle: (key: VisualToggleKey) => void;
 }
 
@@ -20,6 +29,8 @@ export const VisibilitySection: React.FC<VisibilitySectionProps> = ({
   showTitle,
   showDate,
   showWatermark,
+  showScores,
+  showImages,
   onVisualToggle,
 }) => {
   return (
@@ -41,6 +52,36 @@ export const VisibilitySection: React.FC<VisibilitySectionProps> = ({
                 checked={showNumbers}
                 onCheckedChange={() => onVisualToggle("showNumbers")}
                 aria-label="Show Numbers"
+              />
+            }
+          />
+        )}
+        {projectType === "list" && (
+          <SettingRow
+            asLabel
+            icon={<Star size={16} />}
+            iconBg="bg-accent-yellow/15 text-accent-yellow"
+            label="Show Scores"
+            right={
+              <Toggle
+                checked={showScores}
+                onCheckedChange={() => onVisualToggle("showScores")}
+                aria-label="Show Scores"
+              />
+            }
+          />
+        )}
+        {projectType === "list" && (
+          <SettingRow
+            asLabel
+            icon={<ImageIcon size={16} />}
+            iconBg="bg-primary/15 text-primary"
+            label="Show Images"
+            right={
+              <Toggle
+                checked={showImages}
+                onCheckedChange={() => onVisualToggle("showImages")}
+                aria-label="Show Images"
               />
             }
           />

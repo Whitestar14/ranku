@@ -16,7 +16,7 @@ import {
   DOCK_EXPAND_EVENT,
   DOCK_TOGGLE_EVENT,
 } from "@/utils/inboxDrag";
-import type { ImageSourcePreference, InboxItem } from "@/types";
+import type { ImageMeta, ImageSourcePreference, InboxItem } from "@/types";
 import type { SearchMode } from "@/core/metadata";
 import type { DockSurface, InboxTab } from "@/components/Inbox/types";
 import { runActivity, useActivityState } from "@/state/activityState";
@@ -95,9 +95,12 @@ export function useInboxController(
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(
     new Set(),
   );
-  const [pendingPickerImage, setPendingPickerImage] = useState<string | null>(
-    null,
-  );
+  /* The picker is a second step for the same poster, so the catalogue facts
+     have to wait alongside the image. */
+  const [pendingPicker, setPendingPicker] = useState<{
+    imageSrc: string;
+    meta?: ImageMeta;
+  } | null>(null);
 
   const allItems = useMemo(
     () => collections.flatMap((c) => c.items),
@@ -245,11 +248,11 @@ export function useInboxController(
   ]);
 
   const toastAddedToCollection = useCallback(
-    (imageSrc: string, colId: string) => {
+    (imageSrc: string, colId: string, meta?: ImageMeta) => {
       const colName =
         collections.find((c) => c.id === colId)?.name || "Collection";
       addToast("success", `Added to ${colName}`, "Change", () => {
-        setPendingPickerImage(imageSrc);
+        setPendingPicker({ imageSrc, meta });
         setActiveTab("picker");
       });
     },
@@ -257,16 +260,20 @@ export function useInboxController(
   );
 
   const handleSmartAdd = useCallback(
-    (imageSrc: string) => {
+    (imageSrc: string, meta?: ImageMeta) => {
       if (
         lastTargetCollectionId &&
         collections.some((c) => c.id === lastTargetCollectionId)
       ) {
-        const added = handleAddToCollection(imageSrc, lastTargetCollectionId);
-        if (added) toastAddedToCollection(imageSrc, lastTargetCollectionId);
+        const added = handleAddToCollection(
+          imageSrc,
+          lastTargetCollectionId,
+          meta,
+        );
+        if (added) toastAddedToCollection(imageSrc, lastTargetCollectionId, meta);
         else addToast("info", "Already in the collection");
       } else {
-        setPendingPickerImage(imageSrc);
+        setPendingPicker({ imageSrc, meta });
         setActiveTab("picker");
       }
     },
@@ -515,17 +522,17 @@ export function useInboxController(
 
   const handleCollectionPick = useCallback(
     (colId: string) => {
-      if (!pendingPickerImage) return;
-      const imageSrc = pendingPickerImage;
-      const added = handleAddToCollection(imageSrc, colId);
+      if (!pendingPicker) return;
+      const { imageSrc, meta } = pendingPicker;
+      const added = handleAddToCollection(imageSrc, colId, meta);
       handleUpdateLastTarget(colId);
-      setPendingPickerImage(null);
+      setPendingPicker(null);
       setActiveTab("search");
-      if (added) toastAddedToCollection(imageSrc, colId);
+      if (added) toastAddedToCollection(imageSrc, colId, meta);
       else addToast("info", "Already in the collection");
     },
     [
-      pendingPickerImage,
+      pendingPicker,
       handleAddToCollection,
       handleUpdateLastTarget,
       toastAddedToCollection,
