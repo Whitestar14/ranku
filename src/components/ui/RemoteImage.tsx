@@ -147,7 +147,11 @@ export const RemoteImage: React.FC<RemoteImageProps> = ({
         ref={imgRef}
         key={`${imageKey(src)}:${attempt}`}
         src={src}
-        crossOrigin={crossOriginFor(src, crossOrigin)}
+        /* A CORS-mode request keeps the pixels readable for an export, but a
+           host that answers the preflight-less image request inconsistently
+           would otherwise fail the poster outright. The retry drops the mode,
+           so an artwork can still display when it cannot be read back. */
+        crossOrigin={attempt === 0 ? crossOriginFor(src, crossOrigin) : crossOrigin}
         draggable={false}
         referrerPolicy="no-referrer"
         className={`absolute inset-0 h-full w-full pointer-events-none transition-opacity duration-300 ease-standard ${

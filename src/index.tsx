@@ -3,6 +3,7 @@ import { App } from "@/App";
 import { ToastProvider } from "@/context/ToastContext";
 import { GlobalDragDropProvider } from "@/components/dnd/GlobalDragDropProvider";
 import { MotionProvider } from "@/components/MotionProvider";
+import { registerServiceWorker } from "@/pwa/registerServiceWorker";
 import "./index.css";
 
 const rootElement = document.getElementById("root");
@@ -11,6 +12,8 @@ if (!rootElement) {
 }
 
 const root = ReactDOM.createRoot(rootElement);
+registerServiceWorker();
+
 root.render(
   <MotionProvider>
     <ToastProvider>
