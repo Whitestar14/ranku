@@ -26,8 +26,8 @@ export function useProjectDeletion(requestConfirm: RequestConfirm) {
       requestConfirm(
         one ? "Delete project?" : `Delete ${titles.length} projects?`,
         one
-          ? `“${titles[0]}” and its layout will be removed.`
-          : `${titles.length} projects and their layouts will be removed.`,
+          ? `“${titles[0]}” and its layout will be removed. This cannot be undone.`
+          : `${titles.length} projects and their layouts will be removed. This cannot be undone.`,
         (purgeLibrary) => deleteProjects(ids, purgeLibrary),
         purgeable > 0
           ? {

@@ -151,6 +151,15 @@ const normalizeTiers = (rank) => {
   }));
 };
 
+/** The sheet is one value now; an old colour string becomes the kind it described. */
+const backgroundOf = (color) => {
+  if (color === "transparent") return { kind: "transparent" };
+  if (typeof color === "string" && color && color !== "auto") {
+    return { kind: "color", color };
+  }
+  return { kind: "auto" };
+};
+
 const convertRank = (rank) => {
   if (!isObject(rank)) return null;
   const type =
@@ -164,8 +173,7 @@ const convertRank = (rank) => {
         : defaultTitle(type),
     type,
     aspectRatio: ASPECTS.has(rank.aspectRatio) ? rank.aspectRatio : "3:4",
-    backgroundColor:
-      typeof rank.backgroundColor === "string" ? rank.backgroundColor : "auto",
+    background: backgroundOf(rank.backgroundColor),
     /* `tierCorners` was the old name for the same switch, and a card grid
        implied rounded edges before there was a setting. */
     boardCorners:

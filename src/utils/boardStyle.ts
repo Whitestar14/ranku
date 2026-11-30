@@ -1,16 +1,18 @@
 import type {
   AspectRatio,
   BoardCorners,
+  LabelAlign,
   ProjectType,
   Rank,
   TierJustify,
   TierSpacing,
 } from "@/types";
-import { autoBoardBackground } from "@/theme/palettes";
 
 export type { BoardCorners };
 
-const HAIRLINE = "var(--material-hairline)";
+/* Every rule drawn inside a board belongs to the board's own palette, not to the
+   app's: the sheet decides what a hairline looks like on it. */
+const HAIRLINE = "var(--board-hairline)";
 
 /** Card tiles are individually rounded; this is the default when none is set. */
 export const DEFAULT_CARD_RADIUS = 16;
@@ -96,8 +98,13 @@ export interface BoardStyle {
   imageGap: number;
   borderless: boolean;
   showNumbers: boolean;
-  /** The board's heading, and a List row's titles. */
+  /** The board's own heading, above the sheet. */
   showTitle: boolean;
+  /** Whether a List row prints its own name. */
+  showRowTitles: boolean;
+  /** Whether a grid or tier poster prints its caption over the artwork. */
+  showTileLabels: boolean;
+  labelAlign: LabelAlign;
   /** Whether a ranked List draws its score column. */
   showScores: boolean;
   /** Whether a ranked List draws its artwork. */
@@ -183,6 +190,9 @@ const buildBoardStyle = (rank: Rank): BoardStyle => {
       showNumbers: false,
       showScores: false,
       showImages: true,
+      showRowTitles: false,
+      showTileLabels: rank.showTileLabels,
+      labelAlign: rank.labelAlign,
       justify: rank.justify,
       cellWidth: DEFAULT_CELL_WIDTH,
       rowHeight: clampTierRowHeight(rank.rowHeight),
@@ -201,6 +211,9 @@ const buildBoardStyle = (rank: Rank): BoardStyle => {
     showNumbers: rank.showNumbers,
     showScores: rank.type === "list" ? rank.showScores : false,
     showImages: rank.type === "list" ? rank.showImages : true,
+    showRowTitles: rank.type === "list" ? rank.showRowTitles : false,
+    showTileLabels: rank.type === "ranking" ? rank.showTileLabels : false,
+    labelAlign: rank.type === "ranking" ? rank.labelAlign : "center",
     justify: "left",
     cellWidth:
       rank.type === "ranking"
@@ -215,15 +228,6 @@ const buildBoardStyle = (rank: Rank): BoardStyle => {
     imageInset:
       rank.type === "list" && rank.imagePadding ? LIST_IMAGE_PADDING : 0,
   };
-};
-
-/** Resolves `auto` at paint time so the sheet follows appearance changes. */
-export const resolveBoardBackground = (
-  color: string,
-  theme: { isDark?: boolean },
-): string => {
-  if (color !== "auto") return color;
-  return autoBoardBackground(theme.isDark ?? true);
 };
 
 export const restingTileShadow = ({

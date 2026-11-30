@@ -14,10 +14,6 @@ export interface PanZoomOptions {
    * edits one.
    */
   interactive?: boolean;
-  /**
-   * Whether the wheel zooms. Only the crop overlay wants that: on a board the
-   * wheel belongs to the page.
-   */
   wheel?: boolean;
   /** Called once per finished gesture, with the settled placement. */
   onCommit?: (placement: PanZoomState) => void;
@@ -299,7 +295,10 @@ export function usePanZoom(
 
       setPlacement((prev) => {
         const next = Math.min(
-          Math.max(zoomFloorRef.current, prev.zoom * WHEEL_SENSITIVITY ** -delta),
+          Math.max(
+            zoomFloorRef.current,
+            prev.zoom * WHEEL_SENSITIVITY ** -delta,
+          ),
           MAX_ZOOM,
         );
         if (next === prev.zoom) return prev;
@@ -328,12 +327,8 @@ export function usePanZoom(
 
         return {
           zoom: next,
-          posX: clampPercent(
-            after.x > 0 ? 50 + (nextTx / after.x) * 50 : 50,
-          ),
-          posY: clampPercent(
-            after.y > 0 ? 50 + (nextTy / after.y) * 50 : 50,
-          ),
+          posX: clampPercent(after.x > 0 ? 50 + (nextTx / after.x) * 50 : 50),
+          posY: clampPercent(after.y > 0 ? 50 + (nextTy / after.y) * 50 : 50),
         };
       });
     };

@@ -15,9 +15,6 @@ export const ListView = React.memo(function ListView() {
 
   if (!board) return null;
 
-  /* The frame is part of the table, not of the spacing: giving the rows room or
-     a radius must not make the board's edge disappear. Its corners belong to
-     the board's own setting — not to a radius no control can reach. */
   const showsFrame = !board.borderless;
 
   return (

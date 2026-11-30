@@ -232,7 +232,7 @@ export function useInboxController(
     const n = selectedItemIds.size;
     requestConfirm(
       `Delete ${n} item${n > 1 ? "s" : ""}?`,
-      "They leave the Library. Boards that use them keep their copies.",
+      "They leave the Library. Boards that use them keep their copies. This cannot be undone.",
       () => {
         selectedItemIds.forEach((id) => removeInboxItem(id));
         clearSelection();
@@ -549,7 +549,7 @@ export function useInboxController(
       }
       requestConfirm(
         `Delete "${col.name}"?`,
-        `The collection and its ${itemCount} item${itemCount === 1 ? "" : "s"} leave the Library.`,
+        `The collection and its ${itemCount} item${itemCount === 1 ? "" : "s"} leave the Library. This cannot be undone.`,
         () => deleteCollection(col.id),
       );
     },

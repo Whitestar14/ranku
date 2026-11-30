@@ -13,7 +13,6 @@ interface Props {
 interface State {
   hasError: boolean;
   error: Error | null;
-  /** Second step for the destructive action, so it cannot be a stray tap. */
   isConfirmingReset: boolean;
 }
 
@@ -50,7 +49,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="w-full max-w-[380px] flex flex-col items-center">
+        <div className="w-full max-w-95 flex flex-col items-center">
           <div
             className="w-full material-thick squircle rounded-panel
                        px-6 pt-8 pb-6 flex flex-col items-center text-center"

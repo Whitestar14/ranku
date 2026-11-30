@@ -145,8 +145,13 @@ export const createRankSlice: StateCreator<
           break;
         case "showScores":
         case "showImages":
+        case "showRowTitles":
           if (current.type !== "list") return;
           current[key] = !current[key];
+          break;
+        case "showTileLabels":
+          if (current.type === "list") return;
+          current.showTileLabels = !current.showTileLabels;
           break;
       }
       current.updatedAt = Date.now();
@@ -385,6 +390,7 @@ export const createRankSlice: StateCreator<
     set((state) => {
       if (id === state.activeRankId || !state.ranks[id]) return;
       rememberRank(state, state.activeRankId);
+      state.ranks[id].lastOpenedAt = Date.now();
       state.activeRankId = id;
     }),
 });

@@ -1,9 +1,11 @@
-import { get, set, del } from "idb-keyval";
-import { StateStorage } from "zustand/middleware";
+import { get, set, del, keys } from "idb-keyval";
+import type { PersistStorage } from "zustand/middleware";
 import type {
   AspectRatio,
+  BoardBackground,
   BoardCorners,
   CellData,
+  Crop,
   GlobalState,
   GridConfig,
   ProjectType,
@@ -44,8 +46,8 @@ export const ACCENT_BLUE_LIGHT = "#007aff";
 export const systemAccentFor = (isDark: boolean) =>
   isDark ? ACCENT_BLUE_DARK : ACCENT_BLUE_LIGHT;
 
-/** New projects follow the accent until the user picks a fixed swatch. */
-export const defaultBoardBackground = () => "auto";
+/** New projects follow the appearance until the user picks a fixed sheet. */
+export const defaultBoardBackground = (): BoardBackground => ({ kind: "auto" });
 
 const ASPECT_RATIOS: readonly AspectRatio[] = ["1:1", "3:4", "4:3", "16:9", "9:16"];
 
@@ -70,8 +72,106 @@ const clampTierRowHeightIn = (value: unknown) =>
  */
 const WRITE_DELAY = 250;
 
-let pending: { name: string; value: string } | null = null;
+/** The store's own save. Objects, not JSON: serializing is left to the flush. */
+export interface Workspace {
+  ranks?: Record<string, unknown>;
+  /** Ids of the projects held in their own keys. */
+  rankIds?: string[];
+  [key: string]: unknown;
+}
+
+interface Envelope {
+  state: Workspace;
+  version?: number;
+}
+
+let pending: { name: string; value: Envelope } | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
+
+/** One key per project, alongside a manifest under the store's own name. */
+const RANK_KEY_PREFIX = "anime-ranker-state:rank:";
+const rankKey = (id: string) => `${RANK_KEY_PREFIX}${id}`;
+
+/**
+ * A fingerprint of the project last written, so an untouched board is not
+ * rewritten. A fingerprint rather than the serialization itself: holding every
+ * board's JSON alongside the board doubled the memory a workspace costs.
+ */
+const writtenRanks = new Map<string, number>();
+
+const fingerprint = (value: string): number => {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = Math.imul(hash ^ value.charCodeAt(i), 0x01000193);
+  }
+  return hash >>> 0;
+};
+
+/**
+ * Splits a workspace into per-project records. Only the projects whose
+ * serialization changed are written, so editing one board does not rewrite
+ * every other board's posters through IndexedDB.
+ */
+const writeState = async (name: string, value: Envelope): Promise<void> => {
+  const state = value.state;
+  const ranks = state.ranks ?? {};
+  const ids = Object.keys(ranks);
+  const writes: Promise<unknown>[] = [];
+
+  ids.forEach((id) => {
+    const serialized = JSON.stringify(ranks[id]);
+    const signature = fingerprint(serialized);
+    if (writtenRanks.get(id) === signature) return;
+    writtenRanks.set(id, signature);
+    writes.push(set(rankKey(id), serialized));
+  });
+
+  [...writtenRanks.keys()].forEach((id) => {
+    if (ids.includes(id)) return;
+    writtenRanks.delete(id);
+    writes.push(del(rankKey(id)));
+  });
+
+  const { ranks: _ranks, ...rest } = state;
+  writes.push(
+    set(
+      name,
+      JSON.stringify({
+        version: value.version,
+        state: { ...rest, rankIds: ids },
+      }),
+    ),
+  );
+  await Promise.all(writes);
+};
+
+/** Reassembles the workspace a manifest points at. */
+const readState = async (value: Envelope | null): Promise<Envelope | null> => {
+  const state = value?.state;
+  if (!value || !state) return null;
+
+  /* A save made before projects had their own keys still holds them inline;
+     it is handed back as it is and split on the next write. */
+  if (state.ranks && !Array.isArray(state.rankIds)) return value;
+
+  const ids = Array.isArray(state.rankIds) ? state.rankIds : [];
+  const ranks: Record<string, unknown> = {};
+  await Promise.all(
+    ids.map(async (id) => {
+      const stored = await get(rankKey(id));
+      if (typeof stored !== "string") return;
+      writtenRanks.set(id, fingerprint(stored));
+      try {
+        ranks[id] = JSON.parse(stored);
+      } catch {
+        /* One unreadable project must not lose the rest. */
+      }
+    }),
+  );
+
+  const { rankIds: _ids, ...rest } = state;
+  return { version: value.version, state: { ...rest, ranks } };
+};
 
 /** Writes whatever is held. Called by the timer and before the page unloads. */
 export const flushPersistedState = (): void => {
@@ -82,7 +182,9 @@ export const flushPersistedState = (): void => {
   if (!pending) return;
   const { name, value } = pending;
   pending = null;
-  void set(name, value).catch((err) => logError("Failed to persist state", err));
+  void writeState(name, value).catch((err) =>
+    logError("Failed to persist state", err),
+  );
 };
 
 if (typeof window !== "undefined") {
@@ -93,24 +195,38 @@ if (typeof window !== "undefined") {
 }
 
 /**
- * The store's IndexedDB storage. A value that is not a string was written by a
- * schema this build does not read, so it is reported as absent.
+ * The store's IndexedDB storage. It is handed state objects rather than JSON,
+ * because the save is written on a timer: serializing the whole workspace on
+ * every store change charged a copy of every poster to each pointer move.
  */
-export const idbStorage: StateStorage = {
-  getItem: async (name: string): Promise<string | null> => {
+export const idbStorage: PersistStorage<Workspace> = {
+  getItem: async (name: string): Promise<Envelope | null> => {
     // A held write is newer than what is on disk, so it wins.
     if (pending?.name === name) return pending.value;
-    const value = await get(name);
-    return typeof value === "string" ? value : null;
+    const stored = await get(name);
+    /* A value that is not a string was written by a schema this build does not
+       read, so it is reported as absent. */
+    if (typeof stored !== "string") return null;
+    let value: Envelope;
+    try {
+      value = JSON.parse(stored) as Envelope;
+    } catch {
+      return null;
+    }
+    return readState(value);
   },
-  setItem: (name: string, value: string): Promise<void> => {
+  setItem: (name: string, value: Envelope): Promise<void> => {
     pending = { name, value };
     if (timer === null) timer = setTimeout(flushPersistedState, WRITE_DELAY);
     return Promise.resolve();
   },
   removeItem: async (name: string): Promise<void> => {
     pending = null;
-    await del(name);
+    const projectKeys = (await keys()).filter(
+      (key) => typeof key === "string" && key.startsWith(RANK_KEY_PREFIX),
+    );
+    writtenRanks.clear();
+    await Promise.all([...projectKeys.map((key) => del(key)), del(name)]);
   },
 };
 
@@ -134,7 +250,7 @@ const LIST_START_LENGTH = 5;
 export const createBlankRank = (
   type: ProjectType = "ranking",
   /** Board sheet for the new project; follows the active appearance. */
-  backgroundColor: string = defaultBoardBackground(),
+  background: BoardBackground = defaultBoardBackground(),
 ): Rank => {
   const now = Date.now();
   const base = {
@@ -146,13 +262,14 @@ export const createBlankRank = (
           ? "My List"
           : "My Ranking",
     aspectRatio: DEFAULT_ASPECT,
-    backgroundColor,
+    background,
     boardCorners: DEFAULT_BOARD_CORNERS,
     showTitle: true,
     showDate: true,
     showWatermark: true,
     createdAt: now,
     updatedAt: now,
+    lastOpenedAt: now,
   };
 
   if (type === "tierlist") {
@@ -163,6 +280,8 @@ export const createBlankRank = (
       rowHeight: DEFAULT_TIER_ROW_HEIGHT,
       spacing: DEFAULT_TIER_SPACING,
       justify: "left",
+      showTileLabels: false,
+      labelAlign: "center",
     };
   }
 
@@ -179,6 +298,7 @@ export const createBlankRank = (
       showNumbers: true,
       showScores: true,
       showImages: true,
+      showRowTitles: true,
     };
   }
 
@@ -192,6 +312,8 @@ export const createBlankRank = (
     imageGap: 0,
     borderless: false,
     showNumbers: true,
+    showTileLabels: false,
+    labelAlign: "center",
   };
 };
 
@@ -206,6 +328,7 @@ export const createRankLike = (source: Rank): Rank => {
       ...source,
       id: createId("rank"),
       title: nextUntitled(source.title),
+      background: withoutPicture(source.background),
       tiers: source.tiers.map((row) => ({
         ...row,
         id: createId("tier"),
@@ -213,17 +336,24 @@ export const createRankLike = (source: Rank): Rank => {
       })),
       createdAt: now,
       updatedAt: now,
+      lastOpenedAt: now,
     };
   }
   return {
     ...source,
     id: createId("rank"),
     title: nextUntitled(source.title),
+    background: withoutPicture(source.background),
     cells: blankCells(source.cells.length),
     createdAt: now,
     updatedAt: now,
+    lastOpenedAt: now,
   };
 };
+
+/** A copy keeps the sheet's colour but not the artwork it was showing. */
+const withoutPicture = (background: BoardBackground): BoardBackground =>
+  background.kind === "image" ? { kind: "auto" } : background;
 
 /** "My Ranking" -> "My Ranking 2"; never returns the source title itself. */
 const nextUntitled = (title: string): string => {
@@ -233,6 +363,56 @@ const nextUntitled = (title: string): string => {
 };
 
 /* ─── Reading a project back in ──────────────────────────────────────── */
+
+/**
+ * Reads the sheet as one value. Saves written before the background was a single
+ * field (`backgroundColor` plus an optional `backgroundImage`) are read as the
+ * combination they described, so the four kinds are the only thing downstream
+ * ever sees.
+ */
+const coerceBackground = (rank: Record<string, unknown>): BoardBackground => {
+  const value = rank.background as
+    | { kind?: unknown; color?: unknown; src?: unknown; crop?: unknown }
+    | undefined;
+
+  if (value && typeof value === "object") {
+    if (value.kind === "transparent") return { kind: "transparent" };
+    if (value.kind === "color" && typeof value.color === "string") {
+      return { kind: "color", color: value.color };
+    }
+    if (value.kind === "image" && typeof value.src === "string" && value.src) {
+      const crop = coerceCrop(value.crop);
+      return { kind: "image", src: value.src, ...(crop ? { crop } : {}) };
+    }
+    if (value.kind === "auto") return { kind: "auto" };
+  }
+
+  const image =
+    typeof rank.backgroundImage === "string" && rank.backgroundImage.length > 0
+      ? rank.backgroundImage
+      : null;
+  if (image) {
+    const crop = coerceCrop(rank.backgroundCrop);
+    return { kind: "image", src: image, ...(crop ? { crop } : {}) };
+  }
+
+  const color =
+    typeof rank.backgroundColor === "string" ? rank.backgroundColor : "auto";
+  if (color === "auto") return { kind: "auto" };
+  if (color === "transparent") return { kind: "transparent" };
+  return { kind: "color", color };
+};
+
+/** A crop is only meaningful with all three numbers; anything else is absent. */
+const coerceCrop = (value: unknown): Crop | undefined => {
+  const crop = value as Partial<Crop> | undefined;
+  if (!crop || !Number.isFinite(crop.zoom)) return undefined;
+  return {
+    zoom: crop.zoom as number,
+    x: intIn(crop.x, 0, 100, 50),
+    y: intIn(crop.y, 0, 100, 50),
+  };
+};
 
 const coerceCells = (value: unknown): CellData[] =>
   Array.isArray(value) ? value.map(coerceCell) : [];
@@ -258,8 +438,13 @@ const coerceCell = (value: unknown): CellData => {
   };
 };
 
-const coerceTiers = (value: unknown): TierRow[] =>
-  Array.isArray(value)
+/**
+ * A tier list always has at least one row: deleting the last one is refused, so
+ * there is no empty shape to read back into. A stored list that somehow has
+ * none gets the default rows rather than a sheet with nothing on it.
+ */
+const coerceTiers = (value: unknown): TierRow[] => {
+  const rows = Array.isArray(value)
     ? value.map((candidate) => {
         const row = (candidate ?? {}) as Partial<TierRow>;
         return {
@@ -270,6 +455,8 @@ const coerceTiers = (value: unknown): TierRow[] =>
         };
       })
     : [];
+  return rows.length > 0 ? rows : createDefaultTierRows();
+};
 
 const coerceGrid = (value: unknown): GridConfig => {
   const grid = (value ?? {}) as Partial<GridConfig>;
@@ -300,19 +487,23 @@ export const coerceRank = (candidate: unknown): Rank | null => {
 
   const boardCorners: BoardCorners =
     rank.boardCorners === "rounded" ? "rounded" : DEFAULT_BOARD_CORNERS;
-
   const base = {
     id: rank.id,
     title: rank.title,
     aspectRatio: asAspectRatio(rank.aspectRatio),
-    backgroundColor:
-      typeof rank.backgroundColor === "string" ? rank.backgroundColor : "auto",
+    background: coerceBackground(rank),
     boardCorners,
     showTitle: rank.showTitle !== false,
     showDate: rank.showDate !== false,
     showWatermark: rank.showWatermark !== false,
     createdAt: intIn(rank.createdAt, 0, Number.MAX_SAFE_INTEGER, Date.now()),
     updatedAt: intIn(rank.updatedAt, 0, Number.MAX_SAFE_INTEGER, Date.now()),
+    lastOpenedAt: intIn(
+      rank.lastOpenedAt,
+      0,
+      Number.MAX_SAFE_INTEGER,
+      intIn(rank.updatedAt, 0, Number.MAX_SAFE_INTEGER, Date.now()),
+    ),
   };
 
   if (rank.type === "tierlist") {
@@ -326,6 +517,8 @@ export const coerceRank = (candidate: unknown): Rank | null => {
         rank.justify === "center" || rank.justify === "right"
           ? rank.justify
           : "left",
+      showTileLabels: rank.showTileLabels === true,
+      labelAlign: rank.labelAlign === "left" ? "left" : "center",
     };
   }
 
@@ -346,6 +539,7 @@ export const coerceRank = (candidate: unknown): Rank | null => {
       showNumbers: rank.showNumbers !== false,
       showScores: rank.showScores !== false,
       showImages: rank.showImages !== false,
+      showRowTitles: rank.showRowTitles !== false,
     };
   }
 
@@ -364,6 +558,8 @@ export const coerceRank = (candidate: unknown): Rank | null => {
     imageGap,
     borderless: rank.borderless === true,
     showNumbers: rank.showNumbers !== false,
+    showTileLabels: rank.showTileLabels === true,
+    labelAlign: rank.labelAlign === "left" ? "left" : "center",
   };
 };
 

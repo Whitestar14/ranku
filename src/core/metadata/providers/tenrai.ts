@@ -1,4 +1,5 @@
 import { fetchJson } from "../http";
+import { malThumbnail } from "@/utils/malImage";
 import { MediaResult, SearchMode } from "../types";
 
 /**
@@ -21,6 +22,16 @@ interface TenraiEntry {
   favorites?: number;
   images?: TenraiImages;
 }
+
+const thumbnailOf = (
+  images: TenraiImages["jpg"] | undefined,
+  image: string,
+): string => {
+  const large = images?.large_image_url;
+  const small = large ? malThumbnail(large) : image;
+  if (small !== large) return small;
+  return images?.image_url || image;
+};
 
 export async function searchTenrai(
   query: string,
@@ -51,7 +62,7 @@ export async function searchTenrai(
         malId: entry.mal_id,
         title: entry.title_english || entry.title || entry.name || "Unknown",
         imageUrl: image,
-        thumbnailUrl: images?.image_url || image,
+        thumbnailUrl: thumbnailOf(images, image),
         favorites: entry.favorites,
       },
     ];

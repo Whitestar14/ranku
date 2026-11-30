@@ -7,7 +7,6 @@ interface TileEmptyStateProps {
   isDraggingAny: boolean;
   /** An image is being placed; this tap belongs to the cell, not the add menu. */
   isPlacementTarget?: boolean;
-  labelColor?: string;
   onOpen: (e: React.MouseEvent) => void;
 }
 
@@ -16,7 +15,6 @@ export const TileEmptyState: React.FC<TileEmptyStateProps> = ({
   index,
   isDraggingAny,
   isPlacementTarget = false,
-  labelColor,
   onOpen,
 }) => (
   <button
@@ -33,8 +31,13 @@ export const TileEmptyState: React.FC<TileEmptyStateProps> = ({
                ${
                  isPlacementTarget
                    ? "text-primary bg-primary/10"
-                   : "text-muted cursor-pointer hover:bg-hover"
+                   : "cursor-pointer"
                }`}
+    style={
+      isPlacementTarget
+        ? undefined
+        : { color: "var(--board-muted)", background: "var(--board-layer)" }
+    }
   >
     <span
       className={`flex items-center justify-center rounded-full media-scrim
@@ -54,11 +57,7 @@ export const TileEmptyState: React.FC<TileEmptyStateProps> = ({
     >
       <PixelIcon name="plus" size={18} className="w-[46%] h-[46%]" />
     </span>
-    <span
-      className="text-caption-1 font-medium opacity-80 transition-opacity duration-150
-                 group-hover/tile:opacity-100"
-      style={!isPlacementTarget && labelColor ? { color: labelColor } : undefined}
-    >
+    <span className="text-caption-1 font-medium opacity-80 transition-opacity duration-150 group-hover/tile:opacity-100">
       {isPlacementTarget ? "Place" : "Add"}
     </span>
   </button>

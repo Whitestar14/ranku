@@ -3,7 +3,6 @@ export interface GridConfig {
   cols: number;
 }
 
-/** Where a poster came from, as far as the app can prove. */
 export type ImageProvider = "myanimelist" | "anilist" | "local";
 
 export interface ImageMeta {
@@ -16,24 +15,20 @@ export interface ImageMeta {
   addedAt?: number;
 }
 
-/** How one artwork is framed inside the box that shows it. */
+/** Config for how an artwork is framed and positioned in its containing box. */
 export interface Crop {
   zoom: number;
-  /** Horizontal framing, 0–100; 50 is centred. */
   x: number;
-  /** Vertical framing, 0–100; 50 is centred. */
   y: number;
 }
 
-/** One position that can hold an artwork: a grid cell or a list row. */
+/** Cell position that can host an image */
 export interface CellData {
   id: string;
   imageSrc: string | null;
   textLabel?: string;
   rating?: number;
-  /** Framing belongs to the artwork, so it travels with it. */
   crop?: Crop;
-  /** Describes `imageSrc`; cleared whenever the artwork itself changes. */
   meta?: ImageMeta;
 }
 
@@ -52,14 +47,14 @@ export interface InboxCollection {
 
 export type ProjectType = "ranking" | "list" | "tierlist";
 
+export type LabelAlign = "center" | "left";
+
 export type BoardCorners = "rounded" | "square";
 
 export type AspectRatio = "1:1" | "3:4" | "4:3" | "16:9" | "9:16";
 
-/** In a tier list, whether a row's items are separated or butt together. */
 export type TierSpacing = "spaced" | "tight";
 
-/** Where a tier row's items sit horizontally. */
 export type TierJustify = "left" | "center" | "right";
 
 export interface TierRow {
@@ -69,26 +64,29 @@ export interface TierRow {
   items: CellData[];
 }
 
-/** What every board has, whatever shape it draws. */
+export type BoardBackground =
+  | { kind: "auto" }
+  | { kind: "transparent" }
+  | { kind: "color"; color: string }
+  | { kind: "image"; src: string; crop?: Crop };
+
+/** Base schema for boards (grids/lists/tiers) */
 interface BoardBase {
   id: string;
   title: string;
-  /** The frame a grid tile, a list thumbnail or a tier item is drawn in. */
   aspectRatio: AspectRatio;
-  backgroundColor: string;
+  background: BoardBackground;
   boardCorners: BoardCorners;
-  /** The board's own heading. Also hides a List row's titles. */
   showTitle: boolean;
   showDate: boolean;
   showWatermark: boolean;
   createdAt: number;
   updatedAt: number;
+  lastOpenedAt: number;
 }
 
-/** A fixed grid of tiles, numbered reading order. */
 export interface GridBoard extends BoardBase {
   type: "ranking";
-  /** `cells` is always exactly `rows × cols` long. */
   grid: GridConfig;
   cells: CellData[];
   cellWidth: number;
@@ -96,15 +94,14 @@ export interface GridBoard extends BoardBase {
   imageGap: number;
   borderless: boolean;
   showNumbers: boolean;
+  showTileLabels: boolean;
+  labelAlign: LabelAlign;
 }
 
-/** Ordered rows, each with a rank, a name, a score and its artwork. */
 export interface ListBoard extends BoardBase {
   type: "list";
-  /** One entry per row, top to bottom. */
   cells: CellData[];
   rowHeight: number;
-  /** Whether each row's artwork is inset by the default padding. */
   imagePadding: boolean;
   imageRadius: number;
   imageGap: number;
@@ -112,24 +109,23 @@ export interface ListBoard extends BoardBase {
   showNumbers: boolean;
   showScores: boolean;
   showImages: boolean;
+  showRowTitles: boolean;
 }
 
-/** Rows of tiers, each holding any number of artworks. */
 export interface TierBoard extends BoardBase {
   type: "tierlist";
   tiers: TierRow[];
-  /** The height every tier row's item rail stands. */
   rowHeight: number;
   spacing: TierSpacing;
   justify: TierJustify;
+  showTileLabels: boolean;
+  labelAlign: LabelAlign;
 }
 
 export type Rank = GridBoard | ListBoard | TierBoard;
 
-/** The two board shapes that hold artwork in positions. */
 export type CellBoard = GridBoard | ListBoard;
 
-/** Visibility switches, all of which are plain booleans on a board. */
 export type VisualToggleKey =
   | "showNumbers"
   | "showTitle"
@@ -137,6 +133,8 @@ export type VisualToggleKey =
   | "showWatermark"
   | "showScores"
   | "showImages"
+  | "showRowTitles"
+  | "showTileLabels"
   | "borderless";
 
 export interface GlobalTheme {
@@ -153,7 +151,6 @@ export type ImageSourcePreference = "auto" | "myanimelist" | "anilist";
 export type GlassEffectsPreference = "auto" | "on" | "off";
 
 export interface GlobalState {
-  /** Schema this state is written in. Older saves are refused, not converted. */
   version: number;
   activeRankId: string;
   theme?: GlobalTheme;
@@ -166,7 +163,6 @@ export interface GlobalState {
   preferences: {
     skipDuplicateWarning: boolean;
     glassEffects?: GlassEffectsPreference;
-    /** Disables the SVG noise layer while keeping specular highlights. */
     disableGrain?: boolean;
     autoCloseDockOnDragDesktop: boolean;
     exportTrimmed?: boolean;
@@ -189,17 +185,12 @@ export type TransferTarget =
   | { type: "cell"; index: number }
   | { type: "tier"; rowId: string; targetIndex: number };
 
-/**
- * The one board surface the next dock tap will fill. Selection in the library
- * is deliberately not part of this: a card can be selected for bulk actions
- * without arming a drop anywhere.
- */
 export type InteractionState =
   | { type: "cell"; index: number }
   | { type: "tier-item"; rowId: string; itemId: string }
   | null;
 
-/** An image explicitly picked up from the dock, waiting for a board tap. */
+/** An image explicitly picked up from the dock awaiting drop onto a board. */
 export interface Placement {
   itemId: string;
   collectionId: string;

@@ -1,14 +1,20 @@
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import { persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 import { temporal } from "zundo";
 import {
   idbStorage,
+  coerceRank,
   createDefaultState,
   SCHEMA_VERSION,
+  type Workspace,
 } from "@/utils/storage";
-import { GlobalState } from "@/types";
-import { resolveActiveRankId } from "@/utils/storeUtils";
+import { GlobalState, Rank } from "@/types";
+import {
+  projectImageSources,
+  resolveActiveRankId,
+  trackImage,
+} from "@/utils/storeUtils";
 import { createGlobalSlice, GlobalSlice } from "./slices/globalSlice";
 import { createRankSlice, RankSlice } from "./slices/rankSlice";
 import { createInboxSlice, InboxSlice } from "./slices/inboxSlice";
@@ -19,8 +25,7 @@ export interface AppState
 
 const initialDefaultState = createDefaultState();
 
-/** Undo owns durable state only, never transient UI state. */
-type HistoryState = Pick<GlobalState, "activeRankId" | "ranks" | "inbox">;
+type HistoryState = Pick<GlobalState, "activeRankId" | "ranks">;
 
 const sameHistory = (
   past?: Partial<HistoryState>,
@@ -29,8 +34,7 @@ const sameHistory = (
   !!past &&
   !!current &&
   past.activeRankId === current.activeRankId &&
-  past.ranks === current.ranks &&
-  past.inbox === current.inbox;
+  past.ranks === current.ranks;
 
 type HistoryCommit = (past: HistoryState, current: HistoryState) => void;
 
@@ -73,9 +77,9 @@ export const useStore = create<AppState>()(
       })),
       {
         name: "anime-ranker-state",
-        storage: createJSONStorage(() => idbStorage),
+        storage: idbStorage,
         version: SCHEMA_VERSION,
-        partialize: (state) => ({
+        partialize: (state): Workspace => ({
           version: state.version,
           activeRankId: state.activeRankId,
           ranks: state.ranks,
@@ -84,20 +88,24 @@ export const useStore = create<AppState>()(
           preferences: state.preferences,
           rankHistory: state.rankHistory,
         }),
+        onRehydrateStorage: () => () => resetHistory(),
         merge: (persistedState: unknown, currentState: AppState) => {
           const persisted = (persistedState ?? {}) as Partial<AppState>;
           /* A save written in another schema is not this app's state. The
              project defaults stand in for it rather than a guessed-upgrade. */
           if (persisted.version !== SCHEMA_VERSION) return currentState;
 
+          const ranks: Record<string, Rank> = {};
+          Object.entries(persisted.ranks ?? {}).forEach(([id, rank]) => {
+            const clean = coerceRank(rank);
+            if (clean) ranks[id] = clean;
+          });
+
           const merged = {
             ...currentState,
             ...persisted,
+            ranks: Object.keys(ranks).length > 0 ? ranks : currentState.ranks,
           } as AppState;
-
-          if (Object.keys(merged.ranks ?? {}).length === 0) {
-            merged.ranks = currentState.ranks;
-          }
           merged.activeRankId = resolveActiveRankId(
             merged.ranks,
             merged.activeRankId,
@@ -121,12 +129,8 @@ export const useStore = create<AppState>()(
       partialize: (state) => ({
         activeRankId: state.activeRankId,
         ranks: state.ranks,
-        inbox: state.inbox,
       }),
       equality: sameHistory,
-      /* Every entry pins the images that were on screen at that step. Fifty
-         was more history than anyone reaches for and kept whole boards of
-         base64 posters alive. */
       limit: 25,
       handleSet: (handleSet) => (pastState, _replace, currentState) => {
         const past = pastState as HistoryState;
@@ -142,6 +146,45 @@ export const useStore = create<AppState>()(
     },
   ),
 );
+
+/** Every poster on every board */
+const boardSources = (): Set<string> => {
+  const sources = new Set<string>();
+  Object.values(useStore.getState().ranks).forEach((rank) =>
+    projectImageSources(rank).forEach((src) => sources.add(src)),
+  );
+  return sources;
+};
+
+const rescueVanished = (before: Set<string>) => {
+  const stillOnBoard = boardSources();
+  const state = useStore.getState();
+  const inLibrary = new Set<string>();
+  state.inbox.collections.forEach((collection) =>
+    collection.items.forEach((item) => inLibrary.add(item.imageSrc)),
+  );
+  const orphans = [...before].filter(
+    (src) => !stillOnBoard.has(src) && !inLibrary.has(src),
+  );
+  if (orphans.length === 0) return;
+
+  useStore.setState((draft) => {
+    orphans.forEach((src) => trackImage(draft.inbox, src));
+  });
+};
+
+export const stepHistory = (direction: "undo" | "redo"): boolean => {
+  flushHistory();
+  const temporal = useStore.temporal.getState();
+  const available =
+    direction === "undo" ? temporal.pastStates : temporal.futureStates;
+  if (!available.length) return false;
+  const before = boardSources();
+  if (direction === "undo") temporal.undo();
+  else temporal.redo();
+  rescueVanished(before);
+  return true;
+};
 
 /**
  * Project deletion is final: it also drops the undo trail so a deleted board

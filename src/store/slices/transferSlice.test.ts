@@ -16,6 +16,7 @@ vi.mock("idb-keyval", () => ({
   get: async () => undefined,
   set: async () => undefined,
   del: async () => undefined,
+  keys: async () => [],
 }));
 
 const { useStore } = await import("@/store/useStore");

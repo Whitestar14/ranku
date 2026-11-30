@@ -9,7 +9,9 @@ import { pixelIcon } from "@/components/pixel/PixelIcon";
 import { MarqueeText } from "@/components/ui/MarqueeText";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
 import { Button } from "@/components/ui/Button";
+import { BoardBackgroundModal } from "@/components/BoardBackgroundModal";
 
+import { resizeTiers } from "@/utils/tierRows";
 import { DimensionsSection } from "./settings/DimensionsSection";
 import { AppearanceSection } from "./settings/AppearanceSection";
 import { VisibilitySection } from "./settings/VisibilitySection";
@@ -140,15 +142,17 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
             type: rank.type,
             grid: rank.type === "ranking" ? rank.grid : null,
             cellCount: rank.type === "tierlist" ? 0 : rank.cells.length,
-            backgroundColor: rank.backgroundColor,
+            tierCount: rank.type === "tierlist" ? rank.tiers.length : 0,
+            background: rank.background,
           }
         : null;
-    })
+    }),
   );
   const board = useStore(useShallow(selectActiveBoard));
   const rankCount = useStore((s) => Object.keys(s.ranks).length);
   const handleGridChange = useStore((s) => s.handleGridChange);
   const handleListLength = useStore((s) => s.handleListLength);
+  const handleSetTiers = useStore((s) => s.handleSetTiers);
   const handleVisualToggle = useStore((s) => s.handleVisualToggle);
   const updateActiveRank = useStore((s) => s.updateActiveRank);
   const storedRailWidth = useStore(
@@ -165,6 +169,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
   const [dragWidth, setDragWidth] = useState(railWidth);
   const [snapClose, setSnapClose] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
+  const [isBackgroundPickerOpen, setIsBackgroundPickerOpen] = useState(false);
   const [draftTitle, setDraftTitle] = useState("");
   const titleInputRef = useRef<HTMLInputElement>(null);
   const asideRef = useRef<HTMLElement>(null);
@@ -346,6 +351,11 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
 
   return (
     <>
+      <BoardBackgroundModal
+        isOpen={isBackgroundPickerOpen}
+        onClose={() => setIsBackgroundPickerOpen(false)}
+      />
+
       <div
         aria-hidden={!isOpen || undefined}
         className={`fixed inset-0 bg-overlay z-rail-panel md:hidden transition-opacity duration-200 ${
@@ -415,7 +425,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
                       if (e.key === "Escape") setIsRenaming(false);
                     }}
                     aria-label="Project name"
-                    className="-mx-1.5 h-7 min-w-0 flex-1 rounded-chip bg-background px-1.5
+                    className="-mx-1.5 h-7 min-w-0 flex-1 rounded-chip bg-transparent px-1.5
                                text-headline font-semibold text-text outline-none
                                focus-visible:focus-ring"
                   />
@@ -449,9 +459,17 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
                 projectType={projectType}
                 board={board}
                 grid={grid}
+                showImages={board.showImages}
                 cellCount={cellCount}
+                tierCount={project?.tierCount ?? 0}
                 onGridChange={handleGridChange}
                 onListLengthChange={handleListLength}
+                onTierCountChange={(count) => {
+                  const rank =
+                    useStore.getState().ranks[useStore.getState().activeRankId];
+                  if (!rank || rank.type !== "tierlist") return;
+                  handleSetTiers(resizeTiers(rank.tiers, count));
+                }}
                 onCellWidthChange={(v) => updateActiveRank({ cellWidth: v })}
                 onRowHeightChange={(v) => updateActiveRank({ rowHeight: v })}
                 onImagePaddingChange={(padded) =>
@@ -462,7 +480,8 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
               <AppearanceSection
                 projectType={projectType}
                 board={board}
-                backgroundColor={project.backgroundColor}
+                background={project.background}
+                onPickBackgroundImage={() => setIsBackgroundPickerOpen(true)}
                 onUpdateRank={updateActiveRank}
               />
 
@@ -474,7 +493,13 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
                 showWatermark={board.showWatermark}
                 showScores={board.showScores}
                 showImages={board.showImages}
+                showRowTitles={board.showRowTitles}
+                showTileLabels={board.showTileLabels}
+                labelAlign={board.labelAlign}
                 onVisualToggle={handleVisualToggle}
+                onLabelAlignChange={(align) =>
+                  updateActiveRank({ labelAlign: align })
+                }
               />
             </div>
           </motion.div>

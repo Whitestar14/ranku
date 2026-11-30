@@ -3,12 +3,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/store/useStore";
 import { selectCells } from "@/store/selectors";
 import { Cell } from "@/components/Cell";
-import {
-  DEFAULT_CELL_WIDTH,
-  resolveBoardBackground,
-  selectActiveBoard,
-} from "@/utils/boardStyle";
-import { getContrastColor } from "@/theme/palettes";
+import { DEFAULT_CELL_WIDTH, selectActiveBoard } from "@/utils/boardStyle";
 
 export const GridView = React.memo(function GridView() {
   const board = useStore(useShallow(selectActiveBoard));
@@ -18,10 +13,6 @@ export const GridView = React.memo(function GridView() {
     return rank && rank.type === "ranking" ? rank.grid.cols : 3;
   });
   const title = useStore((s) => s.ranks[s.activeRankId]?.title ?? "");
-  const backgroundColor = useStore(
-    (s) => s.ranks[s.activeRankId]?.backgroundColor ?? "transparent"
-  );
-  const isDark = useStore((s) => s.theme?.isDark);
   const isPlacing = useStore((s) => s.placement !== null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [focusIndex, setFocusIndex] = useState(0);
@@ -31,12 +22,6 @@ export const GridView = React.memo(function GridView() {
   /* A seamless grid is one collage, so rounding the board rounds its outer
      edge. Card layouts round each tile instead, and the board adds nothing. */
   const seamless = !!board && !board.isCard;
-
-  /* One contrast colour for every empty tile instead of one per tile. */
-  const labelColor = useMemo(
-    () => getContrastColor(resolveBoardBackground(backgroundColor, { isDark })),
-    [backgroundColor, isDark]
-  );
 
   const boardStyle = useMemo<React.CSSProperties>(() => {
     const tile = board?.cellWidth ?? DEFAULT_CELL_WIDTH;
@@ -111,13 +96,13 @@ export const GridView = React.memo(function GridView() {
       {cells.map((cell, index) => (
         <Cell
           key={cell.id}
+          cell={cell}
           index={index}
           cols={cols}
           count={count}
           tabbable={index === Math.min(focusIndex, count - 1)}
           board={board}
           title={title}
-          labelColor={labelColor}
           isPlacing={isPlacing}
           onFocusTile={setFocusIndex}
         />

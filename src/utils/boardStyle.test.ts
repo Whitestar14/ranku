@@ -7,10 +7,8 @@ import {
   LIST_IMAGE_PADDING,
   LIST_ROW_HEIGHT_MAX,
   TIER_ROW_HEIGHT_MAX,
-  resolveBoardBackground,
   resolveBoardStyle,
 } from "./boardStyle";
-import { autoBoardBackground } from "@/theme/palettes";
 import { createBlankRank } from "./storage";
 
 const makeGrid = (overrides: Partial<GridBoard> = {}): GridBoard => ({
@@ -140,23 +138,5 @@ describe("per-board fields", () => {
     expect(board.justify).toBe("right");
     expect(board.spacing).toBe("spaced");
     expect(board.spacingGap).toBe(8);
-  });
-});
-
-describe("resolveBoardBackground", () => {
-  it("passes fixed colours through untouched", () => {
-    expect(resolveBoardBackground("#123456", { isDark: true })).toBe("#123456");
-  });
-
-  it("follows dark mode", () => {
-    expect(resolveBoardBackground("auto", { isDark: true })).toBe("#1c1c1e");
-    expect(autoBoardBackground(true)).toBe("#1c1c1e");
-  });
-
-  it("follows light mode", () => {
-    const dark = autoBoardBackground(true);
-    const light = autoBoardBackground(false);
-    expect(dark).not.toBe(light);
-    expect(light).toBe("#ffffff");
   });
 });

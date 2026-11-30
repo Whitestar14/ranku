@@ -44,12 +44,8 @@ const PROVIDERS: Record<MetadataSource, Provider> = {
   anilist: (q, m, s) => schedule("anilist", () => searchAniList(q, m, s), s),
 };
 
-/** How long the first catalogue gets alone before the other is asked too. */
+/** How long the first provider gets alone before the other is asked too. */
 const HEDGE_DELAY_MS = 650;
-/* An explicit pick gets a longer head start. A cold AniList request spends
-   most of a second on DNS, TLS and its CORS preflight, so a 650ms hedge let
-   the fallback win often enough that the app kept reporting the chosen
-   catalogue as unavailable. */
 const PREFERRED_HEDGE_DELAY_MS = 1600;
 
 const preferenceToSource = (
@@ -78,7 +74,7 @@ interface RaceResult {
 }
 
 /**
- * Asks both catalogues, staggering them. The preferred one starts at once and
+ * Asks both providers, staggering them. The preferred one starts at once and
  * the other follows after a short grace period. Whichever answers first wins,
  * so a hanging request cannot hold the search hostage, and the loser is aborted
  * as soon as a winner is chosen.
@@ -183,9 +179,9 @@ function raceProviders(
 
 export interface SearchOptions {
   signal?: AbortSignal;
-  /** Bypass the result cache — used by an explicit "Retry". */
+  /** Bypass the result cache. */
   force?: boolean;
-  /** Which catalogue to ask first. Defaults to MyAnimeList then AniList. */
+  /** Which provider to ask first. Defaults to Mal. */
   prefer?: SourcePreference;
 }
 
@@ -200,8 +196,6 @@ export async function searchMetadata(
   }
 
   const order = orderFor(options.prefer);
-  // The preference is part of the key: switching catalogues must not serve the
-  // previous catalogue's cached answer.
   const key = `${options.prefer ?? "auto"}:${cacheKey(mode, trimmed)}`;
   if (!options.force) {
     const cached = readCache(key);
@@ -234,7 +228,7 @@ export async function searchMetadata(
   return task;
 }
 
-/** Clears caches and cooldowns. Used by an explicit user-triggered retry. */
+/** Clears caches and cooldowns. */
 export function resetMetadataService() {
   clearCaches();
   clearProviderCooldowns();

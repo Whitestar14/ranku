@@ -63,12 +63,19 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
       <div className="relative px-4 pb-4">
         <SettingButtonGroup className="material-card rounded-card overflow-hidden">
           <SettingRow
-            as="div"
+            as="a"
+            href="https://anilist.co/user/machu"
+            target="_blank"
+            rel="noopener noreferrer"
             label="Developer"
             right={
-              <span className="text-subheadline text-muted">xijibomi</span>
+              <>
+                <span className="text-subheadline text-muted mr-1">machu</span>
+                <ExternalLink size={13} className="text-muted/60" aria-hidden />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </>
             }
-            className="min-h-11.5 py-0"
+            className="min-h-11.5 flex justify-center items-center py-0"
           />
           <SettingRow
             as="div"

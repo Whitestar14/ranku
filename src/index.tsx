@@ -1,8 +1,8 @@
 import ReactDOM from "react-dom/client";
 import { App } from "@/App";
 import { ToastProvider } from "@/context/ToastContext";
-import { GlobalDragDropProvider } from "@/components/dnd/GlobalDragDropProvider";
 import { MotionProvider } from "@/components/MotionProvider";
+import { GlobalDragDropProvider } from "@/components/dnd/GlobalDragDropProvider";
 import { registerServiceWorker } from "@/pwa/registerServiceWorker";
 import "./index.css";
 

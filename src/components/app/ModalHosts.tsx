@@ -11,7 +11,6 @@ import type { ImageFormat } from "@/utils/imageUtils";
  * One host per dialog. Each subscription lives here rather than in `AppContent`
  * so that opening a dialog does not re-render the whole app
  */
-
 export const ExportModalHost: React.FC<{
   onExportImage: (
     format: ImageFormat,

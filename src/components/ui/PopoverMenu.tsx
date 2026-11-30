@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { motion as motionPreset } from "@/lib/motion";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
+import { isTopOverlay, pushOverlay } from "@/utils/overlayStack";
 
 export type PopoverIcon = React.ComponentType<{
   size?: number;
@@ -12,7 +13,7 @@ export type PopoverIcon = React.ComponentType<{
 
 export interface PopoverAction {
   label: string;
-  icon: PopoverIcon;
+  icon?: PopoverIcon;
   onClick: (e: React.MouseEvent) => void;
   variant?: "default" | "danger";
   disabled?: boolean;
@@ -62,6 +63,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
   const menuRef = React.useRef<HTMLDivElement>(null);
   const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const shouldRefocusRef = React.useRef(true);
+  const overlayId = React.useRef(Symbol("popover"));
   const [coords, setCoords] = React.useState<{
     left: number;
     top: number;
@@ -73,21 +75,24 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
       if (!isOpen) setCoords(null);
       return;
     }
-    const rect = menuRef.current.getBoundingClientRect();
-    const winW = window.innerWidth;
-    const winH = window.visualViewport?.height ?? window.innerHeight;
+
+    const rect = menuRef.current;
+    const width = rect.offsetWidth;
+    const height = rect.offsetHeight;
+    const winW = document.documentElement.clientWidth;
+    const winH = document.documentElement.clientHeight;
 
     // Horizontal: pre-clamped `left`, no translate needed.
     const anchor = triggerPoint.anchor ?? "center";
     let left = triggerPoint.x;
-    if (anchor === "right") left -= rect.width;
-    else if (anchor === "center") left -= rect.width / 2;
-    left = Math.max(PADDING, Math.min(left, winW - rect.width - PADDING));
+    if (anchor === "right") left -= width;
+    else if (anchor === "center") left -= width / 2;
+    left = Math.max(PADDING, Math.min(left, winW - width - PADDING));
 
     // Vertical: prefer the requested side, fall back to whichever has room.
     const prefer = triggerPoint.prefer ?? "above";
-    const roomAbove = triggerPoint.y - PADDING >= rect.height + GAP;
-    const roomBelow = winH - triggerPoint.y - PADDING >= rect.height + GAP;
+    const roomAbove = triggerPoint.y - PADDING >= height + GAP;
+    const roomBelow = winH - triggerPoint.y - PADDING >= height + GAP;
     let openUp: boolean;
     if (prefer === "above" && roomAbove) openUp = true;
     else if (prefer === "below" && roomBelow) openUp = false;
@@ -95,8 +100,8 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
     else if (roomBelow) openUp = false;
     else openUp = triggerPoint.y > winH / 2;
     const top = openUp
-      ? Math.max(PADDING, triggerPoint.y - GAP - rect.height)
-      : Math.min(triggerPoint.y + GAP, winH - rect.height - PADDING);
+      ? Math.max(PADDING, triggerPoint.y - GAP - height)
+      : Math.min(triggerPoint.y + GAP, winH - height - PADDING);
 
     setCoords({ left, top });
   }, [isOpen, triggerPoint]);
@@ -113,6 +118,17 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
     returnFocusRef?.current?.focus();
   }, [isOpen, returnFocusRef]);
 
+  /* ---------- Ownership while open ---------- */
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const pop = pushOverlay(overlayId.current);
+    /* Held through the exit so the backdrop click that dismissed this menu
+       cannot also close the sheet it was opened from. */
+    return () => {
+      window.setTimeout(pop, 260);
+    };
+  }, [isOpen]);
+
   /* ---------- Click-outside ---------- */
   React.useEffect(() => {
     if (!isOpen) return;
@@ -121,6 +137,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
       if (menuRef.current?.contains(target)) return;
       // The trigger is "inside" for the purpose of closing.
       if (returnFocusRef?.current?.contains(target)) return;
+      if (!isTopOverlay(overlayId.current)) return;
       shouldRefocusRef.current = false;
       onClose();
     };
@@ -277,15 +294,17 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                     className="shrink-0 text-primary"
                   />
                 ) : (
-                  <action.icon
-                    size={17}
-                    strokeWidth={1.8}
-                    className={
-                      action.variant === "danger"
-                        ? "shrink-0 text-destructive"
-                        : "shrink-0 text-muted"
-                    }
-                  />
+                  action.icon && (
+                    <action.icon
+                      size={17}
+                      strokeWidth={1.8}
+                      className={
+                        action.variant === "danger"
+                          ? "shrink-0 text-destructive"
+                          : "shrink-0 text-muted"
+                      }
+                    />
+                  )
                 )}
               </button>
             </React.Fragment>

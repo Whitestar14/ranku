@@ -48,7 +48,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       }
     >
       {toggle ? (
-        <div className="flex mt-2 items-center justify-between gap-3 rounded-control bg-surface-secondary/60 px-3 py-2.5 text-left">
+        <div className="flex mt-2 -mx-2 items-center justify-between gap-3 rounded-control bg-surface-secondary/60 px-3 py-2.5 text-left">
           <div className="min-w-0">
             <p className="text-footnote font-medium text-text leading-snug">
               {toggle.label}

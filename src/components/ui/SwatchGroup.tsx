@@ -8,6 +8,8 @@ export interface SwatchOption {
   label: string;
   style?: React.CSSProperties;
   checkColor?: string;
+  /** Draws a glyph instead of a colour, for an option that is not a paint. */
+  icon?: React.ReactNode;
 }
 
 export const SwatchGroup: React.FC<{
@@ -15,14 +17,21 @@ export const SwatchGroup: React.FC<{
   value: string;
   onChange: (value: string) => void;
   ariaLabel: string;
-  /** Adds the colour-wheel trigger for values outside `options`. */
+  /**
+   * Adds the colour-wheel trigger for values outside `options`. `active` is
+   * stated by the caller: a group that has no idea what the wheel's value is
+   * cannot tell whether the wheel is the selected option.
+   */
   custom?: {
     label: string;
     value: string;
     onChange: (value: string) => void;
+    active?: boolean;
   };
   size?: number;
   className?: string;
+  /** Lays the swatches out in rows of this many, instead of wrapping freely. */
+  columns?: number;
 }> = ({
   options,
   value,
@@ -31,6 +40,7 @@ export const SwatchGroup: React.FC<{
   custom,
   size = 28,
   className = "",
+  columns,
 }) => {
   const activeIndex = options.findIndex(
     (option) => option.value.toLowerCase() === value.toLowerCase(),
@@ -67,7 +77,12 @@ export const SwatchGroup: React.FC<{
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className={`flex flex-wrap items-center gap-2.5 ${className}`}
+      className={`${columns ? "grid" : "flex flex-wrap"} items-center gap-2.5 ${className}`}
+      style={
+        columns
+          ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }
+          : undefined
+      }
     >
       {options.map((option, index) => {
         const active = option.value.toLowerCase() === value.toLowerCase();
@@ -101,7 +116,7 @@ export const SwatchGroup: React.FC<{
                 : "inset 0 0 0 0.5px var(--material-hairline)",
             }}
           >
-            {active && (
+            {active ? (
               <Check
                 size={14}
                 strokeWidth={3.2}
@@ -112,6 +127,8 @@ export const SwatchGroup: React.FC<{
                     (isLightColor(option.value) ? "#000" : "#fff"),
                 }}
               />
+            ) : (
+              option.icon
             )}
           </button>
         );
@@ -126,8 +143,10 @@ export const SwatchGroup: React.FC<{
           trigger={
             <ColorWheelSwatch
               size={size}
-              active={activeIndex < 0}
-              value={activeIndex < 0 ? custom.value : undefined}
+              active={custom.active ?? activeIndex < 0}
+              value={
+                (custom.active ?? activeIndex < 0) ? custom.value : undefined
+              }
             />
           }
         />

@@ -13,16 +13,13 @@ export const BoardView: React.FC<{ activeRank: Rank }> = ({ activeRank }) => (
   <AnimatePresence mode="wait">
     <motion.div
       key={`${activeRank.id}-${activeRank.type}`}
-      /* The outgoing view leaves quickly so the incoming one is not delayed,
-         then the new one springs in. `mode="wait"` keeps the two from
-         overlapping mid-flight. */
       initial={{ opacity: 0, y: 10 }}
       animate={{
         opacity: 1,
         y: 0,
         transition: motionPreset.enter,
       }}
-      exit={{ opacity: 0, y: -6, transition: { duration: 0.14 } }}
+      exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
     >
       {activeRank.type === "tierlist" ? (
         <TierListView />
@@ -35,28 +32,33 @@ export const BoardView: React.FC<{ activeRank: Rank }> = ({ activeRank }) => (
   </AnimatePresence>
 );
 
-/** The board's signature line: app watermark and export date. */
-export const BoardWatermark: React.FC<{
-  activeRank: Rank;
-  textColor: string;
-}> = ({ activeRank, textColor }) => {
+export const BoardWatermark: React.FC<{ activeRank: Rank }> = ({
+  activeRank,
+}) => {
   const { showWatermark, showDate } = resolveBoardStyle(activeRank);
 
   if (!showWatermark && !showDate) return null;
 
   return (
-    <div className="flex justify-between items-end gap-4 px-2 mt-4 opacity-45">
+    <div
+      className={`flex items-end gap-4 px-2 mt-4 opacity-45 ${
+        showWatermark ? "justify-between" : "justify-end"
+      }`}
+    >
       {showWatermark && (
-        <div className="flex items-center" style={{ color: textColor }}>
+        <div
+          className="flex items-center"
+          style={{ color: "var(--board-ink)" }}
+        >
           <PixelWordmark />
         </div>
       )}
       {showDate && (
         <div
           className="text-caption-2 font-medium tabular-nums"
-          style={{ color: textColor }}
+          style={{ color: "var(--board-ink)" }}
         >
-          {new Date().toLocaleDateString()}
+          {new Date().toLocaleDateString().replace(/\//g, "-")}
         </div>
       )}
     </div>

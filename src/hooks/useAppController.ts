@@ -31,8 +31,7 @@ export function useAppController() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(isCompactViewport);
-  /* Resolved during the first render so a wide layout never paints with the
-     rail closed and then shoves the board to the right. */
+
   const [isSidebarOpen, setIsSidebarOpenState] = useState(
     () => !isCompactViewport() && preferredSidebarOpen(),
   );
@@ -73,9 +72,7 @@ export function useAppController() {
     const mq = window.matchMedia(COMPACT_QUERY);
     const onChange = (event: MediaQueryListEvent) => {
       setIsCompact(event.matches);
-      setIsSidebarOpenState(
-        event.matches ? false : preferredSidebarOpen(),
-      );
+      setIsSidebarOpenState(event.matches ? false : preferredSidebarOpen());
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
@@ -103,19 +100,17 @@ export function useAppController() {
   const closeShortcuts = useShortcutState((s) => s.close);
 
   // Lifecycles
-  const bootAtRef = useRef(performance.now());
+  const loaderShownAtRef = useRef(performance.now());
 
-  /* The loader covers hydration rather than a fixed pause: it lifts as soon as
-     the store is ready, with a short floor so the wordmark does not flicker. */
   useEffect(() => {
-    if (!isLoaded) return;
-    const elapsed = performance.now() - bootAtRef.current;
+    if (!isLoaded || !showLoader) return;
+    const elapsed = performance.now() - loaderShownAtRef.current;
     const timer = window.setTimeout(
       () => setShowLoader(false),
       Math.max(0, 280 - elapsed),
     );
     return () => window.clearTimeout(timer);
-  }, [isLoaded]);
+  }, [isLoaded, showLoader]);
 
   useEffect(() => {
     const setLoaded = () => setIsLoaded(true);

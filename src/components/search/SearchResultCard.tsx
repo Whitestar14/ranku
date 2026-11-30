@@ -1,7 +1,7 @@
 import React from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { Check, Plus } from "lucide-react";
-import { RemoteImage } from "@/components/ui/RemoteImage";
+import { AppImage } from "@/components/ui/AppImage";
 import type { ImageMeta } from "@/types";
 import { metaFromSearchResult } from "@/utils/imageMeta";
 import type { MediaResult } from "@/core/metadata";
@@ -41,7 +41,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
             boxShadow: "inset 0 0 0 0.5px var(--material-hairline)",
           }}
         >
-          <RemoteImage
+          <AppImage
             src={item.thumbnailUrl}
             alt={item.title}
             loading="lazy"

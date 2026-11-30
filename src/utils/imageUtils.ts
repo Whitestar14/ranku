@@ -14,9 +14,8 @@ export const EXPORT_BOARD_ATTR = "data-export-board";
 
 const MAX_EXPORT_PIXELS = 24_000_000;
 
-/* A transparent pixel placeholder to avoid aborting the whole project when hitting an unreadable poster. */
 const TRANSPARENT_PIXEL =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==";
 
 let fontEmbedCss: Promise<string> | null = null;
 
@@ -97,33 +96,60 @@ const inlineLoadedImages = async (root: HTMLElement) => {
   const restores: Array<() => void> = [];
   const images = Array.from(root.querySelectorAll("img"));
 
+  /**
+   * Paints the artwork into a canvas and hands back a WebP data URL.
+   */
+  const encode = (source: CanvasImageSource, width: number, height: number) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(source, 0, 0, width, height);
+    const dataUrl = canvas.toDataURL("image/webp", 0.95);
+    canvas.width = 0;
+    canvas.height = 0;
+    return dataUrl;
+  };
+
   await Promise.all(
     images.map(async (img) => {
       const src = img.currentSrc || img.src;
       if (!/^https?:/i.test(src)) return;
       if (!img.complete || img.naturalWidth === 0) return;
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        ctx.drawImage(img, 0, 0);
-        /* WebP keeps alpha and is far smaller than PNG for a poster. */
-        const dataUrl = canvas.toDataURL("image/webp", 0.95);
-        canvas.width = 0;
-        canvas.height = 0;
 
-        const previous = img.getAttribute("src");
-        img.setAttribute("src", dataUrl);
-        restores.push(() => {
-          if (previous === null) img.removeAttribute("src");
-          else img.setAttribute("src", previous);
-        });
+      let dataUrl: string | null = null;
+      try {
+        dataUrl = encode(img, img.naturalWidth, img.naturalHeight);
       } catch {
-        /* A cross-origin artwork without CORS headers taints the canvas. It is
-           left to the normal fetch path, which reports it as usual. */
+        /* An artwork the page loaded without CORS taints the canvas. Its bytes
+           are fetched and decoded again so it still goes through the
+           colour-normalizing path instead of the renderer's own image decode. */
       }
+
+      if (!dataUrl) {
+        try {
+          const response = await fetch(src, {
+            mode: "cors",
+            cache: "force-cache",
+          });
+          if (!response.ok) return;
+          const bitmap = await createImageBitmap(await response.blob());
+          dataUrl = encode(bitmap, bitmap.width, bitmap.height);
+          bitmap.close?.();
+        } catch {
+          dataUrl = null;
+        }
+      }
+
+      if (!dataUrl) return;
+
+      const previous = img.getAttribute("src");
+      img.setAttribute("src", dataUrl);
+      restores.push(() => {
+        if (previous === null) img.removeAttribute("src");
+        else img.setAttribute("src", previous);
+      });
     }),
   );
 
@@ -248,5 +274,3 @@ export const copyGrid = async (
     );
   }
 };
-
-

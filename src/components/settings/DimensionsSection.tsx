@@ -26,10 +26,15 @@ interface DimensionsSectionProps {
   board: BoardStyle;
   /** The grid's shape; null on a board that has no grid. */
   grid: GridConfig | null;
+  /** Whether the board draws artwork; its sizing controls are pointless otherwise. */
+  showImages: boolean;
   /** Rows in a ranked List. */
   cellCount: number;
+  /** Rows in a tier list. */
+  tierCount: number;
   onGridChange: (grid: GridConfig) => void;
   onListLengthChange: (length: number) => void;
+  onTierCountChange: (count: number) => void;
   onCellWidthChange: (v: number) => void;
   onRowHeightChange: (v: number) => void;
   onImagePaddingChange: (padded: boolean) => void;
@@ -213,9 +218,12 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
   projectType,
   board,
   grid,
+  showImages,
   cellCount,
+  tierCount,
   onGridChange,
   onListLengthChange,
+  onTierCountChange,
   onCellWidthChange,
   onRowHeightChange,
   onImagePaddingChange,
@@ -225,6 +233,13 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
       <div className="flex flex-col gap-2.5">
         <SectionHeader>Dimensions</SectionHeader>
         <SettingsCard className="divide-y divide-hairline">
+          <StepperRow
+            label="Tiers"
+            value={tierCount}
+            min={1}
+            max={20}
+            onChange={onTierCountChange}
+          />
           <NumberedSlider
             label="Image Size"
             value={board.rowHeight}
@@ -260,21 +275,23 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
             suffix="px"
             onChange={onRowHeightChange}
           />
-          {/* Two states are all this ever needed: the artwork sits inset by
-              the default padding, or it runs flush to the row. */}
-          <Field
-            label="Image Padding"
-            value={board.imageInset > 0 ? "Padded" : "No pad"}
-          >
-            <SegmentedControl
-              value={board.imageInset > 0 ? "padded" : "flush"}
-              onChange={(val) => onImagePaddingChange(val === "padded")}
-              options={[
-                { value: "padded", label: "Padded" },
-                { value: "flush", label: "No pad" },
-              ]}
-            />
-          </Field>
+          {/* Padding shapes artwork, so it is only offered while artwork is
+              on: a hidden picture has no inset to speak of. */}
+          {showImages && (
+            <Field
+              label="Image Padding"
+              value={board.imageInset > 0 ? "Padded" : "No pad"}
+            >
+              <SegmentedControl
+                value={board.imageInset > 0 ? "padded" : "flush"}
+                onChange={(val) => onImagePaddingChange(val === "padded")}
+                options={[
+                  { value: "padded", label: "Padded" },
+                  { value: "flush", label: "No pad" },
+                ]}
+              />
+            </Field>
+          )}
         </SettingsCard>
       </div>
     );

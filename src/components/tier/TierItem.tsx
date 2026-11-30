@@ -3,14 +3,16 @@ import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { MoreHorizontal } from "lucide-react";
 import { CellData } from "@/types";
 import { PopoverMenu } from "./ui/PopoverMenu";
-import { RemoteImage } from "./ui/RemoteImage";
+import { AppImage } from "./ui/AppImage";
 import { UrlInputModal } from "./ui/UrlInputModal";
 import { useCellInteraction } from "@/hooks/useCellInteraction";
 import { useStore } from "@/store/useStore";
+import { useShallow } from "zustand/react/shallow";
 import { widthForHeight } from "@/utils/ui";
 import { useTile } from "./tile/useTile";
-import { DEFAULT_TIER_ROW_HEIGHT, dropTint } from "@/utils/boardStyle";
+import { DEFAULT_TIER_ROW_HEIGHT, dropTint, selectActiveBoard } from "@/utils/boardStyle";
 import { TileSelectionRing } from "./tile/TileSelectionRing";
+import { TileCaption } from "./tile/TileCaption";
 
 interface TierItemProps {
   rowId: string;
@@ -30,6 +32,7 @@ export const TierItem = React.memo(function TierItem({
 }: TierItemProps) {
   const handleItemTransfer = useStore((s) => s.handleItemTransfer);
   const handleUpdateTierItem = useStore((s) => s.handleUpdateTierItem);
+  const board = useStore(useShallow(selectActiveBoard));
 
   const tile = useTile({
     index: idx,
@@ -66,6 +69,7 @@ export const TierItem = React.memo(function TierItem({
     [setTileNodeRef, setDragNodeRef],
   );
 
+  const caption = item.textLabel ?? item.meta?.title ?? "";
   const width = widthForHeight(aspectRatio, height);
   /* Artwork never inherits the board's corners: a tier sheet rounds its outer
      edge and leaves the posters inside it square. */
@@ -91,7 +95,9 @@ export const TierItem = React.memo(function TierItem({
       }}
       /* Draggable, so the touch sensor needs to own the gesture; without
          `touch-none` a phone treats the drag as a scroll. */
-      className={`relative shrink-0 group/tile outline-none touch-none focus-visible:focus-ring focus-visible:[outline-offset:-2px]
+      /* Size container so a caption can be measured against the poster rather
+         than against the window. */
+      className={`relative shrink-0 group/tile outline-none touch-none [container-type:inline-size] focus-visible:focus-ring focus-visible:[outline-offset:-2px]
                   transition-[width,height,opacity] duration-240 ease-emphasized ${
                     isDragging ? "opacity-25" : ""
                   }`}
@@ -106,7 +112,7 @@ export const TierItem = React.memo(function TierItem({
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0 z-10"
-          style={{ boxShadow: "inset 0 0 0 0.5px var(--material-hairline)" }}
+          style={{ boxShadow: "inset 0 0 0 0.5px var(--board-hairline)" }}
         />
         {tile.hasImage && (
           <div
@@ -116,7 +122,7 @@ export const TierItem = React.memo(function TierItem({
               tile.canPan ? "cursor-grab active:cursor-grabbing" : ""
             }`}
           >
-            <RemoteImage
+            <AppImage
               src={item.imageSrc!}
               alt=""
               decoding="async"
@@ -158,6 +164,18 @@ export const TierItem = React.memo(function TierItem({
             style={{ borderRadius: radius }}
           />
         )}
+
+        {tile.hasImage &&
+          board?.showTileLabels &&
+          (caption || tile.isSelected) && (
+            <TileCaption
+              text={caption}
+              align={board.labelAlign}
+              onCommit={(textLabel) =>
+                handleUpdateTierItem(rowId, item.id, { textLabel })
+              }
+            />
+          )}
 
         {tile.isSelected && <TileSelectionRing radius={radius} />}
       </div>

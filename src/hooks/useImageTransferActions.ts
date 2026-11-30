@@ -5,11 +5,6 @@ import {
   downloadImage as saveImageFile,
 } from "@/utils/imageTransfer";
 
-/**
- * The download and copy behaviours every image surface shares, including the
- * toast wording. The board menu, the dock menu, and the keyboard shortcut all
- * route through here so they cannot drift apart.
- */
 export function useImageTransferActions() {
   const addToast = useToast();
 

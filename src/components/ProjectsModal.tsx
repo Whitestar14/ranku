@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
+  ArrowUpDown,
   Check,
   LayoutGrid,
   MoreHorizontal,
@@ -28,6 +29,16 @@ interface ProjectsModalProps {
   onNewRank: (type: ProjectType) => void;
   onUpdateRank: (id: string, updates: BoardPatch) => void;
 }
+
+/** The two dates a project has that are worth ordering by. */
+type ProjectSort = { key: "created" | "opened"; dir: "asc" | "desc" };
+
+const PROJECT_SORTS: Array<{ value: ProjectSort; label: string }> = [
+  { value: { key: "opened", dir: "desc" }, label: "Recently opened" },
+  { value: { key: "opened", dir: "asc" }, label: "Least recently opened" },
+  { value: { key: "created", dir: "desc" }, label: "Newest first" },
+  { value: { key: "created", dir: "asc" }, label: "Oldest first" },
+];
 
 function formatProjectDate(timestamp: number): string {
   const now = new Date();
@@ -70,6 +81,12 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
   );
   const [isSelecting, setIsSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [sort, setSort] = useState<ProjectSort>(PROJECT_SORTS[0].value);
+  const [isSortOpen, setIsSortOpen] = useState(false);
+  const [sortAnchor, setSortAnchor] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
   const editRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -77,6 +94,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
     setMenu(null);
     setIsSelecting(false);
     setSelectedIds(new Set());
+    setIsSortOpen(false);
   }, [isOpen]);
 
   /* Deleting from the list must not leave a selection pointing at nothing. */
@@ -89,12 +107,14 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
     });
   }, [ranks]);
 
-  /* Creation order, newest first. Editing a project changes `updatedAt` on
-     every keystroke; sorting by that made the list reshuffle under the user. */
-  const sorted = useMemo(
-    () => [...ranks].sort((a, b) => b.createdAt - a.createdAt),
-    [ranks],
-  );
+  const sorted = useMemo(() => {
+    const stamp = (rank: Rank) =>
+      sort.key === "created" ? rank.createdAt : rank.lastOpenedAt;
+    return [...ranks].sort((a, b) => {
+      const delta = stamp(a) - stamp(b);
+      return sort.dir === "asc" ? delta : -delta;
+    });
+  }, [ranks, sort]);
 
   const startEditing = (rank: Rank) => {
     setMenu(null);
@@ -178,7 +198,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
       }
       headerAction={
         <Button
-          variant="plain"
+          variant="ghostPrimary"
           size="md"
           onClick={onClose}
           className="px-3 text-body"
@@ -231,6 +251,24 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
           <SectionLabel>Projects</SectionLabel>
           {sorted.length > 1 && (
             <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Sort projects"
+                aria-haspopup="menu"
+                aria-expanded={isSortOpen}
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setSortAnchor({
+                    x: rect.left + rect.width / 2,
+                    y: rect.bottom + 4,
+                  });
+                  setIsSortOpen(true);
+                }}
+                className="grid place-items-center w-7 h-7 rounded-chip text-muted
+                           transition-colors hover:bg-hover hover:text-text"
+              >
+                <ArrowUpDown size={14} strokeWidth={2.4} />
+              </button>
               {isSelecting && (
                 <button
                   type="button"
@@ -447,6 +485,19 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
             },
           },
         ]}
+      />
+
+      <PopoverMenu
+        isOpen={isSortOpen}
+        onClose={() => setIsSortOpen(false)}
+        ariaLabel="Sort projects"
+        triggerPoint={sortAnchor}
+        actions={PROJECT_SORTS.map((option) => ({
+          label: option.label,
+          selected:
+            option.value.key === sort.key && option.value.dir === sort.dir,
+          onClick: () => setSort(option.value),
+        }))}
       />
     </Modal>
   );

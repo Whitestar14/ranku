@@ -3,9 +3,10 @@ import { useDraggable } from "@dnd-kit/core";
 import { MoreHorizontal } from "lucide-react";
 import { PixelText } from "@/components/pixel/PixelText";
 import { useStore } from "@/store/useStore";
+import type { CellData } from "@/types";
 import { DEFAULT_ASPECT, aspectToCss } from "@/utils/ui";
 import { UrlInputModal } from "@/components/ui/UrlInputModal";
-import { RemoteImage } from "@/components/ui/RemoteImage";
+import { AppImage } from "@/components/ui/AppImage";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
 import { TileEmptyState } from "./tile/TileEmptyState";
 import { useTile } from "./tile/useTile";
@@ -15,37 +16,31 @@ import {
   type BoardStyle,
 } from "@/utils/boardStyle";
 import { TileSelectionRing } from "./tile/TileSelectionRing";
+import { TileCaption } from "./tile/TileCaption";
 
 interface CellProps {
   index: number;
+  cell: CellData;
   cols: number;
-  /** Total tiles, so the last row can draw the board's bottom rule. */
   count: number;
   tabbable: boolean;
-  /** Board values are resolved once by the view, not once per tile. */
   board: BoardStyle;
   title: string;
-  labelColor: string;
   isPlacing: boolean;
   onFocusTile: (index: number) => void;
 }
 
 export const Cell = React.memo(function Cell({
   index,
+  cell,
   cols,
   count,
   tabbable,
   board,
   title,
-  labelColor,
   isPlacing,
   onFocusTile,
 }: CellProps) {
-  const cell = useStore((s) => {
-    const rank = s.ranks[s.activeRankId];
-    return rank && rank.type !== "tierlist" ? rank.cells[index] : undefined;
-  });
-
   const handleUpdateCell = useStore((s) => s.handleUpdateCell);
   const handleItemTransfer = useStore((s) => s.handleItemTransfer);
 
@@ -91,6 +86,8 @@ export const Cell = React.memo(function Cell({
   );
 
   if (!cell) return null;
+
+  const caption = cell.textLabel ?? cell.meta?.title ?? "";
 
   const resting = restingTileShadow({
     borderless: board.borderless,
@@ -162,7 +159,7 @@ export const Cell = React.memo(function Cell({
               tile.canPan ? "cursor-grab active:cursor-grabbing" : ""
             }`}
           >
-            <RemoteImage
+            <AppImage
               src={cell.imageSrc!}
               alt=""
               decoding="async"
@@ -176,7 +173,6 @@ export const Cell = React.memo(function Cell({
             index={index}
             isDraggingAny={tile.isDraggingAny}
             isPlacementTarget={isPlacing}
-            labelColor={labelColor}
             onOpen={isPlacing ? tile.place : tile.openMenu}
           />
         )}
@@ -186,6 +182,16 @@ export const Cell = React.memo(function Cell({
             <PixelText text={String(index + 1)} height={22} />
           </span>
         )}
+
+        {tile.hasImage &&
+          board.showTileLabels &&
+          (caption || tile.isSelected) && (
+            <TileCaption
+              text={caption}
+              align={board.labelAlign}
+              onCommit={(textLabel) => handleUpdateCell(index, { textLabel })}
+            />
+          )}
 
         {tile.hasImage && (
           <button

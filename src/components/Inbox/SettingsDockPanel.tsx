@@ -152,8 +152,7 @@ export const SettingsDockPanel: React.FC<{
             as="div"
             icon={isDark ? <Moon size={16} /> : <Sun size={16} />}
             iconBg="bg-amber-500/20 text-amber-500"
-            label="Mode"
-            sublabel="Light or dark surfaces"
+            label="Theme"
             right={
               <div className="w-34">
                 <SegmentedControl
@@ -212,7 +211,7 @@ export const SettingsDockPanel: React.FC<{
             icon={<Sparkles size={16} />}
             iconBg="bg-emerald-500/20 text-emerald-400"
             label="Surface grain"
-            sublabel="Add fine svg texture over cards. Disable to improve scrolling."
+            sublabel="Add fine grainy texture over cards. Disable to improve scrolling."
             right={
               <Toggle
                 aria-label="Surface grain"
@@ -295,7 +294,6 @@ export const SettingsDockPanel: React.FC<{
               icon={<Keyboard size={16} />}
               iconBg="bg-primary/10 text-primary"
               label="Keyboard shortcuts"
-              sublabel="Every shortcut the app implements"
               right={<ShortcutKeys keys={["⌘", "/"]} />}
             />
           )}
@@ -336,7 +334,9 @@ export const SettingsDockPanel: React.FC<{
         onClose={() => setIsChoiceModalOpen(false)}
         onSelect={(mode) => {
           if (pendingState) {
-            const imported = useStore.getState().importState(pendingState, mode);
+            const imported = useStore
+              .getState()
+              .importState(pendingState, mode);
             setIsChoiceModalOpen(false);
             setPendingState(null);
             addToast(

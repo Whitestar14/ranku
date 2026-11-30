@@ -2,6 +2,7 @@ import React from "react";
 import type { SearchError } from "@/hooks/useMediaSearch";
 import { PixelSpinner } from "@/components/pixel/PixelSpinner";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
+import { Button } from "../ui/Button";
 
 const PANE =
   "h-full min-h-40 flex flex-col items-center justify-center gap-2 px-6 text-center";
@@ -22,21 +23,16 @@ export const SearchErrorPane: React.FC<{
   return (
     <div className={PANE} title={error.detail}>
       <span className="text-subheadline font-semibold text-text">
-        {offline ? "No connection" : "Search is unavailable"}
+        {offline ? "Oops! no connection" : "Search is unavailable"}
       </span>
-      <span className="max-w-[260px] text-caption-1 text-muted leading-relaxed">
+      <span className="max-w-65 text-caption-1 text-muted leading-relaxed">
         {offline
-          ? "Posters need a connection. Your boards still work offline."
-          : "The catalogue did not answer. Try again in a moment."}
+          ? "You are offline. Reconnect to the internet to use Search."
+          : "No answer from the provider. Try again in a moment."}
       </span>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="mt-1 h-8 px-3.5 rounded-full material-thin text-footnote font-semibold
-                   text-text active:scale-95 transition-transform duration-150"
-      >
+      <Button variant="gray" size="md" onClick={onRetry}>
         Try again
-      </button>
+      </Button>
     </div>
   );
 };
@@ -62,8 +58,8 @@ export const SearchIdlePane: React.FC = () => (
     <PixelIcon name="image" size={26} className="opacity-25" />
     <span className="text-footnote font-medium text-text">Find a poster</span>
     <span className="max-w-[240px] text-caption-1 leading-relaxed">
-      Search an anime, a manga or a character, then tap a result to add it to
-      the stash.
+      Search any anime, manga or a character, then tap a result to add it to
+      your collection.
     </span>
   </div>
 );

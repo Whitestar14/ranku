@@ -1,10 +1,7 @@
 const MAX_DIMENSION = 800;
 const WEBP_QUALITY = 0.8;
 
-/**
- * Turns a dropped or pasted file into a webp data URL, downscaled so a phone
- * photo does not sit in the project as megabytes of base64.
- */
+/** Downscales dropped/pasted images into a WebP data URL */
 export const readFileAsDataURL = (file: File | Blob): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

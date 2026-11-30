@@ -9,7 +9,7 @@ export const BRAND_PALETTE = [
   "var(--color-accent-purple)",
 ] as const;
 
-/** The palette colour for a position in the sequence, wrapping around. */
+/** The palette colour for a position in the sequence. */
 export const brandColorAt = (index: number) =>
   BRAND_PALETTE[
     ((index % BRAND_PALETTE.length) + BRAND_PALETTE.length) %

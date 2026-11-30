@@ -2,7 +2,7 @@ import React from "react";
 import { RotateCcw, X } from "lucide-react";
 import { useDraggable } from "@dnd-kit/core";
 import type { InboxItem } from "@/types";
-import { RemoteImage } from "@/components/ui/RemoteImage";
+import { AppImage } from "@/components/ui/AppImage";
 import { cn } from "@/utils";
 
 export interface InboxItemCardProps {
@@ -67,7 +67,7 @@ export const InboxItemCard = React.memo<InboxItemCardProps>(
           isDragging && !isSelected && !isPlacing && "opacity-50 scale-95",
         )}
       >
-        <RemoteImage
+        <AppImage
           src={item.imageSrc}
           alt="Item"
           loading="lazy"

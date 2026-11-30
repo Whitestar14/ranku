@@ -13,16 +13,15 @@ const luminance = (hex: string): number => {
  */
 export const isLightColor = (hex: string): boolean => luminance(hex) > 160;
 
-export const getContrastColor = (hex: string) => {
-  if (hex === "transparent") return "var(--color-text)";
-  return luminance(hex) >= 128 ? "#000000" : "#ffffff";
-};
+export const isDarkColor = (hex: string): boolean => luminance(hex) < 128;
+
+export const getContrastColor = (hex: string) =>
+  isDarkColor(hex) ? "#ffffff" : "#000000";
 
 export const accentForeground = (hex: string | undefined) => {
   if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return "#ffffff";
   return luminance(hex) >= 186 ? "#000000" : "#ffffff";
 };
 
-/** The `auto` board sheet follows the appearance, nothing else. */
 export const autoBoardBackground = (isDark: boolean): string =>
   isDark ? "#1c1c1e" : "#ffffff";

@@ -24,7 +24,7 @@ import { useDragState, DragKind } from "@/state/dragState";
 import { DRAG_TYPE, DROP_TYPE } from "@/constants/drag";
 import { selectActiveRank } from "@/store/selectors";
 import { requestDockExpand } from "@/utils/inboxDrag";
-import { RemoteImage } from "@/components/ui/RemoteImage";
+import { AppImage } from "@/components/ui/AppImage";
 
 const PREVIEW_MAX = 124;
 
@@ -45,6 +45,26 @@ function previewSize(ratio?: string, width?: number, fallbackRatio = "3:4") {
     aspectRatio: `${safeRw} / ${safeRh}`,
   };
 }
+
+/** Ink and shade a board publishes as custom properties on its sheet. */
+const BOARD_TOKENS = [
+  "--board-ink",
+  "--board-muted",
+  "--board-hairline",
+  "--board-layer",
+  "--board-layer-hover",
+  "--board-chip",
+] as const;
+
+/** The board sheet is the ancestor that carries the palette inline. */
+const boardSheetOf = (node: HTMLElement): HTMLElement | null => {
+  let current = node.parentElement;
+  while (current) {
+    if (current.style.getPropertyValue("--board-ink")) return current;
+    current = current.parentElement;
+  }
+  return null;
+};
 
 /**
  * The moving copy of a List row. Cloning the mounted row means the preview
@@ -78,8 +98,29 @@ const RowGhost: React.FC<{ index?: number; width?: number }> = ({
     clone.style.pointerEvents = "none";
     clone.style.boxShadow = "var(--material-shadow-high)";
 
+    /* The preview is portalled to <body>, outside the board, so every
+       `var(--board-*)` inside the clone resolved to nothing: the row's own
+       `background: var(--board-layer)` was invalid and the copy arrived with
+       no fill at all. Carry the sheet's resolved palette across, and paint the
+       sheet behind it — the layer is a wash over the board, so on its own it
+       would still read as glass. */
+    const sheet = boardSheetOf(source);
+    if (sheet) {
+      const painted = getComputedStyle(sheet);
+      BOARD_TOKENS.forEach((token) =>
+        clone.style.setProperty(token, painted.getPropertyValue(token)),
+      );
+      const fill = painted.backgroundColor;
+      const isPainted =
+        !!fill && fill !== "transparent" && fill !== "rgba(0, 0, 0, 0)";
+      node.style.backgroundColor = isPainted ? fill : "var(--color-surface)";
+    }
+
     node.replaceChildren(clone);
-    return () => node.replaceChildren();
+    return () => {
+      node.replaceChildren();
+      node.style.backgroundColor = "";
+    };
   }, [index, width]);
 
   return <div ref={host} className="pointer-events-none" />;
@@ -135,7 +176,7 @@ const CustomDragOverlay = () => {
           boxShadow: "var(--material-shadow-high)",
         }}
       >
-        <RemoteImage
+        <AppImage
           src={data.imageSrc}
           alt=""
           noPlaceholder
@@ -158,7 +199,7 @@ const CustomDragOverlay = () => {
         boxShadow: "var(--material-shadow-high)",
       }}
     >
-      <RemoteImage
+      <AppImage
         src={data.imageSrc}
         alt=""
         noPlaceholder

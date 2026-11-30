@@ -44,12 +44,3 @@ export const selectActiveCollection = createSelector(
   (collections, activeCollectionId) =>
     collections.find((c) => c.id === activeCollectionId),
 );
-
-export const selectTierRowById = (rowId: string) =>
-  createSelector([selectTiers], (rows) => rows.find((r) => r.id === rowId));
-
-export const selectTierItem = (rowId: string, index: number) =>
-  createSelector(
-    [selectTierRowById(rowId)],
-    (row) => row?.items[index],
-  );

@@ -17,7 +17,6 @@ interface ProviderRuntime {
 }
 
 export const PROVIDER_CONFIG: Record<MetadataSource, ProviderConfig> = {
-  // 300ms fits Tenrai's 4 requests per second ceiling with a little room.
   tenrai: { id: "tenrai", minIntervalMs: 300, cooldownMs: 15_000 },
   anilist: { id: "anilist", minIntervalMs: 1200, cooldownMs: 30_000 },
 };
@@ -41,12 +40,6 @@ const runtime: Record<MetadataSource, ProviderRuntime> = {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/**
- * Runs `task` with the provider's rate discipline applied. Everything is
- * chained onto a single promise so two callers can never overlap. A request
- * that is cancelled while queued leaves without spending the interval, so a
- * superseded keystroke never delays the query the user is actually waiting on.
- */
 export function schedule<T>(
   source: MetadataSource,
   task: () => Promise<T>,
@@ -64,12 +57,12 @@ export function schedule<T>(
     return task();
   };
 
-  // Swallow rejections on the stored chain so one failure cannot poison the
+  // Swallow rejections on the stored chain to avoid fails poisoning the
   // queue for subsequent callers.
   const result = rt.chain.then(run, run);
   rt.chain = result.then(
     () => undefined,
-    () => undefined
+    () => undefined,
   );
   return result;
 }
@@ -102,8 +95,6 @@ export function clearProviderCooldowns() {
     const rt = runtime[source];
     rt.cooldownUntil = 0;
     rt.consecutiveFailures = 0;
-    /* A retry should go out now rather than wait out the last request's
-       interval, so the clock starts over with it. */
     rt.lastStartedAt = 0;
     rt.chain = Promise.resolve();
   });

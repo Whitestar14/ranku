@@ -2,7 +2,7 @@
 
 # Ranku - modern anime ranking app
 
-Ranku is a local-first board for ranking anime supporting three layouts (grid, ordered list and a tier list) and a shared library of images for storing posters across projects. It's built for those who want an easy, stress-free alternative to building 3x3 grids or creating seasonal anime listings without having to reach for an image editor.
+Ranku is a local-first board for ranking anime supporting three layouts (grid, ordered list and a tier list) and a shared library of images for storing posters across projects. It's built to be an easy alternative to building 3x3 grids or creating seasonal anime listings without having to reach for an image editor.
 
 Everything is stored in your browser.
 
@@ -29,13 +29,21 @@ pnpm build
 pnpm test
 ```
 
-The app needs no server and no API keys. Search talks to Tenrai and AniList directly, and both CDNs serve posters with the CORS headers an export needs.
+The Flask app in `backend/` holds the old image and metadata proxy that you can wire yourself if you want to integrate a provider that needs to bypass CORS. The Jikan API was why it exists in the first place but since migratng to Tenrai, both poviders serve with the CORS headers.
 
-The Flask app in `backend/` still holds the old image and metadata proxy. Nothing calls it now, so its routes are parked behind `PROXY_ENABLED` in `backend/app.py`. It stays in the repo for the extra catalogues planned later.
+## FAQs
 
-## Known Issues
+> My exported images have no padding/margins at the sides
 
-Tenrai is still in beta and its v1 endpoints are interim, so the provider is pinned to the shape those endpoints return today. If a poster fails to load it is retried a couple of times before the tile shows a placeholder, and an export simply leaves that tile blank rather than failing the whole render.
+The `frame` is currently set to `trim` in the export modal. Set it to `padded` to keep the board's margin around the work.
+
+> Scrolling is laggy and often unresponsive
+
+If you're on a low-end device, disabling the SVG grain effect and glass effects might help improve performance
+
+> The images in the exported file are replaced with blanks/green tints
+
+This is definitely not intended behavior and if this occurs, please open an [issue](https://github.com/Whitestar14/ranku/issues). In the meanwhile, try sourcing your images from another provider and see if it still exhibits the same behavior.
 
 ## Requirements
 

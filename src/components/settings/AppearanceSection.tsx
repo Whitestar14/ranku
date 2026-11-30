@@ -1,5 +1,5 @@
 import React from "react";
-import { SquareDashed, Square } from "lucide-react";
+import { ImagePlus, SquareDashed, Square } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SwatchGroup, type SwatchOption } from "@/components/ui/SwatchGroup";
 import {
@@ -10,6 +10,7 @@ import {
 } from "./SettingsParts";
 import type {
   AspectRatio,
+  BoardBackground,
   BoardCorners,
   ProjectType,
   TierJustify,
@@ -22,19 +23,40 @@ import {
   type BoardStyle,
 } from "@/utils/boardStyle";
 
-const GRID_BG_COLORS = [
-  { value: "auto", name: "Auto — matches light or dark mode" },
-  { value: "transparent", name: "Transparent" },
+/* The quiet half of the palette: the appearance-driven default, no fill at all,
+   and two light / two dark papers. Nothing blue — a blue sheet fights the
+   accent instead of framing it. */
+const SOFT_BACKGROUNDS = [
   { value: "#ffffff", name: "White" },
-  { value: "#f2f2f7", name: "Light Gray" },
-  { value: "#e5e5ea", name: "Gray" },
+  { value: "#efe7da", name: "Sand" },
   { value: "#1c1c1e", name: "Charcoal" },
-  { value: "#0f1115", name: "Midnight" },
-  { value: "#181b21", name: "Dark Gray" },
-  { value: "#1a202c", name: "Navy" },
-  { value: "#2d3748", name: "Slate" },
-  { value: "#000000", name: "Black" },
+  { value: "#2b211c", name: "Espresso" },
 ] as const;
+
+/* The second row is colour with an opinion. */
+const VIVID_BACKGROUNDS = [
+  { value: "#e11d48", name: "Rose" },
+  { value: "#f97316", name: "Tangerine" },
+  { value: "#16a34a", name: "Emerald" },
+  { value: "#7c3aed", name: "Violet" },
+] as const;
+
+/** Not a colour: picking it opens the background image picker. */
+const IMAGE_BACKGROUND = "__image__";
+
+/** The one key the whole palette agrees on, so exactly one swatch is ever on. */
+const backgroundKey = (background: BoardBackground): string => {
+  switch (background.kind) {
+    case "auto":
+      return "auto";
+    case "transparent":
+      return "transparent";
+    case "image":
+      return IMAGE_BACKGROUND;
+    case "color":
+      return background.color;
+  }
+};
 
 const TRANSPARENT_SWATCH: React.CSSProperties = {
   backgroundColor: "var(--color-surface)",
@@ -59,36 +81,88 @@ const swatchStyle = (color: string): React.CSSProperties =>
 /*  Background colour swatch grid                                     */
 /* ------------------------------------------------------------------ */
 
-const BACKGROUND_OPTIONS: readonly SwatchOption[] = GRID_BG_COLORS.map(
-  (color) => ({
+const FIRST_ROW: readonly SwatchOption[] = [
+  {
+    value: "auto",
+    label: "Auto — matches light or dark mode",
+    style: swatchStyle("auto"),
+    checkColor: "var(--color-text)",
+  },
+  {
+    value: "transparent",
+    label: "Transparent",
+    style: swatchStyle("transparent"),
+    checkColor: "var(--color-text)",
+  },
+  ...SOFT_BACKGROUNDS.map((color) => ({
     value: color.value,
     label: color.name,
-    style: swatchStyle(color.value),
-    checkColor:
-      color.value === "transparent" || color.value === "auto"
-        ? "var(--color-text)"
-        : undefined,
-  }),
+    style: { backgroundColor: color.value },
+  })),
+];
+
+const SECOND_ROW: readonly SwatchOption[] = [
+  ...VIVID_BACKGROUNDS.map((color) => ({
+    value: color.value,
+    label: color.name,
+    style: { backgroundColor: color.value },
+  })),
+  {
+    value: IMAGE_BACKGROUND,
+    label: "Background image",
+    icon: <ImagePlus size={13} strokeWidth={2.2} aria-hidden />,
+  },
+];
+
+const KNOWN_BACKGROUNDS = new Set(
+  [...FIRST_ROW, ...SECOND_ROW].map((option) => option.value),
 );
 
-const BackgroundColorRow: React.FC<{
-  value: string;
-  onChange: (v: string) => void;
-}> = ({ value, onChange }) => (
-  <SwatchGroup
-    ariaLabel="Background colour"
-    options={BACKGROUND_OPTIONS}
-    value={value}
-    onChange={onChange}
-    custom={{
-      label: "Custom background colour",
-      value: GRID_BG_COLORS.some((color) => color.value === value)
-        ? "#000000"
-        : value,
-      onChange,
-    }}
-  />
-);
+const BackgroundRow: React.FC<{
+  background: BoardBackground;
+  onPickImage: () => void;
+  onChange: (background: BoardBackground) => void;
+}> = ({ background, onPickImage, onChange }) => {
+  const key = backgroundKey(background);
+
+  const pick = (next: string) => {
+    if (next === IMAGE_BACKGROUND) return onPickImage();
+    if (next === "auto" || next === "transparent") {
+      return onChange({ kind: next });
+    }
+    onChange({ kind: "color", color: next });
+  };
+
+  return (
+    <div className="flex w-full flex-col gap-2.5">
+      <SwatchGroup
+        columns={6}
+        ariaLabel="Background colour"
+        options={FIRST_ROW}
+        value={key}
+        onChange={pick}
+      />
+      <SwatchGroup
+        columns={6}
+        ariaLabel="Vivid background colours"
+        options={SECOND_ROW}
+        value={key}
+        onChange={pick}
+        custom={{
+          label: "Custom background colour",
+          value: background.kind === "color" ? background.color : "#000000",
+          /* Only a free colour turns the wheel on. A sheet that follows the
+             appearance, sits on a picture or wears a swatch is not a custom
+             colour, and lighting the wheel beside it was the whole confusion. */
+          active:
+            background.kind === "color" &&
+            !KNOWN_BACKGROUNDS.has(background.color),
+          onChange: (color) => onChange({ kind: "color", color }),
+        }}
+      />
+    </div>
+  );
+};
 
 /* ------------------------------------------------------------------ */
 /*  Aspect glyph                                                      */
@@ -132,17 +206,22 @@ interface AppearanceSectionProps {
   projectType: ProjectType;
   /** Resolved once by the rail, so this panel never re-derives the board. */
   board: BoardStyle;
-  backgroundColor: string;
+  background: BoardBackground;
+  onPickBackgroundImage: () => void;
   onUpdateRank: (updates: BoardPatch) => void;
 }
 
 export const AppearanceSection: React.FC<AppearanceSectionProps> = ({
   projectType,
   board,
-  backgroundColor,
+  background,
+  onPickBackgroundImage,
   onUpdateRank,
 }) => {
-  const showsArtworkStyle = projectType === "ranking" || projectType === "list";
+  /* Artwork styling is offered only while the board draws artwork: hidden
+     pictures have no radius, gap or border to shape. */
+  const showsArtworkStyle =
+    (projectType === "ranking" || projectType === "list") && board.showImages;
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -255,9 +334,10 @@ export const AppearanceSection: React.FC<AppearanceSectionProps> = ({
         )}
 
         <Field label="Background">
-          <BackgroundColorRow
-            value={backgroundColor}
-            onChange={(v) => onUpdateRank({ backgroundColor: v })}
+          <BackgroundRow
+            background={background}
+            onPickImage={onPickBackgroundImage}
+            onChange={(next) => onUpdateRank({ background: next })}
           />
         </Field>
       </SettingsCard>

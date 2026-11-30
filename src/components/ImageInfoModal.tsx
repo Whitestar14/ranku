@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Copy } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { ModalActions } from "@/components/ui/ModalActions";
-import { RemoteImage } from "@/components/ui/RemoteImage";
+import { AppImage } from "@/components/ui/AppImage";
 import { useToast } from "@/context/ToastContext";
 import type { InboxItem } from "@/types";
 import {
@@ -111,7 +111,7 @@ export const ImageInfoModal: React.FC<ImageInfoModalProps> = ({
               This image could not be loaded
             </span>
           ) : (
-            <RemoteImage
+            <AppImage
               key={item.id}
               src={item.imageSrc}
               alt=""

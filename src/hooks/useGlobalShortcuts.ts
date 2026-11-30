@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useStore, flushHistory } from "@/store/useStore";
+import { useStore, stepHistory } from "@/store/useStore";
 import { useShortcutState } from "@/state/shortcutState";
 import { useToast } from "@/context/ToastContext";
 import {
@@ -81,23 +81,12 @@ export function useGlobalShortcuts(options: ShortcutOptions) {
 
       if (mod && key === "z") {
         e.preventDefault();
-        flushHistory();
-        const temporal = useStore.temporal.getState();
-        if (e.shiftKey) {
-          if (!temporal.futureStates.length) {
-            addToast("info", "Nothing to redo");
-            return;
-          }
-          temporal.redo();
-          addToast("success", "Redone");
-        } else {
-          if (!temporal.pastStates.length) {
-            addToast("info", "Nothing to undo");
-            return;
-          }
-          temporal.undo();
-          addToast("success", "Undone");
+        const direction = e.shiftKey ? "redo" : "undo";
+        if (!stepHistory(direction)) {
+          addToast("info", `Nothing to ${direction}`);
+          return;
         }
+        addToast("success", direction === "redo" ? "Redone" : "Undone");
         return;
       }
 

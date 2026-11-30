@@ -66,8 +66,8 @@ export const Controls = React.memo(function Controls({
         <div className="flex items-center gap-2 min-w-0">
           <motion.button
             onClick={onOpenProjects}
-            whileTap={{ scale: 0.95 }}
-            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            whileHover={{ scale: 1.015 }}
             layout
             transition={{ layout: layoutMotion, ...motionPreset.snappy }}
             aria-live="polite"

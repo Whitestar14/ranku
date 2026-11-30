@@ -70,7 +70,7 @@ export const ShortcutsSheet: React.FC<{
   <Modal
     isOpen={isOpen}
     onClose={onClose}
-    title="Keyboard"
+    title="Keyboard Shortcuts"
     className="max-w-md"
     contentClassName="p-0"
     headerAction={

@@ -1,6 +1,20 @@
 import { GlobalState, CellData, ImageMeta, InboxItem, Rank } from "@/types";
 
-/** Every position that can hold an artwork, whatever shape the board is. */
+export const IMAGE_KEY_SEPARATOR = "\u0000";
+
+const boardImageKeyCache = new WeakMap<Rank, string>();
+
+export const boardImageKey = (rank: Rank): string => {
+  const cached = boardImageKeyCache.get(rank);
+  if (cached !== undefined) return cached;
+  const key = boardItems(rank)
+    .map((item) => item.imageSrc ?? "")
+    .filter(Boolean)
+    .join(IMAGE_KEY_SEPARATOR);
+  boardImageKeyCache.set(rank, key);
+  return key;
+};
+
 export const boardItems = (rank: Rank): CellData[] =>
   rank.type === "tierlist"
     ? rank.tiers.flatMap((row) => row.items)

@@ -41,6 +41,8 @@ interface TierRowProps {
   height?: number;
   spacing?: TierSpacing;
   justify?: "left" | "center" | "right";
+  /** False on the only remaining row: a tier list keeps at least one. */
+  canDelete?: boolean;
   onUpdate: (rowId: string, updates: Partial<TierRowData>) => void;
   onMove: (index: number, direction: "up" | "down") => void;
   onDelete: (index: number) => void;
@@ -53,6 +55,7 @@ export const TierRow = React.memo(function TierRow({
   height = DEFAULT_TIER_ROW_HEIGHT,
   spacing = DEFAULT_TIER_SPACING,
   justify,
+  canDelete = true,
   onUpdate,
   onMove,
   onDelete,
@@ -123,8 +126,9 @@ export const TierRow = React.memo(function TierRow({
       layout="position"
       transition={layoutMotion}
       exit={{ opacity: 0, height: 0 }}
-      className="item-enter group/tier relative flex items-stretch overflow-hidden bg-surface
-                 not-first:border-t not-first:border-hairline"
+      className="item-enter group/tier relative flex items-stretch overflow-hidden
+                 bg-[var(--board-layer)] not-first:border-t
+                 not-first:border-[color:var(--board-hairline)]"
       style={
         {
           "--enter-delay": `${Math.min(index, 14) * 26}ms`,
@@ -219,8 +223,9 @@ export const TierRow = React.memo(function TierRow({
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
           onClick={openMenu}
-          className="flex items-center justify-center w-7 h-7 rounded-full text-muted
-                     hover:text-text hover:bg-hover transition-colors touch-target"
+          className="flex items-center justify-center w-7 h-7 rounded-full
+                     text-[color:var(--board-muted)] hover:text-[color:var(--board-ink)]
+                     hover:bg-[var(--board-chip)] transition-colors touch-target"
         >
           <MoreHorizontal size={17} />
         </button>
@@ -249,6 +254,8 @@ export const TierRow = React.memo(function TierRow({
             label: "Delete Tier",
             icon: TrashIcon,
             variant: "danger",
+            disabled: !canDelete,
+            hint: canDelete ? undefined : "Last tier can't be deleted",
             onClick: () => onDelete(index),
           },
         ]}
@@ -259,7 +266,7 @@ export const TierRow = React.memo(function TierRow({
         isOpen={isEditorOpen}
         onClose={() => setIsEditorOpen(false)}
         title="Edit Tier"
-        className="max-w-sm"
+        className="max-w-xs"
         footer={
           <>
             <Button fullWidth size="lg" shape="pill" onClick={saveEditor}>

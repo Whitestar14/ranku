@@ -15,8 +15,8 @@ import {
   DuplicateModalHost,
   ExportModalHost,
 } from "@/components/app/ModalHosts";
-import { getContrastColor } from "@/theme/palettes";
-import { SHEET_WIDTH, resolveBoardBackground } from "@/utils/boardStyle";
+import { SHEET_WIDTH } from "@/utils/boardStyle";
+import { boardPalette } from "@/utils/boardPalette";
 import { useStore } from "@/store/useStore";
 
 import { useAppController } from "@/hooks/useAppController";
@@ -40,8 +40,6 @@ const AppContent: React.FC = () => {
 
   const { ref: mainRef, isScrolled, depth } = useScrollDepth<HTMLElement>();
 
-  /* Mount the dock once the first frame has been handed to the compositor.
-     It is `position: fixed`, so arriving late costs no layout shift. */
   const [dockReady, setDockReady] = useState(false);
   useEffect(() => {
     const idle = (cb: () => void) =>
@@ -65,7 +63,6 @@ const AppContent: React.FC = () => {
 
   const rankList = React.useMemo(() => Object.values(ctrl.ranks), [ctrl.ranks]);
 
-  /* Stable so the memoised chrome does not repaint on every board edit. */
   const { setIsProjectsOpen, setIsSidebarOpen } = ctrl;
   const openProjects = React.useCallback(
     () => setIsProjectsOpen(true),
@@ -80,138 +77,144 @@ const AppContent: React.FC = () => {
     [setIsSidebarOpen],
   );
 
-  if (!activeRank) return <LoadingScreen />;
+  const ready = ctrl.isLoaded && !!activeRank;
 
-  const sheetColor = resolveBoardBackground(activeRank.backgroundColor, {
-    isDark: theme?.isDark,
-  });
-  const textColor = getContrastColor(sheetColor);
+  const palette = activeRank
+    ? boardPalette(activeRank.background, { isDark: theme?.isDark })
+    : null;
   const mainPadding =
-    activeRank.type === "tierlist" ? "p-2 md:p-8" : "p-4 md:p-8";
+    activeRank?.type === "tierlist" ? "p-2 md:p-8" : "p-4 md:p-8";
   const containerPaddingClass =
-    activeRank.type === "tierlist" ? "p-4 md:p-8" : "p-4";
+    activeRank?.type === "tierlist" ? "p-4 md:p-8" : "p-4";
 
   return (
     <>
       <AnimatePresence mode="wait">
-        {(ctrl.showLoader || !ctrl.isLoaded) && <LoadingScreen key="loader" />}
+        {ctrl.showLoader && <LoadingScreen key="loader" />}
       </AnimatePresence>
 
-      {/* `app-viewport` is 100vh with a 100dvh override, so the layout matches
-          the area a phone actually shows while its URL bar is expanded. */}
-      <div className="app-viewport flex flex-col overflow-hidden">
-        <Controls
-          projectName={activeRank.title}
-          isScrolled={isScrolled}
-          onOpenProjects={openProjects}
-          onToggleSidebar={ctrl.toggleSidebar}
-          onOpenExport={ctrl.openExport}
-          isSidebarOpen={ctrl.isSidebarOpen}
-          onCreateProject={ctrl.createProjectLikeCurrent}
-        />
+      {!ready && <div className="app-viewport bg-background" />}
 
-        <ExportModalHost
-          onExportImage={ctrl.exportImage}
-          onCopyImage={ctrl.copyImage}
-        />
-        <ConfirmModalHost />
-        <AboutModalHost />
+      {ready && activeRank && (
+        <>
+          {/* `app-viewport` is 100vh (& 100dvh fallback) so the boards clamp to the available width */}
+          <div className="app-viewport flex flex-col overflow-hidden">
+            <Controls
+              projectName={activeRank.title}
+              isScrolled={isScrolled}
+              onOpenProjects={openProjects}
+              onToggleSidebar={ctrl.toggleSidebar}
+              onOpenExport={ctrl.openExport}
+              isSidebarOpen={ctrl.isSidebarOpen}
+              onCreateProject={ctrl.createProjectLikeCurrent}
+            />
 
-        <ShortcutsSheet
-          isOpen={ctrl.isShortcutsOpen}
-          onClose={ctrl.closeShortcuts}
-        />
+            <ExportModalHost
+              onExportImage={ctrl.exportImage}
+              onCopyImage={ctrl.copyImage}
+            />
+            <ConfirmModalHost />
+            <AboutModalHost />
 
-        <ProjectsModal
-          isOpen={ctrl.isProjectsOpen}
-          onClose={closeProjects}
-          ranks={rankList}
-          activeRankId={ctrl.activeRankId}
-          onSelectRank={ctrl.setActiveRankId}
-          onDeleteRank={(id) => requestProjectDelete([id])}
-          onDeleteRanks={(ids) => requestProjectDelete(ids)}
-          onNewRank={ctrl.handleNewRank}
-          onUpdateRank={ctrl.updateRankById}
-        />
+            <ShortcutsSheet
+              isOpen={ctrl.isShortcutsOpen}
+              onClose={ctrl.closeShortcuts}
+            />
 
-        <DuplicateModalHost />
-        <CropOverlay />
+            <ProjectsModal
+              isOpen={ctrl.isProjectsOpen}
+              onClose={closeProjects}
+              ranks={rankList}
+              activeRankId={ctrl.activeRankId}
+              onSelectRank={ctrl.setActiveRankId}
+              onDeleteRank={(id) => requestProjectDelete([id])}
+              onDeleteRanks={(ids) => requestProjectDelete(ids)}
+              onNewRank={ctrl.handleNewRank}
+              onUpdateRank={ctrl.updateRankById}
+            />
 
-        <div className="flex flex-1 overflow-hidden pt-14">
-          <ProjectSettingsSidebar
-            isOpen={ctrl.isSidebarOpen}
-            onClose={closeSidebar}
-            requestConfirm={ctrl.confirmAction}
-          />
+            <DuplicateModalHost />
+            <CropOverlay />
 
-          <div className="flex-1 flex flex-col min-w-0 relative bg-background">
-            <main
-              ref={mainRef}
-              /* The bottom inset follows the dock: whatever it currently covers
-                 can be scrolled clear of it, so a drop at the end of the board
-                 is never hidden under the panel. */
-              style={{
-                paddingBottom:
-                  "calc(var(--dock-clearance, 4rem) + 2.5rem)",
-              }}
-              className={`flex-1 overflow-y-auto scrollbar-ios flex flex-col items-center ${mainPadding}`}
-              onClick={() =>
-                ctrl.interactionState && ctrl.setInteractionState(null)
-              }
-            >
-              {/* The scroll-linked transform lives on a wrapper *outside*
-                  `gridRef`, because `html-to-image` clones the element it is
-                  given and would otherwise bake `scale(0.98)` into every
-                  exported PNG. */}
-              <motion.div
-                style={{
-                  scale: boardScale,
-                  y: boardY,
-                  // Promote only while the board is actually moving; leaving it
-                  // on permanently would keep a layer alive for every tile.
-                  willChange: isScrolled ? "transform" : undefined,
-                }}
-                className={SHEET_WIDTH[activeRank.type]}
-              >
-                {/* The board's sheet, hugging the grid so the export frames the
-                  board rather than the window. */}
-                <div
-                  ref={ctrl.gridRef}
-                  className={`relative ${SHEET_WIDTH[activeRank.type]} transition-[background-color,padding] duration-200 ease-standard ${containerPaddingClass}`}
+            <div className="flex flex-1 overflow-hidden pt-14">
+              <ProjectSettingsSidebar
+                isOpen={ctrl.isSidebarOpen}
+                onClose={closeSidebar}
+                requestConfirm={ctrl.confirmAction}
+              />
+
+              <div className="flex-1 flex flex-col min-w-0 relative bg-background">
+                <main
+                  ref={mainRef}
                   style={{
-                    backgroundColor:
-                      sheetColor === "transparent" ? "" : sheetColor,
+                    paddingBottom: "calc(var(--dock-clearance, 4rem) + 2.5rem)",
                   }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (ctrl.interactionState) ctrl.setInteractionState(null);
-                  }}
+                  className={`flex-1 overflow-y-auto scrollbar-ios flex flex-col items-center ${mainPadding}`}
+                  onClick={() =>
+                    ctrl.interactionState && ctrl.setInteractionState(null)
+                  }
                 >
-                  <BoardTitle
-                    activeRank={activeRank}
-                    ctrl={ctrl}
-                    textColor={textColor}
-                  />
-                  <BoardView activeRank={activeRank} />
-                  <BoardWatermark
-                    activeRank={activeRank}
-                    textColor={textColor}
-                  />
-                </div>
-              </motion.div>
-            </main>
+                  {/* The scroll-linked transform lives on a wrapper outside
+                  `gridRef` because `html-to-image` would otherwise bake `scale(0.98)` into every
+                  exported PNG. */}
+                  <motion.div
+                    style={{
+                      scale: boardScale,
+                      y: boardY,
+                      willChange: isScrolled ? "transform" : undefined,
+                    }}
+                    className={SHEET_WIDTH[activeRank.type]}
+                  >
+                    <div
+                      ref={ctrl.gridRef}
+                      className={`relative ${SHEET_WIDTH[activeRank.type]} transition-[background-color,padding] duration-200 ease-standard ${containerPaddingClass}`}
+                      style={
+                        {
+                          backgroundColor: palette?.sheet ?? "",
+                          ...palette?.ink,
+                          isolation: "isolate",
+                        } as React.CSSProperties
+                      }
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (ctrl.interactionState)
+                          ctrl.setInteractionState(null);
+                      }}
+                    >
+                      {palette?.image && (
+                        <img
+                          src={palette.image.src}
+                          alt=""
+                          aria-hidden
+                          draggable={false}
+                          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                          style={{
+                            zIndex: -1,
+                            objectPosition: `${palette.image.x}% ${palette.image.y}%`,
+                            transform: `scale(${palette.image.zoom})`,
+                          }}
+                        />
+                      )}
+                      <BoardTitle activeRank={activeRank} ctrl={ctrl} />
+                      <BoardView activeRank={activeRank} />
+                      <BoardWatermark activeRank={activeRank} />
+                    </div>
+                  </motion.div>
+                </main>
 
-            {dockReady && (
-              <Suspense fallback={null}>
-                <Inbox
-                  requestConfirm={ctrl.confirmAction}
-                  onOpenAbout={ctrl.openAbout}
-                />
-              </Suspense>
-            )}
+                {dockReady && (
+                  <Suspense fallback={null}>
+                    <Inbox
+                      requestConfirm={ctrl.confirmAction}
+                      onOpenAbout={ctrl.openAbout}
+                    />
+                  </Suspense>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </>
   );
 };

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Check, RotateCcw, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/Button";
-import { RemoteImage } from "@/components/ui/RemoteImage";
+import { AppImage } from "@/components/ui/AppImage";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { usePanZoom } from "@/hooks/usePanZoom";
 import { useCropState, type CropSession } from "@/state/cropState";
@@ -162,7 +162,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerCancel}
             >
-              <RemoteImage
+              <AppImage
                 src={session.imageSrc}
                 alt=""
                 decoding="async"
