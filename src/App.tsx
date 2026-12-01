@@ -3,11 +3,11 @@ import { AnimatePresence, motion, useTransform } from "motion/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppControls } from "@app/AppControls";
 import { ProjectSettingsSidebar } from "@app/ProjectSettingsSidebar";
-import { LoadingScreen } from "@/components/AppLogo";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { BoardView, BoardWatermark } from "@app/BoardView";
 import { BoardTitle } from "@app/BoardTitle";
 import { AppModals } from "@app/AppModals";
-import { SHEET_WIDTH } from "@/utils/boardStyle";
+import { SHEET_WIDTH } from "@/board";
 import { boardPalette } from "@/theme/palette";
 import { useStore } from "@/store/useStore";
 
@@ -144,8 +144,7 @@ const AppContent: React.FC = () => {
                       }
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (app.interactionState)
-                          app.setInteractionState(null);
+                        if (app.interactionState) app.setInteractionState(null);
                       }}
                     >
                       {palette?.image && (

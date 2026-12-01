@@ -1,35 +1,23 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { MoreHorizontal, Pencil, Eraser } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import { projectTypeMeta } from "@/constants/projectTypes";
-import { PixelText } from "@/components/pixel/PixelText";
-import { pixelIcon } from "@/components/pixel/PixelIcon";
-import { MarqueeText } from "@/components/ui/MarqueeText";
-import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import { Button } from "@/components/ui/Button";
 import { BoardBackgroundModal } from "@app/BoardBackgroundModal";
-
 import { resizeTiers } from "@/utils/tierRows";
-import {
-  RAIL_DEFAULT_WIDTH as RAIL_DEFAULT,
-  RAIL_DRAG_FLOOR,
-  RAIL_MAX_WIDTH as RAIL_MAX,
-  RAIL_MIN_WIDTH as RAIL_MIN,
-  RAIL_SNAP_CLOSE,
-} from "@/constants/layout";
 import { AppearanceSection } from "@/components/settings/AppearanceSection";
 import { BoardSettings } from "@/components/settings/SettingsPanel";
 import type { SettingsContext } from "@/components/settings/boardSettings";
-
 import { motion as motionPreset } from "@/lib/motion";
-import { selectActiveBoard } from "@/utils/boardStyle";
+import { selectActiveBoard } from "@/board";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import {
   useProjectDeletion,
   type RequestConfirm,
 } from "@/hooks/useProjectDeletion";
+import { useRailResize } from "./sidebar/useRailResize";
+import { ProjectHeader } from "./sidebar/ProjectHeader";
+import { RailResizeGrip } from "./sidebar/RailResizeGrip";
 
 export interface ProjectSettingsSidebarProps {
   isOpen: boolean;
@@ -37,101 +25,15 @@ export interface ProjectSettingsSidebarProps {
   requestConfirm: RequestConfirm;
 }
 
-const TrashIcon = pixelIcon("trash");
-
-const clampRail = (width: number) =>
-  Math.max(RAIL_MIN, Math.min(RAIL_MAX, Math.round(width)));
-
 const isMobileViewport = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(max-width: 767px)").matches;
-
-/* ------------------------------------------------------------------ */
-/*  Project actions menu                                              */
-/* ------------------------------------------------------------------ */
-
-interface ProjectActionsMenuProps {
-  onRename: () => void;
-  onClearAll: () => void;
-  onDelete: () => void;
-  canDelete: boolean;
-}
-
-const ProjectActionsMenu: React.FC<ProjectActionsMenuProps> = ({
-  onRename,
-  onClearAll,
-  onDelete,
-  canDelete,
-}) => {
-  const [open, setOpen] = useState(false);
-  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const handleOpen = () => {
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setAnchor({ x: rect.right, y: rect.bottom });
-    setOpen(true);
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-    setAnchor(null);
-  };
-
-  return (
-    <>
-      <Button
-        ref={triggerRef}
-        variant="ghost"
-        size="sm"
-        iconOnly
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label="Project actions"
-        onClick={() => (open ? handleClose() : handleOpen())}
-        className="-my-1.5 -mr-1 md:my-0 md:mr-0"
-      >
-        <MoreHorizontal size={18} strokeWidth={2.2} />
-      </Button>
-
-      <PopoverMenu
-        isOpen={open}
-        onClose={handleClose}
-        returnFocusRef={triggerRef}
-        ariaLabel="Project actions"
-        triggerPoint={
-          anchor ? { ...anchor, anchor: "right", prefer: "below" } : null
-        }
-        actions={[
-          { label: "Rename", icon: Pencil, onClick: onRename },
-          { label: "Clear All Items", icon: Eraser, onClick: onClearAll },
-          {
-            label: "Delete Project",
-            icon: TrashIcon,
-            onClick: onDelete,
-            variant: "danger",
-            disabled: !canDelete,
-            hint: canDelete ? undefined : "Last project can't be deleted",
-            separator: true,
-          },
-        ]}
-      />
-    </>
-  );
-};
-
-/* ------------------------------------------------------------------ */
-/*  Sidebar                                                            */
-/* ------------------------------------------------------------------ */
 
 export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
   isOpen,
   onClose,
   requestConfirm,
 }) => {
-  /* Only the fields this panel draws. Subscribing to the whole rank made every
-     cell edit rebuild all three sections. */
   const project = useStore(
     useShallow((s) => {
       const rank = s.ranks[s.activeRankId];
@@ -149,41 +51,20 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
     }),
   );
   const board = useStore(useShallow(selectActiveBoard));
-  /* Progressive disclosure needs to know whether the board has any artwork: a
-     padding or aspect control on an empty board shapes nothing. */
-  const hasImages = useStore((s) => {
-    const rank = s.ranks[s.activeRankId];
-    if (!rank) return false;
-    const items =
-      rank.type === "tierlist"
-        ? rank.tiers.flatMap((row) => row.items)
-        : rank.cells;
-    return items.some((item) => !!item.imageSrc);
-  });
   const rankCount = useStore((s) => Object.keys(s.ranks).length);
   const handleGridChange = useStore((s) => s.handleGridChange);
   const handleListLength = useStore((s) => s.handleListLength);
   const handleSetTiers = useStore((s) => s.handleSetTiers);
   const handleVisualToggle = useStore((s) => s.handleVisualToggle);
   const updateActiveRank = useStore((s) => s.updateActiveRank);
-  const storedRailWidth = useStore(
-    (s) => s.preferences.railWidth ?? RAIL_DEFAULT,
-  );
-  const updatePreferences = useStore((s) => s.updatePreferences);
-  const [railWidth, setRailWidth] = useState(() => clampRail(storedRailWidth));
-  // Width transitions stay off until the persisted width has painted.
-  const [hydrated, setHydrated] = useState(() =>
-    useStore.persist.hasHydrated(),
-  );
-  const [animateWidth, setAnimateWidth] = useState(false);
-  const [isResizing, setIsResizing] = useState(false);
-  const [dragWidth, setDragWidth] = useState(railWidth);
-  const [snapClose, setSnapClose] = useState(false);
+
   const [isRenaming, setIsRenaming] = useState(false);
   const [isBackgroundPickerOpen, setIsBackgroundPickerOpen] = useState(false);
   const [draftTitle, setDraftTitle] = useState("");
   const titleInputRef = useRef<HTMLInputElement>(null);
   const asideRef = useRef<HTMLElement>(null);
+
+  const rail = useRailResize({ isOpen, onClose });
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-sidebar-open", isOpen);
@@ -191,32 +72,6 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
       document.documentElement.removeAttribute("data-sidebar-open");
     };
   }, [isOpen]);
-
-  useEffect(() => {
-    const unsubscribe = useStore.persist.onFinishHydration(() =>
-      setHydrated(true),
-    );
-    return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (hydrated) {
-      const frame = requestAnimationFrame(() => setAnimateWidth(true));
-      return () => cancelAnimationFrame(frame);
-    }
-    const timer = window.setTimeout(() => setHydrated(true), 1500);
-    return () => window.clearTimeout(timer);
-  }, [hydrated]);
-
-  useEffect(() => setRailWidth(clampRail(storedRailWidth)), [storedRailWidth]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty("--rail-width", `${railWidth}px`);
-    return () => {
-      root.style.removeProperty("--rail-width");
-    };
-  }, [railWidth]);
 
   useEffect(() => {
     if (!isRenaming) return;
@@ -236,83 +91,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
   }, [isOpen, isRenaming, onClose]);
 
   useFocusTrap(asideRef, isOpen && isMobileViewport());
-  const commitResize = useCallback(
-    (width: number) => {
-      const next = clampRail(width);
-      setRailWidth(next);
-      updatePreferences({ railWidth: next });
-    },
-    [updatePreferences],
-  );
 
-  const startResize = (e: React.PointerEvent) => {
-    if (!isOpen || isMobileViewport()) return;
-    e.preventDefault();
-    try {
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-    } catch {
-      /* no active pointer */
-    }
-
-    const startX = e.clientX;
-    const startWidth = railWidth;
-    let next = startWidth;
-    let armed = false;
-    const asideEl = asideRef.current;
-    setIsResizing(true);
-    setDragWidth(startWidth);
-    setSnapClose(false);
-    const previousCursor = document.body.style.cursor;
-    const previousSelect = document.body.style.userSelect;
-    document.body.style.cursor = "col-resize";
-    document.body.style.userSelect = "none";
-
-    const paintWidth = (width: number) => {
-      if (asideEl) asideEl.style.width = `min(${width}px, 86vw)`;
-    };
-    const onMove = (ev: PointerEvent) => {
-      const raw = Math.round(startWidth + ev.clientX - startX);
-      const value = Math.min(RAIL_MAX, Math.max(RAIL_DRAG_FLOOR, raw));
-      const nowArmed = raw <= RAIL_SNAP_CLOSE;
-      if (nowArmed !== armed) {
-        armed = nowArmed;
-        setSnapClose(armed);
-      }
-      if (value === next) return;
-      next = value;
-      setDragWidth(value);
-      paintWidth(value);
-    };
-    const finish = (commit: boolean) => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
-      document.body.style.cursor = previousCursor;
-      document.body.style.userSelect = previousSelect;
-      setIsResizing(false);
-      setSnapClose(false);
-
-      if (!commit) {
-        paintWidth(startWidth);
-        return;
-      }
-      if (armed) {
-        onClose();
-        return;
-      }
-      const value = clampRail(next);
-      setRailWidth(value);
-      updatePreferences({ railWidth: value });
-    };
-    const onUp = () => finish(true);
-    const onCancel = () => finish(false);
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onCancel);
-  };
-
-  /* On a phone the rail is a drawer, so deleting the project it describes
-     should hand the screen back to the board. */
   const requestDeleteThenClose = useCallback<RequestConfirm>(
     (title, message, action, toggle) => {
       requestConfirm(
@@ -335,7 +114,6 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
   const { grid, cellCount, tierCount, type: projectType } = project;
 
   const meta = projectTypeMeta(projectType);
-  const TypeIcon = meta.icon;
 
   const handleClearAll = () => {
     requestConfirm(
@@ -352,7 +130,6 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
   const settingsContext: SettingsContext = {
     projectType,
     board,
-    hasImages,
     rows: grid?.rows ?? 1,
     cols: grid?.cols ?? 1,
     cellCount,
@@ -406,78 +183,41 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
           fixed top-14 bottom-0 left-0
           md:relative md:top-auto md:bottom-auto md:left-auto
           rounded-r-panel md:rounded-none
-          ${animateWidth ? "transition-[width,opacity] duration-240 ease-emphasized" : "transition-none"}
+          ${rail.animateWidth ? "transition-[width,opacity] duration-240 ease-emphasized" : "transition-none"}
           outline-none
           ${isOpen ? "rail-elevation" : ""}
-          ${isResizing ? "select-none" : ""}
+          ${rail.isResizing ? "select-none" : ""}
         `}
         style={{
-          width: isOpen ? `min(${railWidth}px, 86vw)` : "0rem",
+          width: isOpen ? `min(${rail.railWidth}px, 86vw)` : "0rem",
           opacity: isOpen ? 1 : 0,
           backgroundColor: "var(--color-rail)",
           borderRight: isOpen
             ? "0.5px solid var(--material-hairline)"
             : "0.5px solid transparent",
           pointerEvents: isOpen ? undefined : "none",
-          transition: isResizing
+          transition: rail.isResizing
             ? "opacity 240ms var(--ease-emphasized)"
             : undefined,
         }}
       >
         <div className="w-full h-full flex flex-col">
-          <div className="flex items-center gap-2 px-2.5 py-2.5 shrink-0 border-b border-hairline bg-rail">
-            <span
-              className="grid place-items-center w-8 h-8 rounded-[9px] squircle shrink-0"
-              style={{
-                backgroundColor: `color-mix(in srgb, ${meta.tint} 18%, transparent)`,
-                color: meta.tint,
-              }}
-            >
-              <TypeIcon size={16} strokeWidth={2.1} />
-            </span>
-
-            <div className="flex min-w-0 flex-1 flex-col">
-              <PixelText
-                text={meta.longLabel}
-                height={7}
-                fit
-                className="block text-muted/75"
-              />
-
-              <div className="flex min-w-0 items-center gap-1">
-                {isRenaming ? (
-                  <input
-                    ref={titleInputRef}
-                    value={draftTitle}
-                    onChange={(e) => setDraftTitle(e.target.value)}
-                    onBlur={commitRename}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") commitRename();
-                      if (e.key === "Escape") setIsRenaming(false);
-                    }}
-                    aria-label="Project name"
-                    className="-mx-1.5 h-7 min-w-0 flex-1 rounded-chip bg-transparent px-1.5
-                               text-headline font-semibold text-text outline-none
-                               focus-visible:focus-ring"
-                  />
-                ) : (
-                  <div className="marquee-host -mx-1.5 flex min-w-0 flex-1 items-center rounded-chip px-1.5">
-                    <MarqueeText
-                      text={project.title}
-                      className="min-w-0 flex-1 text-headline font-semibold text-text"
-                    />
-                  </div>
-                )}
-
-                <ProjectActionsMenu
-                  onRename={startRename}
-                  onClearAll={handleClearAll}
-                  onDelete={handleDeleteProject}
-                  canDelete={rankCount > 1}
-                />
-              </div>
-            </div>
-          </div>
+          <ProjectHeader
+            title={project.title}
+            label={meta.longLabel}
+            tint={meta.tint}
+            TypeIcon={meta.icon}
+            isRenaming={isRenaming}
+            draftTitle={draftTitle}
+            titleInputRef={titleInputRef}
+            onDraftTitleChange={setDraftTitle}
+            onStartRename={startRename}
+            onCommitRename={commitRename}
+            onCancelRename={() => setIsRenaming(false)}
+            onClearAll={handleClearAll}
+            onDeleteProject={handleDeleteProject}
+            canDelete={rankCount > 1}
+          />
 
           <motion.div
             className="flex-1 overflow-y-auto scrollbar-ios overflow-x-hidden overscroll-contain"
@@ -492,7 +232,6 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
                 projectType={projectType}
                 board={board}
                 background={project.background}
-                hasImages={hasImages}
                 onPickBackgroundImage={() => setIsBackgroundPickerOpen(true)}
                 onUpdateRank={updateActiveRank}
               />
@@ -506,63 +245,14 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
           />
         </div>
 
-        {isResizing && (
-          <div
-            aria-live="polite"
-            className={`pointer-events-none absolute bottom-4 right-4 z-30 rounded-chip
-                       material-thick px-2 py-1 text-caption-1 font-semibold
-                       tabular-nums ${snapClose ? "text-destructive" : "text-text"}`}
-          >
-            {snapClose ? "Release to close" : `${dragWidth}px`}
-          </div>
-        )}
-
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize project sidebar"
-          aria-valuemin={RAIL_MIN}
-          aria-valuemax={RAIL_MAX}
-          aria-valuenow={railWidth}
-          aria-valuetext={`${railWidth} pixels`}
-          tabIndex={0}
-          onPointerDown={startResize}
-          onDoubleClick={() => commitResize(RAIL_DEFAULT)}
-          onKeyDown={(e) => {
-            const step = e.shiftKey ? 32 : 12;
-            if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              commitResize(railWidth - step);
-            } else if (e.key === "ArrowRight") {
-              e.preventDefault();
-              commitResize(railWidth + step);
-            } else if (e.key === "Home") {
-              e.preventDefault();
-              commitResize(RAIL_DEFAULT);
-            }
-          }}
-          title="Drag to resize (double-click to reset)"
-          className={`group/grip absolute inset-y-0 right-0 z-20 hidden w-3 cursor-ew-resize
-                      touch-none items-center justify-center outline-none
-                      focus-visible:ring-2 focus-visible:ring-primary/40 md:flex ${
-                        snapClose
-                          ? "bg-destructive/10"
-                          : isResizing
-                            ? "bg-primary/5"
-                            : ""
-                      }`}
-        >
-          <span
-            aria-hidden
-            className={`h-12 w-0.5 rounded-full transition-colors duration-150 ${
-              snapClose
-                ? "bg-destructive"
-                : isResizing
-                  ? "bg-primary"
-                  : "bg-[var(--material-hairline)] group-hover/grip:bg-primary/40 group-focus-visible/grip:bg-primary/60"
-            }`}
-          />
-        </div>
+        <RailResizeGrip
+          railWidth={rail.railWidth}
+          isResizing={rail.isResizing}
+          snapClose={rail.snapClose}
+          dragWidth={rail.dragWidth}
+          onStart={rail.startResize}
+          onCommit={rail.commitResize}
+        />
       </aside>
     </>
   );

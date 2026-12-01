@@ -3,7 +3,8 @@ import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/store/useStore";
 import { selectCells } from "@/store/selectors";
 import { Tile } from "@tile/Tile";
-import { DEFAULT_CELL_WIDTH, selectActiveBoard } from "@/utils/boardStyle";
+import { DEFAULT_CELL_WIDTH, selectActiveBoard } from "@/board";
+import { BoardAddButton } from "@/components/ui/BoardAddButton";
 
 export const GridView = React.memo(function GridView() {
   const board = useStore(useShallow(selectActiveBoard));
@@ -12,16 +13,24 @@ export const GridView = React.memo(function GridView() {
     const rank = s.ranks[s.activeRankId];
     return rank && rank.type === "ranking" ? rank.grid.cols : 3;
   });
+  const rows = useStore((s) => {
+    const rank = s.ranks[s.activeRankId];
+    return rank && rank.type === "ranking" ? rank.grid.rows : 1;
+  });
+  const handleGridChange = useStore((s) => s.handleGridChange);
   const title = useStore((s) => s.ranks[s.activeRankId]?.title ?? "");
   const isPlacing = useStore((s) => s.placement !== null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [focusIndex, setFocusIndex] = useState(0);
 
   const count = cells.length;
-  const gap = board?.imageGap ?? 0;
-  /* A seamless grid is one collage, so rounding the board rounds its outer
-     edge. Card layouts round each tile instead, and the board adds nothing. */
-  const seamless = !!board && !board.isCard;
+  const gap = board?.gap ?? 0;
+  const addRow = useCallback(
+    () => handleGridChange({ rows: rows + 1, cols }),
+    [handleGridChange, rows, cols],
+  );
+
+  const seamless = !!board?.isSeamless;
 
   const boardStyle = useMemo<React.CSSProperties>(() => {
     const tile = board?.cellWidth ?? DEFAULT_CELL_WIDTH;
@@ -29,7 +38,6 @@ export const GridView = React.memo(function GridView() {
       gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
       gap: `${gap}px`,
       width: `${cols * tile + (cols - 1) * gap}px`,
-      // Never wider than the space actually available.
       maxWidth: "100%",
     };
   }, [cols, gap, board?.cellWidth]);
@@ -37,7 +45,7 @@ export const GridView = React.memo(function GridView() {
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>(
-        "[data-cell-index]"
+        "[data-cell-index]",
       );
       if (!el) return;
       const i = Number(el.dataset.cellIndex);
@@ -72,41 +80,45 @@ export const GridView = React.memo(function GridView() {
         ?.querySelector<HTMLElement>(`[data-cell-index="${next}"]`)
         ?.focus();
     },
-    [cols, count]
+    [cols, count],
   );
 
   if (!board) return null;
 
   return (
-    <div
-      ref={containerRef}
-      role="grid"
-      data-export-board=""
-      aria-label={`${title} ranking board`}
-      aria-rowcount={Math.ceil(count / cols)}
-      aria-colcount={cols}
-      onKeyDown={handleKeyDown}
-      className="grid w-full mx-auto"
-      style={{
-        ...boardStyle,
-        borderRadius: seamless ? board.boardRadius : undefined,
-        overflow: seamless ? "hidden" : undefined,
-      }}
-    >
-      {cells.map((cell, index) => (
-        <Tile
-          key={cell.id}
-          cell={cell}
-          index={index}
-          cols={cols}
-          count={count}
-          tabbable={index === Math.min(focusIndex, count - 1)}
-          board={board}
-          title={title}
-          isPlacing={isPlacing}
-          onFocusTile={setFocusIndex}
-        />
-      ))}
+    <div className="flex w-full flex-col">
+      <div
+        ref={containerRef}
+        role="grid"
+        data-export-board=""
+        aria-label={`${title} ranking board`}
+        aria-rowcount={Math.ceil(count / cols)}
+        aria-colcount={cols}
+        onKeyDown={handleKeyDown}
+        className="grid w-full mx-auto"
+        style={{
+          ...boardStyle,
+          borderRadius: seamless ? board.boardRadius : undefined,
+          overflow: seamless ? "hidden" : undefined,
+        }}
+      >
+        {cells.map((cell, index) => (
+          <Tile
+            key={cell.id}
+            cell={cell}
+            index={index}
+            cols={cols}
+            count={count}
+            tabbable={index === Math.min(focusIndex, count - 1)}
+            board={board}
+            title={title}
+            isPlacing={isPlacing}
+            onFocusTile={setFocusIndex}
+          />
+        ))}
+      </div>
+
+      <BoardAddButton label="Add row" onClick={addRow} />
     </div>
   );
 });

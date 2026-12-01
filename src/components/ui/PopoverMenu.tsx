@@ -1,6 +1,7 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { ChevronRight } from "lucide-react";
 import { motion as motionPreset } from "@/lib/motion";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { useOverlayStack } from "@/context/OverlayContext";
@@ -14,7 +15,7 @@ export type PopoverIcon = React.ComponentType<{
 export interface PopoverAction {
   label: string;
   icon?: PopoverIcon;
-  onClick: (e: React.MouseEvent) => void;
+  onClick?: (e: React.MouseEvent) => void;
   variant?: "default" | "danger";
   disabled?: boolean;
   /** Shown under the label; use for the reason an item is disabled. */
@@ -23,6 +24,8 @@ export interface PopoverAction {
   separator?: boolean;
   /** Marks the current choice, for menus that act as a picker. */
   selected?: boolean;
+  /** A group of choices, revealed in a second menu beside this one. */
+  submenu?: PopoverAction[];
 }
 
 interface PopoverMenuProps {
@@ -44,6 +47,8 @@ interface PopoverMenuProps {
       on it don't count as "outside". */
   returnFocusRef?: React.RefObject<HTMLElement | null>;
   ariaLabel?: string;
+  /** A submenu keeps focus where it is; only a root menu takes it. */
+  autoFocus?: boolean;
 }
 
 const GAP = 12;
@@ -58,6 +63,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
   triggerPoint = null,
   returnFocusRef,
   ariaLabel,
+  autoFocus = true,
 }) => {
   const isFixed = !!triggerPoint;
   const menuRef = React.useRef<HTMLDivElement>(null);
@@ -68,6 +74,11 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
   const [coords, setCoords] = React.useState<{
     left: number;
     top: number;
+  } | null>(null);
+  const [submenu, setSubmenu] = React.useState<{
+    actions: PopoverAction[];
+    x: number;
+    y: number;
   } | null>(null);
 
   /* ---------- Positioning ---------- */
@@ -112,6 +123,11 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
     if (isOpen) shouldRefocusRef.current = true;
   }, [isOpen]);
 
+  /* A submenu belongs to this menu, so it goes when the menu does. */
+  React.useEffect(() => {
+    if (!isOpen) setSubmenu(null);
+  }, [isOpen]);
+
   /* ---------- Return focus on close ---------- */
   React.useEffect(() => {
     if (isOpen) return;
@@ -152,7 +168,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
 
   /* ---------- Focus first enabled item on open ---------- */
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !autoFocus) return;
     const id = requestAnimationFrame(() => {
       const first = itemRefs.current.find(
         (el): el is HTMLButtonElement => !!el && !el.disabled,
@@ -160,7 +176,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
       first?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(id);
-  }, [isOpen]);
+  }, [isOpen, autoFocus]);
 
   /* ---------- Keyboard ---------- */
   const onMenuKeyDown = (e: React.KeyboardEvent) => {
@@ -200,6 +216,14 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
   /* A divider is drawn where an action asks for one; the menu never guesses. */
   const renderSeparator = (i: number, action: PopoverAction) =>
     i > 0 && !!action.separator;
+
+  const openSubmenu = (
+    groups: PopoverAction[],
+    element: HTMLElement,
+  ) => {
+    const rect = element.getBoundingClientRect();
+    setSubmenu({ actions: groups, x: rect.right + 2, y: rect.top });
+  };
 
   const style: React.CSSProperties = isFixed
     ? {
@@ -256,12 +280,28 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                   action.selected === undefined ? "menuitem" : "menuitemradio"
                 }
                 aria-checked={action.selected}
+                aria-haspopup={action.submenu ? "menu" : undefined}
+                aria-expanded={
+                  action.submenu ? submenu?.actions === action.submenu : undefined
+                }
                 disabled={action.disabled}
+                onPointerEnter={(e) => {
+                  if (!action.submenu || action.disabled) return;
+                  openSubmenu(action.submenu, e.currentTarget);
+                }}
+                onFocus={(e) => {
+                  if (!action.submenu || action.disabled) return;
+                  openSubmenu(action.submenu, e.currentTarget);
+                }}
                 onClick={(e) => {
                   if (action.disabled) return;
                   e.stopPropagation();
                   shouldRefocusRef.current = true;
-                  action.onClick(e);
+                  if (action.submenu) {
+                    openSubmenu(action.submenu, e.currentTarget);
+                    return;
+                  }
+                  action.onClick?.(e);
                   onClose();
                 }}
                 className={`flex items-center justify-between gap-4 min-h-9 px-3.5 rounded-control
@@ -292,6 +332,12 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                     size={16}
                     className="shrink-0 text-primary"
                   />
+                ) : action.submenu ? (
+                  <ChevronRight
+                    size={15}
+                    className="shrink-0 text-muted"
+                    aria-hidden
+                  />
                 ) : (
                   action.icon && (
                     <action.icon
@@ -313,6 +359,32 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
     </AnimatePresence>
   );
 
-  if (isFixed) return createPortal(content, document.body);
-  return content;
+  const submenuMenu = submenu && (
+    <PopoverMenu
+      isOpen
+      autoFocus={false}
+      onClose={() => setSubmenu(null)}
+      ariaLabel={ariaLabel ? `${ariaLabel} submenu` : undefined}
+      triggerPoint={{
+        x: submenu.x,
+        y: submenu.y,
+        anchor: "left",
+        prefer: "below",
+      }}
+      actions={submenu.actions.map((action) => ({
+        ...action,
+        onClick: (e) => {
+          action.onClick?.(e);
+          onClose();
+        },
+      }))}
+    />
+  );
+
+  return (
+    <>
+      {isFixed ? createPortal(content, document.body) : content}
+      {submenuMenu}
+    </>
+  );
 };

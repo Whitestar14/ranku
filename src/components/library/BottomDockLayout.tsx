@@ -20,12 +20,12 @@ export const BottomDockLayout: React.FC<{
   requestConfirm?: (
     title: string,
     message: string,
-    onConfirm: () => void
+    onConfirm: () => void,
   ) => void;
   onOpenAbout?: () => void;
 }> = ({ dock, requestConfirm, onOpenAbout }) => {
   const autoCloseDockDesktop = useStore(
-    (s) => s.preferences.autoCloseDockOnDragDesktop ?? false
+    (s) => s.preferences.autoCloseDockOnDragDesktop ?? false,
   );
 
   const { setDockSurface, setActiveTab, setIsExpanded } = dock;
@@ -63,9 +63,6 @@ export const BottomDockLayout: React.FC<{
 
   const open = dock.isExpanded;
 
-  /* The board scrolls behind the dock, so it reserves exactly the space the
-     dock occupies: a bar when collapsed, the full panel when open. Publishing
-     it as a variable keeps App from having to know the dock's height. */
   React.useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty(
@@ -80,17 +77,13 @@ export const BottomDockLayout: React.FC<{
   }, [open]);
 
   const isDropActive = dock.isDragOver || isDndOver;
-  /* The panel stays mounted after it collapses so a drag keeps its source
-     node, but none of it may show through the collapsed bar. */
+
   const isDraggingItem = !open && dock.isDraggingFromDock;
 
   return (
     <div
       className="fixed z-rail md:px-4 flex justify-center"
-      /* `--dock-inset-left` is the rail's width while it is open on desktop, so
-         the dock centres in the content column instead of under the rail. The
-         bottom gap includes the home indicator on a phone, which is where a
-         floating bar is most likely to be swallowed. */
+      // shift by a distance of the sidebar's railwidth on desktop
       style={{
         left: "var(--dock-inset-left, 0px)",
         right: 0,
@@ -98,9 +91,6 @@ export const BottomDockLayout: React.FC<{
       }}
     >
       {isExternalDrag && (
-        /* A tall, full-width spring zone that only exists mid-drag. It widens
-           the target from the collapsed bar's 48px to the whole bottom of the
-           window, so a drag "in" opens the dock instead of silently missing. */
         <div
           aria-hidden
           className="absolute inset-x-0 bottom-0 h-32 z-0"
@@ -114,7 +104,7 @@ export const BottomDockLayout: React.FC<{
       <div
         ref={setDockRefs}
         className={`
-          dock-surface relative overflow-hidden flex flex-col squircle overscroll-contain
+          relative overflow-hidden flex flex-col squircle overscroll-contain
           ${open ? "material-thick" : "material-thin material-lit"}
           ${isDropActive ? "dock-drop-active" : isDockHot ? "dock-drop-hot" : ""}
         `}
@@ -122,7 +112,6 @@ export const BottomDockLayout: React.FC<{
           width: open ? "100%" : "clamp(220px, calc(100vw - 120px), 310px)",
           maxWidth: "768px",
           height: open ? OPEN_HEIGHT : `${DOCK_COLLAPSED_HEIGHT_REM}rem`,
-          // Keep the radius constant so the shape does not morph while resizing.
           borderRadius: DOCK_RADIUS,
           transition: open
             ? "width 210ms var(--ease-emphasized), height 260ms var(--ease-emphasized) 120ms"
@@ -148,9 +137,6 @@ export const BottomDockLayout: React.FC<{
           }}
         />
 
-        {/* Mounted only while open, and while an item is dragged out of it.
-            Keeping the hidden library mounted held every decoded poster in
-            memory long after the dock had been closed. */}
         {(open || dock.isDraggingFromDock) && (
           <div className={open ? "contents" : "hidden"}>
             <DockExpandedContent

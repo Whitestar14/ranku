@@ -6,15 +6,8 @@ export interface ScrollRailProps {
   className?: string;
   scrollerClassName?: string;
   contentClassName?: string;
-  /** Vertical alignment of the row within the rail. */
   align?: "start" | "center";
-  /** Width of the trailing space that keeps the last item clear of the edge. */
   trailingSpace?: string;
-  /**
-   * Remembers the horizontal offset under this key. The dock unmounts its
-   * library while an item is dragged out, and without a memory the rail came
-   * back at offset 0 every time it auto-reopened.
-   */
   persistKey?: string;
 }
 
@@ -102,7 +95,7 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
         style={edgeMask}
       >
         <div
-          className={`flex w-max gap-2 ${trailingSpace} ${
+          className={`flex w-max gap-1 ${trailingSpace} ${
             align === "center" ? "h-full items-center" : "items-start"
           } ${contentClassName ?? ""}`}
         >

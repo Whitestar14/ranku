@@ -225,7 +225,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                          outline-none focus-visible:focus-ring"
             >
               <span
-                className="grid place-items-center size-6 rounded-chip squircle
+                className="grid place-items-center size-9 rounded-chip squircle
                            transition-transform duration-200 ease-spring
                            group-active:scale-95"
                 style={{

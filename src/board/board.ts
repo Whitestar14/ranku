@@ -22,10 +22,10 @@ export const CELL_WIDTH_MIN = 120;
 export const CELL_WIDTH_MAX = 320;
 /** How tall one row stands, in a tier list's rail or a ranked list's band. */
 export const DEFAULT_TIER_ROW_HEIGHT = 120;
-export const TIER_ROW_HEIGHT_MIN = 120;
-export const TIER_ROW_HEIGHT_MAX = 260;
+export const TIER_ROW_HEIGHT_MIN = 100;
+export const TIER_ROW_HEIGHT_MAX = 220;
 export const LIST_ROW_HEIGHT_MIN = 48;
-export const LIST_ROW_HEIGHT_MAX = 240;
+export const LIST_ROW_HEIGHT_MAX = 160;
 export const DEFAULT_LIST_ROW_HEIGHT = 80;
 /** How much room a List row gives its artwork by default, in px. */
 export const LIST_IMAGE_PADDING = 8;
@@ -33,20 +33,21 @@ export const LIST_IMAGE_PADDING = 8;
 export const IMAGE_RADIUS_MAX = 32;
 export const IMAGE_GAP_MAX = 32;
 /** Title captions scale against their artwork box; this is the range offered. */
-export const CAPTION_SCALE_MIN = 0.6;
+export const CAPTION_SCALE_MIN = 0.85;
 export const CAPTION_SCALE_MAX = 2;
-export const DEFAULT_CAPTION_SCALE = 1;
+export const DEFAULT_CAPTION_SCALE = 1.25;
 
 export type { TierSpacing };
-export const TIER_SPACING: Record<TierSpacing, number> = { spaced: 8, tight: 0 };
+export const TIER_SPACING: Record<TierSpacing, number> = {
+  spaced: 8,
+  tight: 0,
+};
 export const DEFAULT_TIER_SPACING: TierSpacing = "tight";
 
 export const tierGapFor = (spacing: TierSpacing) => TIER_SPACING[spacing];
 
 /**
- * Corner treatment for the board surface — the tier sheet, a seamless grid, or
- * a List table. It never reaches the items inside: a flush collage rounds its
- * outer edge, not every tile within it, and a card layout keeps its own radius.
+ * Board's border radius default config
  */
 export const DEFAULT_BOARD_CORNERS: BoardCorners = "square";
 
@@ -69,7 +70,12 @@ export const boardRadiusFor = (
 /** Gutter a board seeds when the Card style is first chosen. */
 export const DEFAULT_CARD_GAP = 8;
 
-const clampInt = (value: unknown, min: number, max: number, fallback: number) =>
+const clampInt = (
+  value: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+) =>
   typeof value === "number" && Number.isFinite(value)
     ? Math.min(max, Math.max(min, Math.round(value)))
     : fallback;
@@ -80,7 +86,6 @@ export const clampImageRadius = (radius?: number): number =>
 export const clampImageGap = (gap?: number): number =>
   clampInt(gap, 0, IMAGE_GAP_MAX, 0);
 
-/** Kept as a float: the slider moves in tenths, not whole pixels. */
 export const clampCaptionScale = (scale?: number): number => {
   if (typeof scale !== "number" || !Number.isFinite(scale)) {
     return DEFAULT_CAPTION_SCALE;
@@ -103,14 +108,27 @@ export const clampTierRowHeight = (height?: number): number =>
   );
 
 export const clampListRowHeight = (height?: number): number =>
-  clampInt(height, LIST_ROW_HEIGHT_MIN, LIST_ROW_HEIGHT_MAX, DEFAULT_LIST_ROW_HEIGHT);
+  clampInt(
+    height,
+    LIST_ROW_HEIGHT_MIN,
+    LIST_ROW_HEIGHT_MAX,
+    DEFAULT_LIST_ROW_HEIGHT,
+  );
 
-export interface BoardStyle {
+/** The board interface */
+export interface Board {
+  readonly rank: Rank;
+  readonly type: ProjectType;
+
   isCard: boolean;
+  /** True when positions meet edge to edge, forming one collage. */
+  isSeamless: boolean;
   /** Corner radius of an artwork, in px. */
   imageRadius: number;
-  /** Gutter between positions or rows, in px. */
-  imageGap: number;
+  /** Gutter between positions, in px. */
+  gap: number;
+  /** Gutter between List rows, in px. */
+  rowGap: number;
   borderless: boolean;
   showNumbers: boolean;
   /** The board's own heading, above the sheet. */
@@ -145,7 +163,18 @@ export interface BoardStyle {
   imageInset: number;
   /** Multiplier applied to title captions and List row names. */
   captionScale: number;
+
+  /** The hairline a grid position draws against its neighbours, if any. */
+  tileShadow: (
+    index: number,
+    cols: number,
+    count: number,
+  ) => string | undefined;
+  /** Whether a List row draws a rule along its top edge. */
+  rowSeparator: (index: number) => boolean;
 }
+
+export type BoardStyle = Board;
 
 export const SHEET_WIDTH: Record<ProjectType, string> = {
   ranking: "w-fit max-w-full",
@@ -156,35 +185,48 @@ export const SHEET_WIDTH: Record<ProjectType, string> = {
 export const selectActiveBoard = (state: {
   activeRankId: string;
   ranks: Record<string, Rank>;
-}): BoardStyle | null => {
+}): Board | null => {
   const rank = state.ranks[state.activeRankId];
   return rank ? resolveBoardStyle(rank) : null;
 };
 
-/**
- * Results are cached per rank object. Without this every store read handed
- * `useShallow(selectActiveBoard)` a fresh object, so the shallow compare never
- * settled. Immer replaces the rank object whenever anything below it changes,
- * which makes the reference a sound cache key.
- */
-const styleCache = new WeakMap<Rank, BoardStyle>();
+const styleCache = new WeakMap<Rank, Board>();
 
-export const resolveBoardStyle = (rank: Rank): BoardStyle => {
+export const resolveBoardStyle = (rank: Rank): Board => {
   const cached = styleCache.get(rank);
   if (cached) return cached;
-  const style = buildBoardStyle(rank);
-  styleCache.set(rank, style);
-  return style;
+  const board = buildBoard(rank);
+  styleCache.set(rank, board);
+  return board;
 };
 
-/**
- * One flattened shape for the views to read. Every field is present whatever
- * the board type; the ones a type does not use hold a neutral value, so a
- * component never has to ask what kind of board it is drawing.
- */
-const buildBoardStyle = (rank: Rank): BoardStyle => {
-  const imageRadius = rank.type === "tierlist" ? 0 : clampImageRadius(rank.imageRadius);
+/** The shadow between grid tiles, drawn only by a borderless collage. */
+const tileShadowFor = (
+  borderless: boolean,
+  gap: number,
+  index: number,
+  cols: number,
+  count: number,
+): string | undefined => {
+  if (borderless) return undefined;
+  if (gap > 0) return `0 0 0 0.5px ${HAIRLINE}`;
+  return [
+    `0 -0.5px 0 0 ${HAIRLINE}`,
+    `-0.5px 0 0 0 ${HAIRLINE}`,
+    index % cols === cols - 1 ? `0.5px 0 0 0 ${HAIRLINE}` : null,
+    index + cols >= count ? `0 0.5px 0 0 ${HAIRLINE}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+};
+
+/** builds a single flattened shape for the views to read from. */
+const buildBoard = (rank: Rank): Board => {
+  const imageRadius =
+    rank.type === "tierlist" ? 0 : clampImageRadius(rank.imageRadius);
   const common = {
+    rank,
+    type: rank.type,
     aspectRatio: rank.aspectRatio,
     showTitle: rank.showTitle,
     showDate: rank.showDate,
@@ -203,7 +245,9 @@ const buildBoardStyle = (rank: Rank): BoardStyle => {
     return {
       ...common,
       isCard: false,
-      imageGap: 0,
+      isSeamless: true,
+      gap: 0,
+      rowGap: 0,
       borderless: false,
       showNumbers: false,
       showScores: false,
@@ -217,14 +261,21 @@ const buildBoardStyle = (rank: Rank): BoardStyle => {
       spacing: rank.spacing,
       spacingGap: tierGapFor(rank.spacing),
       imageInset: 0,
+      tileShadow: () => undefined,
+      rowSeparator: (index) => index > 0,
     };
   }
 
-  const imageGap = clampImageGap(rank.imageGap);
+  const gap = clampImageGap(rank.imageGap);
+  const isCard = imageRadius > 0 || gap > 0;
+  const rowGap = rank.type === "list" ? gap : 0;
+
   return {
     ...common,
-    isCard: imageRadius > 0 || imageGap > 0,
-    imageGap,
+    isCard,
+    isSeamless: !isCard,
+    gap,
+    rowGap,
     borderless: rank.borderless,
     showNumbers: rank.showNumbers,
     showScores: rank.type === "list" ? rank.showScores : false,
@@ -245,32 +296,10 @@ const buildBoardStyle = (rank: Rank): BoardStyle => {
     spacingGap: 0,
     imageInset:
       rank.type === "list" && rank.imagePadding ? LIST_IMAGE_PADDING : 0,
+    tileShadow: (index, cols, count) =>
+      tileShadowFor(rank.borderless, gap, index, cols, count),
+    rowSeparator: (index) => rowGap === 0 && !rank.borderless && index > 0,
   };
-};
-
-export const restingTileShadow = ({
-  borderless,
-  gap,
-  index,
-  cols,
-  count,
-}: {
-  borderless: boolean;
-  gap: number;
-  index: number;
-  cols: number;
-  count: number;
-}): string | undefined => {
-  if (borderless) return undefined;
-  if (gap > 0) return `0 0 0 0.5px ${HAIRLINE}`;
-  return [
-    `0 -0.5px 0 0 ${HAIRLINE}`,
-    `-0.5px 0 0 0 ${HAIRLINE}`,
-    index % cols === cols - 1 ? `0.5px 0 0 0 ${HAIRLINE}` : null,
-    index + cols >= count ? `0 0.5px 0 0 ${HAIRLINE}` : null,
-  ]
-    .filter(Boolean)
-    .join(", ");
 };
 
 /** The wash a drop target takes on while something hovers over it. */

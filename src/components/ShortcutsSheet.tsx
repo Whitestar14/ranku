@@ -57,7 +57,7 @@ const Key: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <kbd
       className="inline-grid place-items-center min-w-6 h-6 px-1.5 rounded-hairline
-                 material-thin text-caption-1 font-medium text-text tabular-nums"
+                 material-thin text-caption-1 font-medium text-text font-mono"
     >
       {glyph ? <PixelText text={glyph} height={14} /> : children}
     </kbd>
@@ -71,7 +71,7 @@ export const ShortcutsSheet: React.FC<{
   <Modal
     isOpen={isOpen}
     onClose={onClose}
-    title="App Shortcuts"
+    title="Shortcuts"
     className="max-w-md"
     contentClassName="p-0"
     headerAction={
@@ -98,7 +98,7 @@ export const ShortcutsSheet: React.FC<{
                 className="flex items-center justify-between gap-4 px-4 py-2.5"
               >
                 <span className="text-subheadline text-text">{item.label}</span>
-                <span className="flex items-center gap-1 shrink-0">
+                <span className="flex justify-center items-center gap-1 shrink-0">
                   {item.keys.map((k) => (
                     <Key key={k}>{k}</Key>
                   ))}

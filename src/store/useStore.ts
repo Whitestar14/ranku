@@ -35,7 +35,7 @@ const sameHistory = (
   !!current &&
   past.activeRankId === current.activeRankId &&
   past.ranks === current.ranks &&
-  past.inbox === current.inbox;
+  past.inbox?.collections === current.inbox?.collections;
 
 type HistoryCommit = (past: HistoryState, current: HistoryState) => void;
 
@@ -181,10 +181,45 @@ export const stepHistory = (direction: "undo" | "redo"): boolean => {
     direction === "undo" ? temporal.pastStates : temporal.futureStates;
   if (!available.length) return false;
   const before = boardSources();
+  const viewing = useStore.getState().inbox.activeCollectionId;
+
   if (direction === "undo") temporal.undo();
   else temporal.redo();
   rescueVanished(before);
+
+  const state = useStore.getState();
+  const nextViewing = state.inbox.collections.some((c) => c.id === viewing)
+    ? viewing
+    : (state.inbox.collections[0]?.id ?? "");
+  if (nextViewing !== state.inbox.activeCollectionId) {
+    temporal.pause();
+    useStore.setState((draft) => {
+      draft.inbox.activeCollectionId = nextViewing;
+    });
+    temporal.resume();
+  }
   return true;
+};
+
+export const forgetCollectionInHistory = (collectionId: string) => {
+  flushHistory();
+  const temporal = useStore.temporal.getState();
+  const scrub = (snapshot: HistoryState): HistoryState =>
+    snapshot.inbox
+      ? {
+          ...snapshot,
+          inbox: {
+            ...snapshot.inbox,
+            collections: snapshot.inbox.collections.filter(
+              (collection) => collection.id !== collectionId,
+            ),
+          },
+        }
+      : snapshot;
+  useStore.temporal.setState({
+    pastStates: (temporal.pastStates as HistoryState[]).map(scrub),
+    futureStates: (temporal.futureStates as HistoryState[]).map(scrub),
+  });
 };
 
 export const deleteProjects = (ids: string[], purgeLibrary = false) => {

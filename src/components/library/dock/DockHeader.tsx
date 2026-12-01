@@ -25,11 +25,11 @@ export const DockHeader: React.FC<{
         e.stopPropagation();
         onCollapse();
       }}
-      className="text-muted hover:text-text transition-colors p-1.5 rounded-full hover:bg-hover shrink-0"
+      className="flex justify-center items-center text-muted hover:text-text transition-colors p-1.5 rounded-full hover:bg-hover shrink-0"
       title="Collapse dock"
       aria-label="Collapse dock"
     >
-      <ChevronDown size={19} />
+      <ChevronDown size={20} />
     </button>
   </div>
 );

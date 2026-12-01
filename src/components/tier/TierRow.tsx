@@ -25,7 +25,7 @@ import {
   DEFAULT_TIER_SPACING,
   tierGapFor,
   type TierSpacing,
-} from "@/utils/boardStyle";
+} from "@/board";
 import { TIER_COLORS, normalizeTierColor } from "@/constants/tierColors";
 import { getContrastColor } from "@/theme/palette";
 import { layoutMotion } from "@/lib/motion";
@@ -131,8 +131,8 @@ export const TierRow = React.memo(function TierRow({
       transition={layoutMotion}
       exit={{ opacity: 0, height: 0 }}
       className="item-enter group/tier relative flex items-stretch overflow-hidden
-                 bg-[var(--board-layer)] not-first:border-t
-                 not-first:border-[color:var(--board-hairline)]"
+                 bg-(--board-layer) not-first:border-t
+                 not-first:border-(--board-hairline)"
       style={
         {
           "--enter-delay": `${Math.min(index, 14) * 26}ms`,
@@ -167,7 +167,7 @@ export const TierRow = React.memo(function TierRow({
           setIsEditorOpen(true);
         }}
         aria-label={`Edit tier ${row.label}`}
-        className="relative w-[72px] sm:w-[100px] shrink-0 grid place-items-center
+        className="relative w-18 sm:w-25 shrink-0 grid place-items-center
                    cursor-grab active:cursor-grabbing touch-none outline-none
                    focus-visible:focus-ring
                    transition-[filter,min-height,background-color]
@@ -219,7 +219,7 @@ export const TierRow = React.memo(function TierRow({
 
       <div
         data-export-hide=""
-        className="relative w-[34px] shrink-0 flex items-center justify-center"
+        className="relative w-8.5 shrink-0 flex items-center justify-center"
       >
         <button
           type="button"
@@ -227,9 +227,9 @@ export const TierRow = React.memo(function TierRow({
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
           onClick={openMenu}
-          className="flex items-center justify-center w-7 h-7 rounded-full
-                     text-[color:var(--board-muted)] hover:text-[color:var(--board-ink)]
-                     hover:bg-[var(--board-chip)] transition-colors touch-target"
+          className="flex items-center justify-center size-7 rounded-full
+                     text-(--board-muted) hover:text-(--board-ink)
+                     hover:bg-(--board-chip) transition-colors touch-target"
         >
           <MoreHorizontal size={17} />
         </button>

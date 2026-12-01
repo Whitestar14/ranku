@@ -53,7 +53,10 @@ const copyAction = (h: ImageActionHandlers): PopoverAction[] =>
     ? [{ label: "Copy Image", icon: Copy, onClick: () => h.onCopy!() }]
     : [];
 
-const infoAction = (h: ImageActionHandlers, separator = false): PopoverAction[] =>
+const infoAction = (
+  h: ImageActionHandlers,
+  separator = false,
+): PopoverAction[] =>
   can(h.onImageInfo)
     ? [
         {
@@ -78,20 +81,27 @@ const removeAction = (h: ImageActionHandlers): PopoverAction[] =>
       ]
     : [];
 
-/** One entry per destination, so "move to" is a flat, quick pick. */
-export const moveToActions = (
+export const moveToAction = (
   collections: { id: string; name: string }[],
   onMove: (collectionId: string) => void,
   currentCollectionId?: string,
-): PopoverAction[] =>
-  collections
-    .filter((collection) => collection.id !== currentCollectionId)
-    .map((collection, index) => ({
-      label: `Move to “${collection.name}”`,
+): PopoverAction[] => {
+  const targets = collections.filter(
+    (collection) => collection.id !== currentCollectionId,
+  );
+  if (targets.length === 0) return [];
+  return [
+    {
+      label: "Move to",
       icon: FolderInput,
-      separator: index === 0,
-      onClick: () => onMove(collection.id),
-    }));
+      separator: true,
+      submenu: targets.map((collection) => ({
+        label: collection.name,
+        onClick: () => onMove(collection.id),
+      })),
+    },
+  ];
+};
 
 /** Canonical order for a board position that holds an image. */
 export const filledImageActions = (h: ImageActionHandlers): PopoverAction[] => [

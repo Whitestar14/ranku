@@ -24,7 +24,7 @@ import { useDragState, DragKind } from "@/state/dragState";
 import { DRAG_TYPE, DROP_TYPE } from "@/constants/drag";
 import { selectActiveRank } from "@/store/selectors";
 import { requestDockExpand } from "@/utils/inboxDrag";
-import { AppImage } from "@/components/ui/AppImage";
+import { AppImage } from "@/components/app/AppImage";
 
 const PREVIEW_MAX = 124;
 
@@ -66,16 +66,7 @@ const boardSheetOf = (node: HTMLElement): HTMLElement | null => {
   return null;
 };
 
-/**
- * The moving copy of a List row. Cloning the mounted row means the preview
- * cannot drift from the row's appearance as it is restyled — there is no
- * second layout to keep in step. The copy is inert and is never registered
- * with dnd-kit, so it cannot answer a drop.
- */
-const RowGhost: React.FC<{ index?: number; width?: number }> = ({
-  index,
-  width,
-}) => {
+const RowGhost: React.FC<{ index?: number }> = ({ index }) => {
   const host = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -90,28 +81,19 @@ const RowGhost: React.FC<{ index?: number; width?: number }> = ({
     clone.removeAttribute("data-list-row");
     clone.removeAttribute("tabindex");
     clone.setAttribute("aria-hidden", "true");
-    /* The row is faded in place while it is dragged; the preview is the row at
-       full weight. */
+
     clone.classList.remove("opacity-25", "z-0");
-    /* The clone inherits the row's inline `transition` (dnd-kit's sortable
-       transform). Setting `transform: none` on an element that is still
-       transitioning turned the preview's first frame into a slide-in; the
-       copy must arrive exactly where the hand is, so it carries no motion
-       of its own. */
+
     clone.style.transition = "none";
     clone.style.animation = "none";
     clone.classList.remove("item-enter", "animate-in");
-    clone.style.width = `${width ? Math.min(width, 560) : source.offsetWidth}px`;
+    clone.style.width = `${source.offsetWidth}px`;
     clone.style.transform = "none";
     clone.style.pointerEvents = "none";
+
+    clone.style.borderTopWidth = "0px";
     clone.style.boxShadow = "var(--material-shadow-high)";
 
-    /* The preview is portalled to <body>, outside the board, so every
-       `var(--board-*)` inside the clone resolved to nothing: the row's own
-       `background: var(--board-layer)` was invalid and the copy arrived with
-       no fill at all. Carry the sheet's resolved palette across, and paint the
-       sheet behind it — the layer is a wash over the board, so on its own it
-       would still read as glass. */
     const sheet = boardSheetOf(source);
     if (sheet) {
       const painted = getComputedStyle(sheet);
@@ -129,7 +111,7 @@ const RowGhost: React.FC<{ index?: number; width?: number }> = ({
       node.replaceChildren();
       node.style.backgroundColor = "";
     };
-  }, [index, width]);
+  }, [index]);
 
   return <div ref={host} className="pointer-events-none" />;
 };
@@ -161,11 +143,8 @@ const CustomDragOverlay = () => {
     );
   }
 
-  /* A ranked List row is previewed by the row itself: the markup, classes,
-     rank numeral, score column and artwork framing are copied from what the
-     board is showing, so the drag looks exactly like the thing it will drop. */
   if (data.isRow) {
-    return <RowGhost index={data.index} width={data.width} />;
+    return <RowGhost index={data.index} />;
   }
 
   if (!data.imageSrc) return null;
@@ -174,14 +153,12 @@ const CustomDragOverlay = () => {
     const size = previewSize(data.aspectRatio, data.width, rank.aspectRatio);
     return (
       <div
-        className="overflow-hidden pointer-events-none material squircle"
+        className="overflow-hidden pointer-events-none material squircle rounded-tile shadow-(--material-shadow-high)"
         style={{
           width: size.width,
           aspectRatio: size.aspectRatio,
-          borderRadius: "var(--radius-tile)",
           opacity: 0.95,
           rotate: "-1.5deg",
-          boxShadow: "var(--material-shadow-high)",
         }}
       >
         <AppImage
@@ -197,14 +174,12 @@ const CustomDragOverlay = () => {
   const size = previewSize(data.aspectRatio, data.width, rank.aspectRatio);
   return (
     <div
-      className="overflow-hidden pointer-events-none material squircle"
+      className="overflow-hidden pointer-events-none material squircle rounded-tile shadow-(--material-shadow-high)"
       style={{
         width: size.width,
         aspectRatio: size.aspectRatio,
-        borderRadius: "var(--radius-tile)",
         opacity: 0.95,
         rotate: "-1.5deg",
-        boxShadow: "var(--material-shadow-high)",
       }}
     >
       <AppImage
@@ -229,18 +204,14 @@ const pointerOf = (event: Event | null): { x: number; y: number } | null => {
     : null;
 };
 
-/**
- * The preview is positioned from the pointer directly, not from the source
- * node's rect, so it always sits centred under the hand regardless of where the
- * tile was grabbed.
- */
 const DragPreview: React.FC = () => {
   const { active, activatorEvent } = useDndContext();
   const ref = useRef<HTMLDivElement>(null);
-  const activeData = active?.data.current as { isRow?: boolean } | undefined;
-  /** A row is gripped where it was grabbed; a poster sits under the finger. */
+  const activeData = active?.data.current as
+    | { isRow?: boolean; index?: number }
+    | undefined;
   const isRow = !!activeData?.isRow;
-  const grab = useRef({ x: 0, y: 0 });
+  const rowIndex = activeData?.index;
 
   useEffect(() => {
     if (!active) return;
@@ -249,29 +220,52 @@ const DragPreview: React.FC = () => {
 
     const start = pointerOf(activatorEvent as Event | null);
     const initial = active.rect.current.initial;
-    if (isRow && start && initial) {
-      grab.current = {
-        x: Math.max(0, Math.min(initial.width, start.x - initial.left)),
-        y: Math.max(0, Math.min(initial.height, start.y - initial.top)),
-      };
-    } else {
-      grab.current = { x: 0, y: 0 };
+    let origin = initial ? { left: initial.left, top: initial.top } : null;
+
+    if (isRow && typeof rowIndex === "number") {
+      const source = document.querySelector<HTMLElement>(
+        `[data-list-row="${rowIndex}"]`,
+      );
+      if (source) {
+        const rect = source.getBoundingClientRect();
+        origin = { left: rect.left, top: rect.top };
+      }
     }
 
-    const place = (x: number, y: number) => {
-      /* The row's copy keeps the point of the row that was under the pointer,
-         so it does not jump to being centred on the cursor. */
-      const left = x - grab.current.x;
-      const top = y - grab.current.y;
+    const place = (left: number, top: number) => {
       node.style.transform = `translate3d(${left}px, ${top}px, 0)`;
       node.style.opacity = "1";
     };
-    if (start) place(start.x, start.y);
+
+    if (isRow) {
+      if (!origin) return;
+      const base = origin;
+      place(base.left, base.top);
+
+      if (!start) return;
+      const onMove = (event: PointerEvent) =>
+        place(
+          base.left + event.clientX - start.x,
+          base.top + event.clientY - start.y,
+        );
+      window.addEventListener("pointermove", onMove, { passive: true });
+      return () => window.removeEventListener("pointermove", onMove);
+    }
+
+    const anchor =
+      start ??
+      (initial
+        ? {
+            x: initial.left + initial.width / 2,
+            y: initial.top + initial.height / 2,
+          }
+        : null);
+    if (anchor) place(anchor.x, anchor.y);
 
     const onMove = (event: PointerEvent) => place(event.clientX, event.clientY);
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
-  }, [active, activatorEvent, isRow]);
+  }, [active, activatorEvent, isRow, rowIndex]);
 
   if (!active?.data.current) return null;
 
@@ -506,12 +500,6 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
     const { active, over, delta } = event;
     if (!over) return;
 
-    /* A press that never travelled is not a drop. Collision detection is
-       `pointerWithin`, so a click that stays put inside a dock card still
-       resolves to whatever grid cell the card is sitting over, and the image
-       teleported into the board. The mouse sensor already needs 4px to
-       activate, so anything below that is a click that happened to cross the
-       threshold without going anywhere. */
     if (Math.hypot(delta.x, delta.y) < 8) return;
 
     const activePayload = active.data.current as ActivePayload | undefined;
@@ -519,16 +507,10 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
     const handler = findDropHandler(activePayload?.type, overPayload?.type);
     if (!activePayload || !overPayload || !handler) return;
 
-    /* Tell the receiving surface a drop just landed on it, so it can play its
-       landing animation. Done before the transfer runs so the pulse starts on
-       the same frame the data moves. */
     if (!handler.silent) {
       useDragState.getState().setLastDrop(String(over.id));
     }
 
-    /* A drag that began in the dock left it collapsed behind it — that is what
-       auto-close is for — so the library is asked back once the drop has settled.
-       Only for dock-originated drags: a board-to-board move never touched it. */
     if (
       activePayload.type === DRAG_TYPE.INBOX_ITEM ||
       activePayload.type === DRAG_TYPE.SEARCH_ITEM

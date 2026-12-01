@@ -6,7 +6,7 @@ import {
   useState,
   type RefObject,
 } from "react";
-import { useStore } from "@/store/useStore";
+import { useStore, forgetCollectionInHistory } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import { useToast } from "@/context/ToastContext";
 import { useImagePresenceSets } from "@/hooks/useImagePresenceSets";
@@ -270,7 +270,8 @@ export function useLibraryController(
           lastTargetCollectionId,
           meta,
         );
-        if (added) toastAddedToCollection(imageSrc, lastTargetCollectionId, meta);
+        if (added)
+          toastAddedToCollection(imageSrc, lastTargetCollectionId, meta);
         else addToast("info", "Already in the collection");
       } else {
         setPendingPicker({ imageSrc, meta });
@@ -543,14 +544,18 @@ export function useLibraryController(
   const requestDeleteCollection = useCallback(
     (col: { id: string; name: string; items: InboxItem[] }) => {
       const itemCount = col.items ? col.items.length : 0;
-      if (itemCount === 0) {
+      const remove = () => {
         deleteCollection(col.id);
+        forgetCollectionInHistory(col.id);
+      };
+      if (itemCount === 0) {
+        remove();
         return;
       }
       requestConfirm(
         `Delete "${col.name}"?`,
-        `The collection and its ${itemCount} item${itemCount === 1 ? "" : "s"} leave the Library. Undo brings them back.`,
-        () => deleteCollection(col.id),
+        `The collection and its ${itemCount} item${itemCount === 1 ? "" : "s"} leave the Library. This can't be undone.`,
+        remove,
       );
     },
     [requestConfirm, deleteCollection],

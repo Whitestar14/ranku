@@ -6,7 +6,7 @@ import {
   CELL_WIDTH_MAX,
   CELL_WIDTH_MIN,
   DEFAULT_CELL_WIDTH,
-} from "@/utils/boardStyle";
+} from "@/board";
 import { useImageTransferActions } from "@/hooks/useImageTransferActions";
 
 /** How far one press of ⌘+ / ⌘− moves the tile size. The range it clamps to is

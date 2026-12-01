@@ -3,18 +3,14 @@ import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { MoreHorizontal } from "lucide-react";
 import { CellData } from "@/types";
 import { PopoverMenu } from "@ui/PopoverMenu";
-import { AppImage } from "@ui/AppImage";
+import { AppImage } from "@/components/app/AppImage";
 import { UrlInputModal } from "@ui/UrlInputModal";
 import { useCellInteraction } from "@/hooks/useCellInteraction";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import { widthForHeight } from "@/utils/ui";
 import { useTile } from "@tile/useTile";
-import {
-  DEFAULT_TIER_ROW_HEIGHT,
-  dropTint,
-  selectActiveBoard,
-} from "@/utils/boardStyle";
+import { DEFAULT_TIER_ROW_HEIGHT, dropTint, selectActiveBoard } from "@/board";
 import { TileSelectionRing } from "@tile/TileSelectionRing";
 import { TileCaption } from "@tile/TileCaption";
 
@@ -75,8 +71,7 @@ export const TierItem = React.memo(function TierItem({
 
   const caption = item.textLabel ?? item.meta?.title ?? "";
   const width = widthForHeight(aspectRatio, height);
-  /* Artwork never inherits the board's corners: a tier sheet rounds its outer
-     edge and leaves the posters inside it square. */
+
   const radius = 0;
 
   return (
@@ -97,11 +92,7 @@ export const TierItem = React.memo(function TierItem({
           tile.openMenuFromKeyboard();
         }
       }}
-      /* Draggable, so the touch sensor needs to own the gesture; without
-         `touch-none` a phone treats the drag as a scroll. */
-      /* Size container so a caption can be measured against the poster rather
-         than against the window. */
-      className={`relative shrink-0 group/tile outline-none touch-none [container-type:inline-size] focus-visible:focus-ring focus-visible:[outline-offset:-2px]
+      className={`relative shrink-0 group/tile outline-none touch-none @container focus-visible:focus-ring focus-visible:-outline-offset-2
                   transition-[width,height,opacity] duration-240 ease-emphasized ${
                     isDragging ? "opacity-25" : ""
                   }`}
@@ -144,10 +135,9 @@ export const TierItem = React.memo(function TierItem({
           aria-haspopup="menu"
           aria-expanded={tile.isMenuOpen}
           onClick={(e) => tile.openMenu(e, e.currentTarget)}
-          className="absolute top-1 right-1 z-10 flex items-center justify-center w-6 h-6
+          className="absolute top-1 right-1 z-10 flex items-center justify-center size-6 rounded-full
                      media-scrim squircle hover:brightness-125 active:scale-95
                      transition-transform duration-150 affordance touch-target"
-          style={{ borderRadius: "var(--radius-mini)" }}
         >
           <MoreHorizontal size={13} strokeWidth={2.5} />
         </button>

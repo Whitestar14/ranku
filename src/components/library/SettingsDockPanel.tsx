@@ -170,7 +170,7 @@ export const SettingsDockPanel: React.FC<{
           <div className="flex flex-col gap-3 px-4 py-3.5">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-footnote font-semibold text-text">
-                Accent
+                Accent Colour
               </span>
               <span className="text-caption-1 text-muted">
                 Buttons, links, selection
@@ -210,7 +210,7 @@ export const SettingsDockPanel: React.FC<{
             as="div"
             icon={<Sparkles size={16} />}
             iconBg="bg-emerald-500/20 text-emerald-400"
-            label="Surface grain"
+            label="Surface grain effect"
             sublabel="Add fine grainy texture over cards. Disable to improve scrolling."
             right={
               <Toggle
@@ -224,8 +224,8 @@ export const SettingsDockPanel: React.FC<{
             as="div"
             icon={<Minimize2 size={16} />}
             iconBg="bg-purple-500/20 text-purple-400"
-            label="Auto-close dock"
-            sublabel="Hides the dock while dragging items out."
+            label="Auto-close library"
+            sublabel="Hides the dock while dragging images out."
             right={
               <Toggle
                 aria-label="Auto-close dock while dragging"
@@ -267,7 +267,7 @@ export const SettingsDockPanel: React.FC<{
             expandTap={false}
             onClick={() => {
               requestConfirm?.(
-                "Wipe All App Data?",
+                "Erase App Data?",
                 "This will delete everything including all ranks, collections, and preferences. It cannot be undone.",
                 () => {
                   localStorage.removeItem("ranku-state");
@@ -278,7 +278,7 @@ export const SettingsDockPanel: React.FC<{
             }}
             className="h-auto rounded-none py-3.5 text-subheadline font-medium"
           >
-            Wipe All App Data
+            Erase App Data
           </Button>
         </SettingButtonGroup>
       </div>
@@ -292,7 +292,7 @@ export const SettingsDockPanel: React.FC<{
               as="button"
               onClick={() => useShortcutState.getState().toggle()}
               icon={<Keyboard size={16} />}
-              iconBg="bg-primary/10 text-primary"
+              iconBg="bg-rose-500/10 text-rose-400"
               label="Keyboard shortcuts"
               right={<ShortcutKeys keys={["⌘", "/"]} />}
             />

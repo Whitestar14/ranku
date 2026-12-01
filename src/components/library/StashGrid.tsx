@@ -4,10 +4,7 @@ import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import {
-  dockImageActions,
-  moveToActions,
-} from "@/components/ui/imageActions";
+import { dockImageActions, moveToAction } from "@/components/ui/imageActions";
 import { LibraryItemCard } from "./LibraryItemCard";
 import { openImageInfo } from "@/state/imageInfoState";
 import { MENU_MAX_HEIGHT_CLASS } from "@/constants/layout";
@@ -36,7 +33,6 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
     x: number;
     y: number;
   } | null>(null);
-
 
   const openItemMenu = useCallback((e: React.MouseEvent, item: InboxItem) => {
     /* A long press on a phone opens the context menu in the browser, but here
@@ -69,9 +65,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
             {
               collectionName: isAllView
                 ? dock.collections.find((collection) =>
-                    collection.items.some(
-                      (item) => item.id === menuItem.id,
-                    ),
+                    collection.items.some((item) => item.id === menuItem.id),
                   )?.name
                 : dock.collections.find(
                     (collection) => collection.id === activeCollectionId,
@@ -79,9 +73,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
               isOnBoard: usedOnBoard.has(menuItem.imageSrc),
             },
           ),
-        onRemove: canRemove
-          ? () => dock.handleDeleteItem(menuItem)
-          : undefined,
+        onRemove: canRemove ? () => dock.handleDeleteItem(menuItem) : undefined,
       })
     : [];
 
@@ -89,7 +81,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
      the other library actions rather than in a toolbar that needs a selection
      first. */
   const moveActions = menuItem
-    ? moveToActions(
+    ? moveToAction(
         dock.collections,
         (collectionId) =>
           dock.moveItemsToCollection([menuItem.id], collectionId),
@@ -175,7 +167,6 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
               scrollerClassName="h-full"
               align="center"
               contentClassName="px-4"
-              /* Survives the dock collapsing mid-drag and springing back. */
               persistKey={`dock-${key}`}
             >
               {!isAllView && (
@@ -185,7 +176,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
                   className="shrink-0 w-28 h-40 text-sm border border-dashed border-hairline rounded-tile
                              flex flex-col items-center justify-center text-muted
                              hover:text-primary hover:border-primary card-veil hover:bg-hover
-                             transition-colors group"
+                             transition-colors group mr-1.5"
                 >
                   <span className="mb-3 transition-transform duration-200 group-hover:scale-110">
                     <PixelIcon name="upload" size={27} />
@@ -206,7 +197,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
                       exit={{ opacity: 0, scale: 0.94 }}
                       transition={motionPreset.snappy}
                       key={`${key}-${item.id}`}
-                      className="shrink-0 p-2"
+                      className="shrink-0 p-1.5"
                       style={{
                         contentVisibility: "auto",
                         containIntrinsicSize: "128px 176px",
@@ -243,7 +234,6 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
         ariaLabel="Image actions"
         className={`${MENU_MAX_HEIGHT_CLASS} overflow-y-auto scrollbar-ios`}
       />
-
     </div>
   );
 });

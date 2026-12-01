@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Copy } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { ModalActions } from "@/components/ui/ModalActions";
-import { AppImage } from "@/components/ui/AppImage";
+import { AppImage } from "@/components/app/AppImage";
 import { useToast } from "@/context/ToastContext";
 import type { InboxItem } from "@/types";
 import {
@@ -140,7 +140,10 @@ export const ImageInfoModal: React.FC<ImageInfoModalProps> = ({
             <Row label="Details" value={item.meta.subtitle} wrap />
           )}
           <Row label="Name" value={imageFileName(item.imageSrc)} wrap />
-          <Row label="Source" value={imageSourceLabel(item.imageSrc, item.meta)} />
+          <Row
+            label="Source"
+            value={imageSourceLabel(item.imageSrc, item.meta)}
+          />
           {item.meta?.providerId && (
             <Row label="Catalogue ID" value={item.meta.providerId} />
           )}

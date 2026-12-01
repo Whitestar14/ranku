@@ -6,9 +6,9 @@ export type { LibraryDockProps };
 
 export function LibraryDock({ requestConfirm, onOpenAbout }: LibraryDockProps) {
   return (
-    <BottomDockLayout 
-      dock={useLibraryController(requestConfirm)} 
-      requestConfirm={requestConfirm} 
+    <BottomDockLayout
+      dock={useLibraryController(requestConfirm)}
+      requestConfirm={requestConfirm}
       onOpenAbout={onOpenAbout}
     />
   );

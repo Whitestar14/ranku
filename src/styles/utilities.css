@@ -179,16 +179,13 @@
   --loader-cell: 12px;
   --loader-gap: 3px;
   --loader-pitch: calc(var(--loader-cell) + var(--loader-gap));
-  /* Includes the gap after the twelfth cell. `steps(12)` then advances
-     exactly one cell per step; without it the fill boundary landed inside
-     cells and the ramp showed half squares mid-animation. */
-  --loader-width: calc(var(--loader-pitch) * 12);
+  --loader-width: calc(var(--loader-pitch) * 10);
 
   position: relative;
-  box-sizing: content-box;
+  /* box-sizing: content-box; */
   width: var(--loader-width);
-  height: var(--loader-cell);
-  margin-right: calc(var(--loader-gap) * -1);
+  height: calc(var(--loader-cell) + 1px);
+  /* margin-right: calc(var(--loader-gap) * -1); */
   border: 2px solid color-mix(in srgb, var(--color-text) 26%, transparent);
 
   background-image: repeating-linear-gradient(

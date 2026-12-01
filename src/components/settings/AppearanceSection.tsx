@@ -17,11 +17,7 @@ import type {
   TierSpacing,
 } from "@/types";
 import type { BoardPatch } from "@/store/slices/rankSlice";
-import {
-  IMAGE_GAP_MAX,
-  IMAGE_RADIUS_MAX,
-  type BoardStyle,
-} from "@/utils/boardStyle";
+import { IMAGE_GAP_MAX, IMAGE_RADIUS_MAX, type BoardStyle } from "@/board";
 
 /* The quiet half of the palette: the appearance-driven default, no fill at all,
    and two light / two dark papers. Nothing blue — a blue sheet fights the
@@ -168,7 +164,13 @@ const BackgroundRow: React.FC<{
 /*  Aspect glyph                                                      */
 /* ------------------------------------------------------------------ */
 
-const ASPECT_RATIOS: readonly AspectRatio[] = ["1:1", "3:4", "4:3", "16:9", "9:16"];
+const ASPECT_RATIOS: readonly AspectRatio[] = [
+  "1:1",
+  "3:4",
+  "4:3",
+  "16:9",
+  "9:16",
+];
 const GLYPH_MAX = 22;
 
 const AspectGlyph: React.FC<{ ratio: AspectRatio; active: boolean }> = ({
@@ -207,8 +209,6 @@ interface AppearanceSectionProps {
   /** Resolved once by the rail, so this panel never re-derives the board. */
   board: BoardStyle;
   background: BoardBackground;
-  /** Whether any position actually holds an artwork. */
-  hasImages: boolean;
   onPickBackgroundImage: () => void;
   onUpdateRank: (updates: BoardPatch) => void;
 }
@@ -217,24 +217,21 @@ export const AppearanceSection: React.FC<AppearanceSectionProps> = ({
   projectType,
   board,
   background,
-  hasImages,
   onPickBackgroundImage,
   onUpdateRank,
 }) => {
-  /* Artwork styling is offered only while the board draws artwork: hidden
-     pictures have no radius, gap or border to shape. Aspect ratio is part of
-     the same group for the same reason — with no artwork it shapes nothing. */
   const showsArtworkStyle =
-    (projectType === "ranking" || projectType === "list") &&
-    board.showImages &&
-    hasImages;
+    (projectType === "ranking" || projectType === "list") && board.showImages;
+  /* A List's aspect ratio belongs with its Images switch, so this panel only
+     offers it for a grid. */
+  const showsAspectRatio = projectType === "ranking" && board.showImages;
 
   return (
     <div className="flex flex-col gap-2.5">
       <SectionHeader>Appearance</SectionHeader>
 
       <SettingsCard className="divide-y divide-hairline">
-        {showsArtworkStyle && (
+        {showsAspectRatio && (
           <Field label="Aspect Ratio" value={board.aspectRatio}>
             <SegmentedControl
               value={board.aspectRatio}
@@ -285,8 +282,10 @@ export const AppearanceSection: React.FC<AppearanceSectionProps> = ({
             />
 
             <NumberedSlider
-              label="Gap"
-              value={board.imageGap}
+              /* A List's gutter separates rows, never artworks; calling it a
+                 gap left the two meanings sharing one label. */
+              label={projectType === "list" ? "Row Gap" : "Gap"}
+              value={projectType === "list" ? board.rowGap : board.gap}
               min={0}
               max={IMAGE_GAP_MAX}
               step={2}

@@ -56,7 +56,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
           Anime posters and rankings
         </p>
         <p className="text-caption-2 text-faint mt-1 tabular-nums">
-          Version {APP_VERSION}
+          Happy Holidays! (v{APP_VERSION})
         </p>
       </div>
 
@@ -71,7 +71,6 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
             right={
               <>
                 <span className="text-subheadline text-muted mr-1">machu</span>
-                <ExternalLink size={13} className="text-muted/60" aria-hidden />
                 <span className="sr-only"> (opens in a new tab)</span>
               </>
             }

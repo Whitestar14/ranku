@@ -4,7 +4,7 @@ import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { useShallow } from "zustand/react/shallow";
 import { Modal } from "@/components/ui/Modal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { AppImage } from "@/components/ui/AppImage";
+import { AppImage } from "@/components/app/AppImage";
 import { useStore } from "@/store/useStore";
 import { useCropState } from "@/state/cropState";
 import { readFileAsDataURL } from "@/utils/imageFile";
@@ -70,8 +70,6 @@ export const BoardBackgroundModal: React.FC<{
             crop: { zoom, x: Math.round(posX), y: Math.round(posY) },
           },
         }),
-      /* Framing is a step inside choosing a background, not a detour out of
-         it: however the crop ends, the picker comes back. */
       onClose: () => onReopen?.(),
     });
   };
@@ -187,12 +185,11 @@ export const BoardBackgroundModal: React.FC<{
                   aria-label="Use this image as the background"
                   onClick={() => apply(src)}
                   className={`relative aspect-3/4 rounded-mini overflow-hidden squircle transition-transform
-                             duration-150 hover:scale-[1.04] active:scale-95 ${
+                             duration-75 active:scale-95 ${
                                picked?.src === src
                                  ? "shadow-[0_0_0_2px_var(--color-primary)]"
                                  : ""
                              }`}
-                  style={{ borderRadius: "var(--radius-mini)" }}
                 >
                   <AppImage
                     src={src}

@@ -8,6 +8,7 @@ import {
   Type,
 } from "lucide-react";
 import type {
+  AspectRatio,
   GridConfig,
   LabelAlign,
   ProjectType,
@@ -15,7 +16,7 @@ import type {
 } from "@/types";
 import type { BoardPatch } from "@/store/slices/rankSlice";
 
-import type { BoardStyle } from "@/utils/boardStyle";
+import type { Board } from "@/board";
 import {
   CAPTION_SCALE_MAX,
   CAPTION_SCALE_MIN,
@@ -25,13 +26,11 @@ import {
   LIST_ROW_HEIGHT_MIN,
   TIER_ROW_HEIGHT_MAX,
   TIER_ROW_HEIGHT_MIN,
-} from "@/utils/boardStyle";
+} from "@/board";
 
 export interface SettingsContext {
   projectType: ProjectType;
-  board: BoardStyle;
-  /** Whether any position on the board holds an artwork. */
-  hasImages: boolean;
+  board: Board;
   rows: number;
   cols: number;
   cellCount: number;
@@ -78,10 +77,9 @@ export interface SettingItem {
   icon?: React.ComponentType<{ size?: number }>;
   /** Restricts the row to the boards it means something on. */
   for?: ProjectType[];
-  /** Board must actually hold artwork for this row to matter. */
-  requiresImages?: boolean;
   control: SettingControl;
-  /** Options that appear directly under this row while it is on. */
+  /** Options that appear under this row while it is on. A row with options is
+   *  a combo: one switch, and the settings it governs directly beneath it. */
   children?: SettingItem[];
 }
 
@@ -102,19 +100,71 @@ const toggle = (
   icon,
   control: {
     kind: "toggle",
-    value: (ctx) => Boolean(ctx.board[key as keyof BoardStyle]),
+    value: (ctx) => Boolean(ctx.board[key as keyof Board]),
     onChange: (ctx, value) => {
-      if (value !== Boolean(ctx.board[key as keyof BoardStyle]))
-        ctx.toggle(key);
+      if (value !== Boolean(ctx.board[key as keyof Board])) ctx.toggle(key);
     },
   },
   ...extra,
 });
 
-/** Size, shape and structure. Names say which object the number belongs to. */
-export const DIMENSION_GROUPS: SettingGroup[] = [
+const ASPECT_RATIOS: readonly AspectRatio[] = [
+  "1:1",
+  "3:4",
+  "4:3",
+  "16:9",
+  "9:16",
+];
+
+const aspectRatioItem: SettingItem = {
+  id: "aspect-ratio",
+  label: "Aspect Ratio",
+  control: {
+    kind: "segmented",
+    value: (c) => c.board.aspectRatio,
+    options: ASPECT_RATIOS.map((ratio) => ({ value: ratio, label: ratio })),
+    onChange: (c, value) => c.patch({ aspectRatio: value as AspectRatio }),
+  },
+};
+
+const imagePaddingItem: SettingItem = {
+  id: "image-padding",
+  label: "Image Padding",
+  control: {
+    kind: "segmented",
+    value: (c) => (c.board.imageInset > 0 ? "padded" : "flush"),
+    options: [
+      { value: "padded", label: "Padded" },
+      { value: "flush", label: "Flush" },
+    ],
+    onChange: (c, value) => c.patch({ imagePadding: value === "padded" }),
+  },
+};
+
+/** The size of a caption belongs to the caption, so it sits inside the combo
+ *  that owns it rather than in a section of its own. */
+const titleSizeItem: SettingItem = {
+  id: "title-size",
+  label: "Title Size",
+  control: {
+    kind: "slider",
+    value: (c) => c.board.captionScale,
+    min: CAPTION_SCALE_MIN,
+    max: CAPTION_SCALE_MAX,
+    step: 0.05,
+    suffix: "×",
+    onChange: (c, value) => c.patch({ captionScale: value }),
+  },
+};
+
+/**
+ * Size, shape and structure. Names say which object the number belongs to:
+ * a grid has a cell, a List and a tier rail have a row, and only a List row's
+ * gutter is called a row gap.
+ */
+export const SETTING_GROUPS: SettingGroup[] = [
   {
-    id: "structure",
+    id: "layout",
     title: "Layout",
     items: [
       {
@@ -169,8 +219,6 @@ export const DIMENSION_GROUPS: SettingGroup[] = [
         },
       },
       {
-        /* A List row can be a slim band; a tier band has to hold a poster, so
-           the two share a name and a field but not a range. */
         id: "list-row-size",
         label: "Row Size",
         for: ["list"],
@@ -179,19 +227,6 @@ export const DIMENSION_GROUPS: SettingGroup[] = [
           value: (ctx) => ctx.board.rowHeight,
           min: LIST_ROW_HEIGHT_MIN,
           max: LIST_ROW_HEIGHT_MAX,
-          step: 4,
-          onChange: (ctx, value) => ctx.patch({ rowHeight: value }),
-        },
-      },
-      {
-        id: "tier-row-size",
-        label: "Row Size",
-        for: ["tierlist"],
-        control: {
-          kind: "slider",
-          value: (ctx) => ctx.board.rowHeight,
-          min: TIER_ROW_HEIGHT_MIN,
-          max: TIER_ROW_HEIGHT_MAX,
           step: 4,
           onChange: (ctx, value) => ctx.patch({ rowHeight: value }),
         },
@@ -209,59 +244,33 @@ export const DIMENSION_GROUPS: SettingGroup[] = [
         },
       },
       {
-        id: "image-padding",
-        label: "Image Padding",
-        for: ["list"],
-        requiresImages: true,
+        /* A List row can be a slim band; a tier band has to hold a poster, so
+           the two share a name and a field but not a range. */
+        id: "tier-row-size",
+        label: "Row Size",
+        for: ["tierlist"],
         control: {
-          kind: "segmented",
-          value: (ctx) => (ctx.board.imageInset > 0 ? "padded" : "flush"),
-          options: [
-            { value: "padded", label: "Padded" },
-            { value: "flush", label: "No pad" },
-          ],
-          onChange: (ctx, value) =>
-            ctx.patch({ imagePadding: value === "padded" }),
+          kind: "slider",
+          value: (ctx) => ctx.board.rowHeight,
+          min: TIER_ROW_HEIGHT_MIN,
+          max: TIER_ROW_HEIGHT_MAX,
+          step: 4,
+          onChange: (ctx, value) => ctx.patch({ rowHeight: value }),
         },
       },
+      toggle("showImages", "Images", ImageIcon, {
+        for: ["list"],
+        children: [aspectRatioItem, imagePaddingItem],
+      }),
     ],
   },
-];
-
-/**
- * What the board shows besides its artwork. Date and watermark stay here; the
- * board title does too until it grows its own settings.
- */
-/**
- * The size of a caption belongs to the caption, so it appears underneath the
- * toggle that owns it rather than in a section of its own.
- */
-const captionSizeItem = (id: string): SettingItem => ({
-  id,
-  label: "Title Size",
-  control: {
-    kind: "slider",
-    value: (c) => c.board.captionScale,
-    min: CAPTION_SCALE_MIN,
-    max: CAPTION_SCALE_MAX,
-    step: 0.05,
-    suffix: "×",
-    onChange: (c, value) => c.patch({ captionScale: value }),
-  },
-});
-
-export const DECORATION_GROUPS: SettingGroup[] = [
   {
-    id: "decorations",
-    title: "Decorations",
+    id: "content",
+    title: "Content",
     items: [
-      toggle("showTitle", "Board Title", Type),
-      toggle("showNumbers", "Numbers", Hash, { for: ["ranking", "list"] }),
-      toggle("showScores", "Scores", Star, { for: ["list"] }),
-      toggle("showImages", "Images", ImageIcon, { for: ["list"] }),
       toggle("showRowTitles", "Row Titles", ListOrdered, {
         for: ["list"],
-        children: [captionSizeItem("row-title-size")],
+        children: [titleSizeItem],
       }),
       toggle("showTileLabels", "Image Titles", Type, {
         for: ["ranking", "tierlist"],
@@ -280,9 +289,18 @@ export const DECORATION_GROUPS: SettingGroup[] = [
                 c.patch({ labelAlign: value as LabelAlign }),
             },
           },
-          captionSizeItem("caption-size"),
+          titleSizeItem,
         ],
       }),
+    ],
+  },
+  {
+    id: "decorations",
+    title: "Decorations",
+    items: [
+      toggle("showTitle", "Board Title", Type),
+      toggle("showNumbers", "Numbers", Hash, { for: ["ranking", "list"] }),
+      toggle("showScores", "Scores", Star, { for: ["list"] }),
       toggle("showDate", "Date", Calendar),
       toggle("showWatermark", "Watermark", Droplets),
     ],
@@ -293,8 +311,4 @@ export const DECORATION_GROUPS: SettingGroup[] = [
 export const itemApplies = (
   item: SettingItem,
   ctx: SettingsContext,
-): boolean => {
-  if (item.for && !item.for.includes(ctx.projectType)) return false;
-  if (item.requiresImages && !ctx.hasImages) return false;
-  return true;
-};
+): boolean => !item.for || item.for.includes(ctx.projectType);

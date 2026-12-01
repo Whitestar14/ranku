@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Minus, Plus } from "lucide-react";
-import { useOverlayStack } from "@/context/OverlayContext";
 
 const SCORE_STEP = 1;
 /** The top of the scale; printed inside the field so the range needs no caption. */
@@ -70,8 +69,6 @@ export const ScorePopover: React.FC<{
   onClose: () => void;
 }> = ({ anchor, rating, onPick, onClear, onClose }) => {
   const panelRef = React.useRef<HTMLDivElement>(null);
-  const overlayId = React.useRef(Symbol("score"));
-  const overlay = useOverlayStack();
   const [position, setPosition] = useState<{
     left: number;
     top: number;
@@ -125,21 +122,11 @@ export const ScorePopover: React.FC<{
     });
   }, [anchor]);
 
-  /* This owns the click that dismisses it, even when it was opened from inside
-     a sheet: closing the popover must not also close the sheet. */
-  useEffect(() => {
-    const pop = overlay.push(overlayId.current);
-    return () => {
-      window.setTimeout(pop, 40);
-    };
-  }, [overlay]);
-
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (panelRef.current?.contains(target)) return;
       if (anchor?.contains(target)) return;
-      if (!overlay.isTop(overlayId.current)) return;
       onClose();
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -154,7 +141,7 @@ export const ScorePopover: React.FC<{
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [anchor, onClose, overlay]);
+  }, [anchor, onClose]);
 
   /* Focus waits for the measured position: the panel is portalled with
      `visibility: hidden` until then, and a hidden field cannot take focus. */

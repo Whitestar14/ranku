@@ -125,8 +125,8 @@ html[data-no-grain] {
     "Work Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text",
     "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono:
-    "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, "Liberation Mono",
-    "Courier New", monospace;
+    "SF Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, Monaco,
+    "Liberation Mono", "Courier New", monospace;
 
   --text-caption-2: 0.6875rem;
   --text-caption-2--line-height: 0.8125rem;

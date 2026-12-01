@@ -4,7 +4,7 @@ import { GridView } from "@grid/GridView";
 import { ListView } from "@list/ListView";
 import { TierListView } from "@tiers/TierListView";
 import { PixelWordmark } from "@/components/app/PixelWordmark";
-import { resolveBoardStyle } from "@/utils/boardStyle";
+import { resolveBoardStyle } from "@/board";
 import type { Rank } from "@/types";
 import { motion as motionPreset } from "@/lib/motion";
 

@@ -1,12 +1,12 @@
 import React from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SettingRow } from "@/components/ui/SettingCard";
 import { Toggle } from "@/components/ui/Toggle";
 import { Field, NumberedSlider, SectionHeader, SettingsCard } from "./SettingsParts";
 import { StepperRow } from "./StepperRow";
 import {
-  DECORATION_GROUPS,
-  DIMENSION_GROUPS,
+  SETTING_GROUPS,
   itemApplies,
   type SettingGroup,
   type SettingItem,
@@ -83,32 +83,33 @@ const ItemBlock: React.FC<{ item: SettingItem; ctx: SettingsContext }> = ({
 }) => {
   if (!itemApplies(item, ctx)) return null;
 
-  /* A toggle that owns options reveals them under itself, indented, only while
-     it is on. That is what keeps "Image Titles" from reading as three separate
-     switches scattered across the panel. */
-  const revealsOptions =
-    item.control.kind === "toggle" &&
-    item.control.value(ctx) &&
-    item.children &&
-    item.children.length > 0;
+  /* A combo keeps its options directly beneath itself, indented to the label
+     they belong to — not in a second nested card, which read as a separate
+     control group instead of one feature with settings. */
+  const children = item.children?.filter((child) => itemApplies(child, ctx));
+  const reveals = item.control.kind === "toggle" && item.control.value(ctx);
 
   return (
     <div>
       <ControlRow item={item} ctx={ctx} />
-      {revealsOptions && (
-        <div className="pl-11 pr-2.5 pb-2">
-          <div
-            className="overflow-hidden rounded-chip divide-y divide-hairline"
-            style={{ backgroundColor: "var(--color-surface-secondary)" }}
+      <AnimatePresence initial={false}>
+        {reveals && children && children.length > 0 && (
+          <motion.div
+            key="options"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
+            className="overflow-hidden"
           >
-            {item.children!
-              .filter((child) => itemApplies(child, ctx))
-              .map((child) => (
+            <div className="ml-11 mr-4 divide-y divide-hairline border-l border-hairline">
+              {children.map((child) => (
                 <ControlRow key={child.id} item={child} ctx={ctx} />
               ))}
-          </div>
-        </div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
@@ -138,10 +139,7 @@ const Group: React.FC<{ group: SettingGroup; ctx: SettingsContext }> = ({
  */
 export const BoardSettings: React.FC<{ ctx: SettingsContext }> = ({ ctx }) => (
   <>
-    {DIMENSION_GROUPS.map((group) => (
-      <Group key={group.id} group={group} ctx={ctx} />
-    ))}
-    {DECORATION_GROUPS.map((group) => (
+    {SETTING_GROUPS.map((group) => (
       <Group key={group.id} group={group} ctx={ctx} />
     ))}
   </>

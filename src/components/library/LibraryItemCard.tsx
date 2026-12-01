@@ -2,7 +2,7 @@ import React from "react";
 import { RotateCcw, X } from "lucide-react";
 import { useDraggable } from "@dnd-kit/core";
 import type { InboxItem } from "@/types";
-import { AppImage } from "@/components/ui/AppImage";
+import { AppImage } from "@/components/app/AppImage";
 import { cn } from "@/utils";
 
 export interface LibraryItemCardProps {
@@ -107,7 +107,7 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
             className="absolute top-1.5 right-1.5 grid place-items-center size-6
                      material-thin squircle text-text hover:text-destructive
                      z-10 opacity-60 hover:opacity-100
-                     focus-visible:opacity-100 touch-target rounded-(--radius-mini)"
+                     focus-visible:opacity-100 touch-target rounded-tile"
           >
             <X size={13} strokeWidth={2.6} />
           </button>

@@ -6,15 +6,11 @@ import { useStore } from "@/store/useStore";
 import type { CellData } from "@/types";
 import { DEFAULT_ASPECT, aspectToCss } from "@/utils/ui";
 import { UrlInputModal } from "@/components/ui/UrlInputModal";
-import { AppImage } from "@/components/ui/AppImage";
+import { AppImage } from "@/components/app/AppImage";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
 import { TileEmptyState } from "./TileEmptyState";
 import { useTile } from "./useTile";
-import {
-  dropTint,
-  restingTileShadow,
-  type BoardStyle,
-} from "@/utils/boardStyle";
+import { dropTint, type BoardStyle } from "@/board";
 import { TileSelectionRing } from "@tile/TileSelectionRing";
 import { TileCaption } from "@tile/TileCaption";
 
@@ -89,13 +85,7 @@ export const Tile = React.memo(function Tile({
 
   const caption = cell.textLabel ?? cell.meta?.title ?? "";
 
-  const resting = restingTileShadow({
-    borderless: board.borderless,
-    gap: board.imageGap,
-    index,
-    cols,
-    count,
-  });
+  const resting = board.tileShadow(index, cols, count);
 
   return (
     <div
@@ -200,10 +190,9 @@ export const Tile = React.memo(function Tile({
             aria-haspopup="menu"
             aria-expanded={tile.isMenuOpen}
             onClick={(e) => tile.openMenu(e, e.currentTarget)}
-            className="absolute top-1.5 right-1.5 z-10 flex items-center justify-center w-[22px] h-[22px]
+            className="absolute top-1.5 right-1.5 z-10 flex items-center justify-center size-5.5
                        media-scrim squircle hover:brightness-125 active:scale-95
-                       transition-transform duration-150 affordance touch-target"
-            style={{ borderRadius: "var(--radius-mini)" }}
+                       transition-transform duration-150 affordance touch-target rounded-tile"
           >
             <MoreHorizontal size={14} strokeWidth={2.5} />
           </button>

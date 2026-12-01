@@ -13,12 +13,12 @@ import {
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { PixelText } from "@/components/pixel/PixelText";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import { AppImage } from "@/components/ui/AppImage";
+import { AppImage } from "@/components/app/AppImage";
 import { UrlInputModal } from "@/components/ui/UrlInputModal";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import type { CellData } from "@/types";
-import { dropTint, selectActiveBoard } from "@/utils/boardStyle";
+import { dropTint, selectActiveBoard } from "@/board";
 import { aspectToCss, ratioValue } from "@/utils/ui";
 import { useTile } from "@tile/useTile";
 import { TileSelectionRing } from "@tile/TileSelectionRing";
@@ -209,9 +209,6 @@ export const ListRow = React.memo(function ListRow({
       {...listeners}
       style={
         {
-          /* The row being dragged must not follow the pointer itself: the drag
-             overlay is the only moving copy, and a transformed row is clipped
-             by the table's own rounded edge. */
           transform: isDragging ? undefined : CSS.Transform.toString(transform),
           transition,
           height: rowHeight,
@@ -243,18 +240,12 @@ export const ListRow = React.memo(function ListRow({
       className={`group item-enter relative flex items-stretch overflow-hidden
         outline-none focus-visible:focus-ring focus-visible:-outline-offset-2
         hover:bg-(--board-layer-hover)
-        ${
-          board.imageGap === 0 && !board.borderless && index > 0
-            ? "border-t border-(--board-hairline)"
-            : ""
-        }
+        ${board.rowSeparator(index) ? "border-t border-(--board-hairline)" : ""}
         ${isDragging ? "opacity-25 z-0" : "z-10"}
         ${isOver ? "z-20" : ""}
         transition-colors duration-150
       `}
     >
-      {/* The same wash a grid tile takes, so a row reads as the drop target
-          rather than only wearing a frame. */}
       {(isOver || tile.isFileDragOver) && (
         <span
           aria-hidden
@@ -277,12 +268,11 @@ export const ListRow = React.memo(function ListRow({
 
       {/* ── Rank ───────────────────────────────────────────────────── */}
       {board.showNumbers && (
-        <div className="relative flex w-10 shrink-0 items-center justify-center sm:w-[52px]">
+        <div className="relative flex w-10 shrink-0 items-center justify-center sm:w-13">
           <PixelText
             text={String(index + 1)}
             height={numeralHeight}
             label={`Rank ${index + 1}`}
-            /* Neutral by design: the rank is structure, not an accent. */
             className="text-(--board-muted) transition-colors duration-150 group-hover:text-(--board-ink)"
           />
           <GripVertical
@@ -397,8 +387,8 @@ export const ListRow = React.memo(function ListRow({
                 setRating(10);
               }
             }}
-            className={`flex h-full shrink-0 flex-col items-end justify-center gap-0.5
-                      rounded-chip px-1.5 text-right outline-none transition-colors
+            className={`flex shrink-0 flex-col items-center justify-center gap-0.5
+                      rounded-chip px-1.5 py-1 text-right outline-none transition-colors
                       duration-150 hover:bg-(--board-chip) focus-visible:focus-ring
                       ml-auto w-17
                       ${isScoreOpen ? "bg-(--board-chip)" : ""}`}
@@ -430,10 +420,7 @@ export const ListRow = React.memo(function ListRow({
         )}
       </div>
 
-      {/* ── Artwork ────────────────────────────────────────────────────
-          Padded by its own setting, so 0 leaves the image flush with the
-          row's edge. Its own ⋮ opens the image menu; the row menu lives in a
-          column outside it, exactly like a tier row's. */}
+      {/* ── Artwork ────────────────────────────────────────────────────*/}
       {board.showImages && (
         <div
           className="relative flex shrink-0 items-center"
@@ -497,7 +484,7 @@ export const ListRow = React.memo(function ListRow({
                 onDoubleClick={(e) => e.stopPropagation()}
                 onPointerDown={(e) => e.stopPropagation()}
                 className="absolute right-1 top-1 z-10 flex items-center justify-center
-                           w-5.5 h-5.5 media-scrim squircle hover:brightness-125
+                           size-5.5 media-scrim squircle hover:brightness-125
                            active:scale-95 transition-transform duration-150
                            affordance touch-target"
                 style={{ borderRadius: "var(--radius-mini)" }}
@@ -509,8 +496,7 @@ export const ListRow = React.memo(function ListRow({
         </div>
       )}
 
-      {/* Row actions, outside the artwork so they never read as image
-          controls. */}
+      {/* Row actions */}
       <div
         data-export-hide=""
         className="relative w-8.5 shrink-0 flex items-center justify-center"

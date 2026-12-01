@@ -47,8 +47,6 @@ export const DockExpandedContent: React.FC<DockExpandedContentProps> = ({
   return (
     <div className="flex flex-col w-full h-full grow-0 shrink-0 animate-in fade-in duration-300">
       <DockHeader title="Library" onCollapse={dock.toggleExpand}>
-        {/* `hug` + Title Case so these read as the same control as every other
-            segmented switch in the app. */}
         <div onClick={(e) => e.stopPropagation()}>
           <SegmentedControl
             hug
@@ -91,8 +89,6 @@ export const DockExpandedContent: React.FC<DockExpandedContentProps> = ({
             />
           )}
 
-          {/* One tab at a time. The hidden one used to stay mounted and kept
-              a full row of decoded posters alive behind the other. */}
           {dock.activeTab === "search" && (
             <div className="flex flex-1 min-h-0 flex-col px-4 pt-2 pb-2">
               <SearchPanel

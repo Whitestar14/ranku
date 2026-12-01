@@ -33,7 +33,7 @@ import {
   clampCellWidth,
   clampImageGap,
   clampImageRadius,
-} from "@/utils/boardStyle";
+} from "@/board";
 import { logError } from "@/utils/log";
 
 export const SCHEMA_VERSION = 9;
@@ -615,10 +615,6 @@ export const createDefaultState = (): GlobalState => {
 };
 
 export const exportStateToJson = (state: GlobalState) => {
-  /* Backups carry durable state only. Exporting the live store wrote the
-     selection, an armed placement and a pending dialog callback into the file
-     (the last one as `null`), which made the backup larger and the restore
-     noisier than it needed to be. */
   const snapshot: GlobalState = {
     version: SCHEMA_VERSION,
     activeRankId: state.activeRankId,

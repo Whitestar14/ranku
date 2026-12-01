@@ -1,7 +1,7 @@
 import React from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { Check, Plus } from "lucide-react";
-import { AppImage } from "@/components/ui/AppImage";
+import { AppImage } from "@/components/app/AppImage";
 import type { ImageMeta } from "@/types";
 import { metaFromSearchResult } from "@/utils/imageMeta";
 import type { MediaResult } from "@/core/metadata";
@@ -34,12 +34,9 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
           group/card relative aspect-[3/4] w-full overflow-hidden squircle cursor-grab
           material-card active:cursor-grabbing
           transition-transform duration-200 ease-spring
+          rounded-tile shadow-[inset_0_0_0_0.5px_var(--material-hairline)]
           ${isDragging ? "scale-95 opacity-50" : "hover:scale-[1.03]"}
         `}
-          style={{
-            borderRadius: "var(--radius-tile)",
-            boxShadow: "inset 0 0 0 0.5px var(--material-hairline)",
-          }}
         >
           <AppImage
             src={item.thumbnailUrl}
@@ -50,7 +47,6 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
               isAdded ? "opacity-40 grayscale" : ""
             }`}
           />
-
 
           <button
             type="button"
@@ -76,13 +72,12 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
           </button>
         </div>
 
-
         <span className="h-[2.1em] text-caption-1 leading-tight text-muted line-clamp-2 px-0.5">
           {item.title}
         </span>
       </div>
     );
-  }
+  },
 );
 
 SearchResultCard.displayName = "SearchResultCard";

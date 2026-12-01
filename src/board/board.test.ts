@@ -8,8 +8,8 @@ import {
   LIST_ROW_HEIGHT_MAX,
   TIER_ROW_HEIGHT_MAX,
   resolveBoardStyle,
-} from "./boardStyle";
-import { createBlankRank } from "./storage";
+} from "./board";
+import { createBlankRank } from "@/utils/storage";
 
 const makeGrid = (overrides: Partial<GridBoard> = {}): GridBoard => ({
   ...(createBlankRank("ranking") as GridBoard),
@@ -20,7 +20,7 @@ describe("resolveBoardStyle", () => {
   it("keeps a zero radius and zero gap seamless", () => {
     const board = resolveBoardStyle(makeGrid({ imageRadius: 0, imageGap: 0 }));
     expect(board.imageRadius).toBe(0);
-    expect(board.imageGap).toBe(0);
+    expect(board.gap).toBe(0);
     expect(board.isCard).toBe(false);
   });
 
