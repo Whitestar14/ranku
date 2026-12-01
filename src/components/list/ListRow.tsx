@@ -6,6 +6,7 @@ import {
   ChevronUp,
   GripVertical,
   MoreHorizontal,
+  Plus,
   Star,
   Trash2,
 } from "lucide-react";
@@ -19,9 +20,14 @@ import { useShallow } from "zustand/react/shallow";
 import type { CellData } from "@/types";
 import { dropTint, selectActiveBoard } from "@/utils/boardStyle";
 import { aspectToCss, ratioValue } from "@/utils/ui";
-import { useTile } from "./tile/useTile";
-import { TileSelectionRing } from "./tile/TileSelectionRing";
-import { ScorePopover } from "./list/ScorePopover";
+import { useTile } from "@tile/useTile";
+import { TileSelectionRing } from "@tile/TileSelectionRing";
+import { ScorePopover } from "@/components/list/ScorePopover";
+import {
+  closeScorePopover,
+  openScorePopover,
+  useScorePopoverOpen,
+} from "@/state/scorePopoverState";
 
 export interface ListRowProps {
   index: number;
@@ -82,7 +88,9 @@ export const ListRow = React.memo(function ListRow({
 
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState(data?.textLabel || "");
-  const [isScoreOpen, setIsScoreOpen] = useState(false);
+  /* Keyed on the cell's id, so the editor follows a row through a reorder. */
+  const scoreId = data?.id || `row-${index}`;
+  const isScoreOpen = useScorePopoverOpen(scoreId);
   const [isRowMenuOpen, setIsRowMenuOpen] = useState(false);
   const [rowMenuAnchor, setRowMenuAnchor] = useState<{
     x: number;
@@ -105,6 +113,10 @@ export const ListRow = React.memo(function ListRow({
   useEffect(() => {
     setDraftTitle(data?.textLabel || "");
   }, [data?.textLabel]);
+
+  /* The editor is owned globally, so a row that unmounts (a board switch, a
+     deleted row) must give its slot back. */
+  useEffect(() => () => closeScorePopover(scoreId), [scoreId]);
 
   const commitTitle = useCallback(() => {
     setIsEditingTitle(false);
@@ -135,6 +147,12 @@ export const ListRow = React.memo(function ListRow({
     if (!rank || rank.type !== "list" || rank.cells.length <= 1) return;
     handleReorderCells(index, rank.cells.length - 1);
     handleListLength(rank.cells.length - 1);
+  }, [index]);
+
+  /** Adds an empty row directly under this one, so the new position is where
+   *  the user is looking instead of at the end of the list. */
+  const addRowBelow = useCallback(() => {
+    useStore.getState().handleInsertCellBelow(index);
   }, [index]);
 
   const openRowMenu = useCallback((e: React.MouseEvent) => {
@@ -305,6 +323,9 @@ export const ListRow = React.memo(function ListRow({
                 onClick={(e) => e.stopPropagation()}
                 onDoubleClick={(e) => e.stopPropagation()}
                 onPointerDown={(e) => e.stopPropagation()}
+                style={{
+                  fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
+                }}
                 className="w-full border-none bg-transparent p-0 text-callout font-semibold
                            leading-snug text-(--board-ink) outline-none
                            placeholder:font-medium placeholder:text-(--board-muted)"
@@ -328,6 +349,7 @@ export const ListRow = React.memo(function ListRow({
                   WebkitBoxOrient: "vertical",
                   WebkitLineClamp: titleLines,
                   overflow: "hidden",
+                  fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
                 }}
               >
                 {data.textLabel || (
@@ -354,7 +376,8 @@ export const ListRow = React.memo(function ListRow({
             aria-expanded={isScoreOpen}
             onClick={(e) => {
               e.stopPropagation();
-              setIsScoreOpen((open) => !open);
+              if (isScoreOpen) closeScorePopover(scoreId);
+              else openScorePopover(scoreId);
             }}
             onDoubleClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
@@ -459,7 +482,7 @@ export const ListRow = React.memo(function ListRow({
                 className="pointer-events-none grid h-full w-full place-items-center
                            text-(--board-muted) transition-colors duration-150"
               >
-                <PixelIcon name="upload" size={14} />
+                <PixelIcon name="plus" size={14} />
               </div>
             )}
 
@@ -523,8 +546,8 @@ export const ListRow = React.memo(function ListRow({
           onPick={setRating}
           onClear={() => handleUpdateCell(index, { rating: undefined })}
           onClose={() => {
-            setIsScoreOpen(false);
-            scoreButtonRef.current?.focus();
+            closeScorePopover(scoreId);
+            scoreButtonRef.current?.focus({ preventScroll: true });
           }}
         />
       )}
@@ -560,6 +583,12 @@ export const ListRow = React.memo(function ListRow({
             label: "Move Down",
             icon: ChevronDown,
             onClick: () => moveRow("down"),
+          },
+          {
+            label: "Add Row Below",
+            icon: Plus,
+            separator: true,
+            onClick: addRowBelow,
           },
           {
             label: "Delete Row",

@@ -54,7 +54,6 @@ describe("searchAniList", () => {
     expect(request.variables.search).toBe("berserk");
     expect(result).toMatchObject({
       id: "anilist:30013",
-      malId: 2,
       title: "Berserk",
       imageUrl: "https://cdn/berserk-xl.jpg",
       thumbnailUrl: "https://cdn/berserk-m.jpg",

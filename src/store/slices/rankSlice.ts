@@ -13,6 +13,7 @@ import type {
   VisualToggleKey,
 } from "@/types";
 import {
+  createBlankCell,
   ensureCells,
   exclusiveProjectImages,
   newTierRowId,
@@ -22,6 +23,7 @@ import {
 } from "@/utils/storeUtils";
 import { createBlankRank, createRankLike } from "@/utils/storage";
 import { localMeta } from "@/utils/imageMeta";
+import { DEFAULT_TIER_COLORS } from "@/constants/tierColors";
 
 /** A patch any board may receive; each board applies the fields it owns. */
 export type BoardPatch = Partial<Omit<GridBoard, "id" | "type">> &
@@ -35,6 +37,10 @@ export interface RankSlice {
   handleGridChange: (grid: GridConfig) => void;
   /** Adds or removes rows at the end of a ranked List. */
   handleListLength: (length: number) => void;
+  /** Inserts one blank row directly after `index` in a ranked List. */
+  handleInsertCellBelow: (index: number) => void;
+  /** Inserts one blank tier directly after `index` in a tier list. */
+  handleInsertTierBelow: (index: number) => void;
 
   handleVisualToggle: (key: VisualToggleKey) => void;
   handleCellUpload: (index: number, dataUrl: string) => void;
@@ -121,6 +127,28 @@ export const createRankSlice: StateCreator<
       } else if (length < current.cells.length) {
         current.cells = current.cells.slice(0, length);
       }
+      current.updatedAt = Date.now();
+    }),
+
+  handleInsertCellBelow: (index) =>
+    set((state) => {
+      const current = state.ranks[state.activeRankId];
+      if (!current || current.type !== "list") return;
+      const at = Math.min(current.cells.length, Math.max(0, index + 1));
+      current.cells.splice(at, 0, createBlankCell());
+      current.updatedAt = Date.now();
+    }),
+  handleInsertTierBelow: (index) =>
+    set((state) => {
+      const current = state.ranks[state.activeRankId];
+      if (!current || current.type !== "tierlist") return;
+      const at = Math.min(current.tiers.length, Math.max(0, index + 1));
+      current.tiers.splice(at, 0, {
+        id: newTierRowId(),
+        label: "New",
+        color: DEFAULT_TIER_COLORS[at % DEFAULT_TIER_COLORS.length],
+        items: [],
+      });
       current.updatedAt = Date.now();
     }),
 

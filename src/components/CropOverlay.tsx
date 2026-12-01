@@ -7,6 +7,7 @@ import { AppImage } from "@/components/ui/AppImage";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { usePanZoom } from "@/hooks/usePanZoom";
 import { useCropState, type CropSession } from "@/state/cropState";
+import { useOverlayStack } from "@/context/OverlayContext";
 import { aspectToCss, ratioValue } from "@/utils/ui";
 
 /* The frame is bounded on both axes. Without the width cap a 16:9 artwork on a
@@ -32,8 +33,17 @@ const frameWidthFor = (aspectRatio: string) => {
 
 const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
   const close = useCropState((state) => state.close);
+  const overlay = useOverlayStack();
+  const overlayId = useRef(Symbol("crop"));
   const frameRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  /* Closing the crop also hands the caller its exit, so a dialog that launched
+     the crop can return to the screen it came from. */
+  const exit = useCallback(() => {
+    close();
+    session.onClose?.();
+  }, [close, session]);
 
   const {
     zoom,
@@ -55,8 +65,10 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
   useFocusTrap(panelRef, true, { autoFocus: false });
 
   useEffect(() => {
+    const pop = overlay.push(overlayId.current);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      /* The dialog underneath must not answer the same Escape. */
+      if (event.key === "Escape" && overlay.isTop(overlayId.current)) exit();
     };
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
@@ -64,10 +76,11 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
     panelRef.current?.focus({ preventScroll: true });
 
     return () => {
+      pop();
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [close]);
+  }, [exit, overlay]);
 
   /* ---------- Zoom readout ---------- */
   /* The percentage is only useful while the gesture is happening, so it fades
@@ -95,7 +108,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
 
   const save = () => {
     session.onSave({ zoom, posX, posY });
-    close();
+    exit();
   };
 
   const isDefault =
@@ -118,7 +131,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.12, ease: "linear" }}
-        onClick={close}
+        onClick={exit}
       />
 
       <motion.div
@@ -174,15 +187,13 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
                   so the window keeps reading as a frame even against flat art. */}
               <div
                 aria-hidden
-                className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-150 ${
+                className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-150 rounded-card ${
                   isInteracting ? "opacity-100" : "opacity-90"
                 }`}
-                style={{ borderRadius: "var(--radius-card)" }}
               >
                 <span
-                  className="absolute inset-0"
+                  className="absolute inset-0 rounded-card"
                   style={{
-                    borderRadius: "var(--radius-card)",
                     boxShadow:
                       "inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset 0 0 0 2px rgba(0, 0, 0, 0.22)",
                   }}
@@ -195,10 +206,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
                 ].map((corner) => (
                   <span
                     key={corner}
-                    className={`absolute h-6 w-6 border-white/95 ${corner}`}
-                    style={{
-                      filter: "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6))",
-                    }}
+                    className={`absolute h-6 w-6 border-white/95 shadow-[0,1px,2px,rgba(0,0,0,0.6)] ${corner}`}
                   />
                 ))}
               </div>
@@ -252,7 +260,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
             aria-label="Cancel crop"
             title="Cancel"
             icon={<X size={19} strokeWidth={2.4} />}
-            onClick={close}
+            onClick={exit}
             className="material-thin"
           />
           <Button

@@ -93,6 +93,14 @@ const RowGhost: React.FC<{ index?: number; width?: number }> = ({
     /* The row is faded in place while it is dragged; the preview is the row at
        full weight. */
     clone.classList.remove("opacity-25", "z-0");
+    /* The clone inherits the row's inline `transition` (dnd-kit's sortable
+       transform). Setting `transform: none` on an element that is still
+       transitioning turned the preview's first frame into a slide-in; the
+       copy must arrive exactly where the hand is, so it carries no motion
+       of its own. */
+    clone.style.transition = "none";
+    clone.style.animation = "none";
+    clone.classList.remove("item-enter", "animate-in");
     clone.style.width = `${width ? Math.min(width, 560) : source.offsetWidth}px`;
     clone.style.transform = "none";
     clone.style.pointerEvents = "none";
@@ -229,23 +237,41 @@ const pointerOf = (event: Event | null): { x: number; y: number } | null => {
 const DragPreview: React.FC = () => {
   const { active, activatorEvent } = useDndContext();
   const ref = useRef<HTMLDivElement>(null);
+  const activeData = active?.data.current as { isRow?: boolean } | undefined;
+  /** A row is gripped where it was grabbed; a poster sits under the finger. */
+  const isRow = !!activeData?.isRow;
+  const grab = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     if (!active) return;
     const node = ref.current;
     if (!node) return;
 
+    const start = pointerOf(activatorEvent as Event | null);
+    const initial = active.rect.current.initial;
+    if (isRow && start && initial) {
+      grab.current = {
+        x: Math.max(0, Math.min(initial.width, start.x - initial.left)),
+        y: Math.max(0, Math.min(initial.height, start.y - initial.top)),
+      };
+    } else {
+      grab.current = { x: 0, y: 0 };
+    }
+
     const place = (x: number, y: number) => {
-      node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      /* The row's copy keeps the point of the row that was under the pointer,
+         so it does not jump to being centred on the cursor. */
+      const left = x - grab.current.x;
+      const top = y - grab.current.y;
+      node.style.transform = `translate3d(${left}px, ${top}px, 0)`;
       node.style.opacity = "1";
     };
-    const start = pointerOf(activatorEvent as Event | null);
     if (start) place(start.x, start.y);
 
     const onMove = (event: PointerEvent) => place(event.clientX, event.clientY);
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
-  }, [active, activatorEvent]);
+  }, [active, activatorEvent, isRow]);
 
   if (!active?.data.current) return null;
 
@@ -255,7 +281,7 @@ const DragPreview: React.FC = () => {
       aria-hidden
       className="pointer-events-none fixed left-0 top-0 z-[9999] opacity-0 will-change-transform"
     >
-      <div className="-translate-x-1/2 -translate-y-1/2">
+      <div className={isRow ? "" : "-translate-x-1/2 -translate-y-1/2"}>
         <CustomDragOverlay />
       </div>
     </div>,

@@ -3,6 +3,7 @@ import { Modal } from "@/components/ui/Modal";
 import { PixelText } from "@/components/pixel/PixelText";
 import { isPixelText } from "@/components/pixel/pixelFont";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { Button } from "./ui/Button";
 
 interface Shortcut {
   keys: string[];
@@ -70,18 +71,18 @@ export const ShortcutsSheet: React.FC<{
   <Modal
     isOpen={isOpen}
     onClose={onClose}
-    title="Keyboard Shortcuts"
+    title="App Shortcuts"
     className="max-w-md"
     contentClassName="p-0"
     headerAction={
-      <button
-        type="button"
+      <Button
+        variant="ghostPrimary"
+        size="md"
         onClick={onClose}
-        className="px-3 h-9 rounded-control text-body font-semibold text-primary
-                   hover:bg-hover transition-colors duration-150"
+        className="px-3 text-body"
       >
         Done
-      </button>
+      </Button>
     }
   >
     <div className="px-4 py-4 flex flex-col gap-6">

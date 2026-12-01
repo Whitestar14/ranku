@@ -15,6 +15,7 @@ import {
 import { readFileAsDataURL } from "@/utils/imageFile";
 import { useToast } from "@/context/ToastContext";
 import { DRAG_TYPE, DROP_TYPE } from "@/constants/drag";
+import { openImageInfo } from "@/state/imageInfoState";
 
 /** How a board tile, list row, or tier item routes a change. */
 export interface TileAdapter {
@@ -278,6 +279,17 @@ export function useTile(adapter: TileAdapter) {
     copyImage(item.imageSrc);
   }, [item?.imageSrc, copyImage]);
 
+  /** The board's own copy of Image Info, describing the artwork in this slot. */
+  const handleImageInfo = useCallback(() => {
+    if (!item?.imageSrc) return;
+    openImageInfo({
+      id: item.id,
+      imageSrc: item.imageSrc,
+      meta: item.meta,
+      createdAt: item.meta?.addedAt ?? Date.now(),
+    });
+  }, [item?.id, item?.imageSrc, item?.meta]);
+
   const handleFileDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
@@ -305,6 +317,7 @@ export function useTile(adapter: TileAdapter) {
             onCropAdjust: openCrop,
             onDownload: handleDownload,
             onCopy: handleCopy,
+            onImageInfo: handleImageInfo,
             onReturnToLibrary: returnToLibrary,
           })
         : emptyImageActions({
@@ -319,6 +332,7 @@ export function useTile(adapter: TileAdapter) {
       triggerPicker,
       handleDownload,
       handleCopy,
+      handleImageInfo,
       returnToLibrary,
     ],
   );

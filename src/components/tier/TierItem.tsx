@@ -2,17 +2,21 @@ import React, { useCallback } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { MoreHorizontal } from "lucide-react";
 import { CellData } from "@/types";
-import { PopoverMenu } from "./ui/PopoverMenu";
-import { AppImage } from "./ui/AppImage";
-import { UrlInputModal } from "./ui/UrlInputModal";
+import { PopoverMenu } from "@ui/PopoverMenu";
+import { AppImage } from "@ui/AppImage";
+import { UrlInputModal } from "@ui/UrlInputModal";
 import { useCellInteraction } from "@/hooks/useCellInteraction";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import { widthForHeight } from "@/utils/ui";
-import { useTile } from "./tile/useTile";
-import { DEFAULT_TIER_ROW_HEIGHT, dropTint, selectActiveBoard } from "@/utils/boardStyle";
-import { TileSelectionRing } from "./tile/TileSelectionRing";
-import { TileCaption } from "./tile/TileCaption";
+import { useTile } from "@tile/useTile";
+import {
+  DEFAULT_TIER_ROW_HEIGHT,
+  dropTint,
+  selectActiveBoard,
+} from "@/utils/boardStyle";
+import { TileSelectionRing } from "@tile/TileSelectionRing";
+import { TileCaption } from "@tile/TileCaption";
 
 interface TierItemProps {
   rowId: string;
@@ -165,17 +169,16 @@ export const TierItem = React.memo(function TierItem({
           />
         )}
 
-        {tile.hasImage &&
-          board?.showTileLabels &&
-          (caption || tile.isSelected) && (
-            <TileCaption
-              text={caption}
-              align={board.labelAlign}
-              onCommit={(textLabel) =>
-                handleUpdateTierItem(rowId, item.id, { textLabel })
-              }
-            />
-          )}
+        {tile.hasImage && board?.showTileLabels && (
+          <TileCaption
+            text={caption}
+            align={board.labelAlign}
+            scale={board.captionScale}
+            onCommit={(textLabel) =>
+              handleUpdateTierItem(rowId, item.id, { textLabel })
+            }
+          />
+        )}
 
         {tile.isSelected && <TileSelectionRing radius={radius} />}
       </div>

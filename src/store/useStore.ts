@@ -25,7 +25,7 @@ export interface AppState
 
 const initialDefaultState = createDefaultState();
 
-type HistoryState = Pick<GlobalState, "activeRankId" | "ranks">;
+type HistoryState = Pick<GlobalState, "activeRankId" | "ranks" | "inbox">;
 
 const sameHistory = (
   past?: Partial<HistoryState>,
@@ -34,7 +34,8 @@ const sameHistory = (
   !!past &&
   !!current &&
   past.activeRankId === current.activeRankId &&
-  past.ranks === current.ranks;
+  past.ranks === current.ranks &&
+  past.inbox === current.inbox;
 
 type HistoryCommit = (past: HistoryState, current: HistoryState) => void;
 
@@ -76,7 +77,7 @@ export const useStore = create<AppState>()(
         ...createTransferSlice(set, get, api),
       })),
       {
-        name: "anime-ranker-state",
+        name: "ranku-state",
         storage: idbStorage,
         version: SCHEMA_VERSION,
         partialize: (state): Workspace => ({
@@ -91,8 +92,7 @@ export const useStore = create<AppState>()(
         onRehydrateStorage: () => () => resetHistory(),
         merge: (persistedState: unknown, currentState: AppState) => {
           const persisted = (persistedState ?? {}) as Partial<AppState>;
-          /* A save written in another schema is not this app's state. The
-             project defaults stand in for it rather than a guessed-upgrade. */
+
           if (persisted.version !== SCHEMA_VERSION) return currentState;
 
           const ranks: Record<string, Rank> = {};
@@ -129,6 +129,7 @@ export const useStore = create<AppState>()(
       partialize: (state) => ({
         activeRankId: state.activeRankId,
         ranks: state.ranks,
+        inbox: state.inbox,
       }),
       equality: sameHistory,
       limit: 25,
@@ -186,10 +187,6 @@ export const stepHistory = (direction: "undo" | "redo"): boolean => {
   return true;
 };
 
-/**
- * Project deletion is final: it also drops the undo trail so a deleted board
- * cannot come back from history along with every image it held.
- */
 export const deleteProjects = (ids: string[], purgeLibrary = false) => {
   useStore.getState().handleDeleteRanks(ids, purgeLibrary);
   resetHistory();

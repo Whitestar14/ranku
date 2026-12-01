@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/store/useStore";
 import { selectCells } from "@/store/selectors";
-import { Cell } from "@/components/Cell";
+import { Tile } from "@tile/Tile";
 import { DEFAULT_CELL_WIDTH, selectActiveBoard } from "@/utils/boardStyle";
 
 export const GridView = React.memo(function GridView() {
@@ -94,7 +94,7 @@ export const GridView = React.memo(function GridView() {
       }}
     >
       {cells.map((cell, index) => (
-        <Cell
+        <Tile
           key={cell.id}
           cell={cell}
           index={index}

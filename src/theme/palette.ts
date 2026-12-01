@@ -1,5 +1,36 @@
 import type { BoardBackground } from "@/types";
-import { autoBoardBackground, isDarkColor } from "@/theme/palettes";
+
+/* ── Colour reading ─────────────────────────────────────────────────────── */
+
+/** Perceived brightness of `#rrggbb`, 0–255. */
+const luminance = (hex: string): number => {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.slice(0, 2), 16) || 0;
+  const g = parseInt(h.slice(2, 4), 16) || 0;
+  const b = parseInt(h.slice(4, 6), 16) || 0;
+  return (r * 299 + g * 587 + b * 114) / 1000;
+};
+
+/**
+ * Whether a swatch reads as light. Higher than `getContrastColor`'s threshold:
+ * a checkmark sits on the colour and needs more headroom than text.
+ */
+export const isLightColor = (hex: string): boolean => luminance(hex) > 160;
+
+export const isDarkColor = (hex: string): boolean => luminance(hex) < 128;
+
+export const getContrastColor = (hex: string) =>
+  isDarkColor(hex) ? "#ffffff" : "#000000";
+
+export const accentForeground = (hex: string | undefined) => {
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return "#ffffff";
+  return luminance(hex) >= 186 ? "#000000" : "#ffffff";
+};
+
+export const autoBoardBackground = (isDark: boolean): string =>
+  isDark ? "#1c1c1e" : "#ffffff";
+
+/* ── Board palette ─────────────────────────────────────────────────────── */
 
 /** The ink and shade a board paints its own chrome with. */
 export interface BoardInk {
@@ -32,7 +63,7 @@ const paintInk = (paint: string): BoardInk => {
   };
 };
 
-// mid-tone contrast for pictures.
+/** Mid-tone contrast for pictures. */
 const IMAGE_INK: BoardInk = {
   "--board-ink": "#ffffff",
   "--board-muted": "rgba(255, 255, 255, 0.74)",
@@ -42,7 +73,7 @@ const IMAGE_INK: BoardInk = {
   "--board-chip": "rgba(255, 255, 255, 0.16)",
 };
 
-// uses the app's colors for transparent backgrounds.
+/** Uses the app's own colours for transparent backgrounds. */
 const THEME_INK: BoardInk = {
   "--board-ink": "var(--color-text)",
   "--board-muted": "var(--color-muted)",

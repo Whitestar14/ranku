@@ -1,8 +1,8 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { GridView } from "@/components/views/GridView";
-import { ListView } from "@/components/views/ListView";
-import { TierListView } from "@/components/views/TierListView";
+import { GridView } from "@grid/GridView";
+import { ListView } from "@list/ListView";
+import { TierListView } from "@tiers/TierListView";
 import { PixelWordmark } from "@/components/app/PixelWordmark";
 import { resolveBoardStyle } from "@/utils/boardStyle";
 import type { Rank } from "@/types";

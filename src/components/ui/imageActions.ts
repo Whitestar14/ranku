@@ -4,6 +4,7 @@ import {
   Copy,
   Crop,
   Download,
+  FolderInput,
   Globe,
   Info,
   Search,
@@ -52,13 +53,13 @@ const copyAction = (h: ImageActionHandlers): PopoverAction[] =>
     ? [{ label: "Copy Image", icon: Copy, onClick: () => h.onCopy!() }]
     : [];
 
-const infoAction = (h: ImageActionHandlers): PopoverAction[] =>
+const infoAction = (h: ImageActionHandlers, separator = false): PopoverAction[] =>
   can(h.onImageInfo)
     ? [
         {
           label: "Image Info",
           icon: Info,
-          separator: true,
+          separator,
           onClick: () => h.onImageInfo!(),
         },
       ]
@@ -77,6 +78,21 @@ const removeAction = (h: ImageActionHandlers): PopoverAction[] =>
       ]
     : [];
 
+/** One entry per destination, so "move to" is a flat, quick pick. */
+export const moveToActions = (
+  collections: { id: string; name: string }[],
+  onMove: (collectionId: string) => void,
+  currentCollectionId?: string,
+): PopoverAction[] =>
+  collections
+    .filter((collection) => collection.id !== currentCollectionId)
+    .map((collection, index) => ({
+      label: `Move to “${collection.name}”`,
+      icon: FolderInput,
+      separator: index === 0,
+      onClick: () => onMove(collection.id),
+    }));
+
 /** Canonical order for a board position that holds an image. */
 export const filledImageActions = (h: ImageActionHandlers): PopoverAction[] => [
   ...(can(h.onCropAdjust)
@@ -90,6 +106,7 @@ export const filledImageActions = (h: ImageActionHandlers): PopoverAction[] => [
     : []),
   ...downloadAction(h),
   ...copyAction(h),
+  ...infoAction(h, true),
   ...(can(h.onReturnToLibrary)
     ? [
         {
@@ -106,7 +123,7 @@ export const filledImageActions = (h: ImageActionHandlers): PopoverAction[] => [
 export const dockImageActions = (h: ImageActionHandlers): PopoverAction[] => [
   ...downloadAction(h),
   ...copyAction(h),
-  ...infoAction(h),
+  ...infoAction(h, true),
   ...removeAction(h),
 ];
 

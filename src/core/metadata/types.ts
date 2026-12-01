@@ -11,8 +11,6 @@ export interface MediaResult {
   /** Globally unique across providers: `${source}:${id}`. */
   id: string;
   source: MetadataSource;
-  /** MyAnimeList id, when the provider exposes one. */
-  malId?: number;
   title: string;
   /** Best resolution available. */
   imageUrl: string;

@@ -1,16 +1,16 @@
 import React from "react";
-import { InboxCollectionPickerPanel } from "../InboxCollectionPickerPanel";
-import { InboxStashToolbar } from "../InboxStashToolbar";
-import { InboxStashGrid } from "../InboxStashGrid";
+import { CollectionPickerPanel } from "../CollectionPickerPanel";
+import { StashToolbar } from "../StashToolbar";
+import { StashGrid } from "../StashGrid";
 import { SettingsDockPanel } from "../SettingsDockPanel";
 import { SearchPanel } from "@/components/SearchPanel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { DockHeader } from "./DockHeader";
-import type { DockCtrl } from "./types";
+import type { DockController } from "./types";
 
 interface DockExpandedContentProps {
-  ctrl: DockCtrl;
+  dock: DockController;
   /** Focus the search field once, right after the dock is opened onto it. */
   autoFocusSearch: boolean;
   requestConfirm?: (
@@ -22,20 +22,20 @@ interface DockExpandedContentProps {
 }
 
 export const DockExpandedContent: React.FC<DockExpandedContentProps> = ({
-  ctrl,
+  dock,
   autoFocusSearch,
   requestConfirm,
   onOpenAbout,
 }) => {
   const startRename = (id: string, name: string) => {
-    ctrl.setEditingNameId(id);
-    ctrl.setTempName(name);
+    dock.setEditingNameId(id);
+    dock.setTempName(name);
   };
 
-  if (ctrl.dockSurface === "settings") {
+  if (dock.dockSurface === "settings") {
     return (
       <div className="flex flex-col w-full h-full grow-0 shrink-0 animate-in fade-in duration-300">
-        <DockHeader title="Settings" onCollapse={ctrl.toggleExpand} />
+        <DockHeader title="Settings" onCollapse={dock.toggleExpand} />
         <SettingsDockPanel
           requestConfirm={requestConfirm}
           onOpenAbout={onOpenAbout}
@@ -46,16 +46,16 @@ export const DockExpandedContent: React.FC<DockExpandedContentProps> = ({
 
   return (
     <div className="flex flex-col w-full h-full grow-0 shrink-0 animate-in fade-in duration-300">
-      <DockHeader title="Library" onCollapse={ctrl.toggleExpand}>
+      <DockHeader title="Library" onCollapse={dock.toggleExpand}>
         {/* `hug` + Title Case so these read as the same control as every other
             segmented switch in the app. */}
         <div onClick={(e) => e.stopPropagation()}>
           <SegmentedControl
             hug
-            value={ctrl.activeTab === "picker" ? "search" : ctrl.activeTab}
+            value={dock.activeTab === "picker" ? "search" : dock.activeTab}
             onChange={(val) => {
-              ctrl.setActiveTab(val as "stash" | "search");
-              ctrl.setIsExpanded(true);
+              dock.setActiveTab(val as "stash" | "search");
+              dock.setIsExpanded(true);
             }}
             options={[
               {
@@ -75,44 +75,44 @@ export const DockExpandedContent: React.FC<DockExpandedContentProps> = ({
 
       <div className="flex-1 overflow-hidden relative flex flex-col min-h-0 bg-surface-secondary">
         <div className="flex-1 min-h-0 flex flex-col relative">
-          {ctrl.activeTab === "picker" && (
-            <InboxCollectionPickerPanel
-              collections={ctrl.collections}
-              lastTargetCollectionId={ctrl.lastTargetCollectionId}
-              editingNameId={ctrl.editingNameId}
-              tempName={ctrl.tempName}
-              onBack={() => ctrl.setActiveTab("search")}
-              onPickCollection={ctrl.handleCollectionPick}
-              onAddCollection={ctrl.addCollection}
+          {dock.activeTab === "picker" && (
+            <CollectionPickerPanel
+              collections={dock.collections}
+              lastTargetCollectionId={dock.lastTargetCollectionId}
+              editingNameId={dock.editingNameId}
+              tempName={dock.tempName}
+              onBack={() => dock.setActiveTab("search")}
+              onPickCollection={dock.handleCollectionPick}
+              onAddCollection={dock.addCollection}
               onStartRename={startRename}
-              onTempNameChange={ctrl.setTempName}
-              onCommitRename={ctrl.commitCollectionRename}
-              onCancelRename={() => ctrl.setEditingNameId(null)}
+              onTempNameChange={dock.setTempName}
+              onCommitRename={dock.commitCollectionRename}
+              onCancelRename={() => dock.setEditingNameId(null)}
             />
           )}
 
           {/* One tab at a time. The hidden one used to stay mounted and kept
               a full row of decoded posters alive behind the other. */}
-          {ctrl.activeTab === "search" && (
+          {dock.activeTab === "search" && (
             <div className="flex flex-1 min-h-0 flex-col px-4 pt-2 pb-2">
               <SearchPanel
-                query={ctrl.searchQuery}
-                onQueryChange={ctrl.setSearchQuery}
-                mode={ctrl.searchMode}
-                onModeChange={ctrl.setSearchMode}
-                onAdd={ctrl.handleSmartAdd}
-                usedImageSrcs={ctrl.usedImageSrcs}
+                query={dock.searchQuery}
+                onQueryChange={dock.setSearchQuery}
+                mode={dock.searchMode}
+                onModeChange={dock.setSearchMode}
+                onAdd={dock.handleSmartAdd}
+                usedImageSrcs={dock.usedImageSrcs}
                 autoFocus={autoFocusSearch}
-                imageSource={ctrl.searchSource}
-                onImageSourceChange={ctrl.setSearchSource}
+                imageSource={dock.searchSource}
+                onImageSourceChange={dock.setSearchSource}
               />
             </div>
           )}
 
-          {ctrl.activeTab === "stash" && (
+          {dock.activeTab === "stash" && (
             <div className="flex flex-1 min-h-0 flex-col">
-              <InboxStashToolbar ctrl={ctrl} />
-              <InboxStashGrid ctrl={ctrl} />
+              <StashToolbar dock={dock} />
+              <StashGrid dock={dock} />
             </div>
           )}
         </div>

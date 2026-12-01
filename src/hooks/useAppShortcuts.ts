@@ -23,7 +23,7 @@ export interface ShortcutOptions {
   onToggleDock?: () => void;
 }
 
-export function useGlobalShortcuts(options: ShortcutOptions) {
+export function useAppShortcuts(options: ShortcutOptions) {
   const [internalClipboard, setInternalClipboard] = useState<string | null>(
     null,
   );
@@ -39,9 +39,15 @@ export function useGlobalShortcuts(options: ShortcutOptions) {
   // Keyboard Shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      /* Typing belongs to the field. `contenteditable` and rich-text surfaces
+         are not INPUT/TEXTAREA, and an IME composition is not a shortcut. */
+      const target = e.target as HTMLElement | null;
       if (
-        (e.target as HTMLElement).tagName === "INPUT" ||
-        (e.target as HTMLElement).tagName === "TEXTAREA"
+        e.isComposing ||
+        target?.isContentEditable ||
+        target?.closest(
+          "input, textarea, select, [contenteditable='true'], [role='textbox']",
+        )
       )
         return;
 

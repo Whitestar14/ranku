@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useMotionValue, useSpring, type MotionValue } from "motion/react";
 import { motion as motionPreset } from "@/lib/motion";
 import { observeResize } from "@/utils/resizeObserver";
@@ -10,31 +10,29 @@ export interface ScrollDepth {
   isScrolled: boolean;
 }
 
-/**
- * Turns a scroller's offset into a smooth 0–1 signal.
- *
- * The raw scroll position is driven directly by a finger or a wheel, so it is
- * noisy and updates outside React's render cycle. Reading it into state and
- * animating from there produces visible jitter; the raw value feeds a spring,
- * and only the boolean is React state.
- */
 export function useScrollDepth<T extends HTMLElement>(): {
-  ref: RefObject<T | null>;
+  ref: (node: T | null) => void;
   isScrolled: boolean;
   depth: MotionValue<number>;
 } {
-  const ref = useRef<T>(null);
+  const [element, setElement] = useState<T | null>(null);
   const raw = useMotionValue(0);
   const depth = useSpring(raw, motionPreset.scroll);
   const [isScrolled, setIsScrolled] = useState(false);
 
+  const ref = useCallback((node: T | null) => setElement(node), []);
+
   useEffect(() => {
-    const el = ref.current;
+    const el = element;
     if (!el) return;
 
     const read = () => {
       const max = el.scrollHeight - el.clientHeight;
       raw.set(max > 0 ? Math.min(1, el.scrollTop / max) : 0);
+      setIsScrolled((was) => {
+        const next = el.scrollTop > 2;
+        return was === next ? was : next;
+      });
     };
 
     read();
@@ -49,19 +47,7 @@ export function useScrollDepth<T extends HTMLElement>(): {
       el.removeEventListener("scroll", read);
       stops.forEach((stop) => stop());
     };
-  }, [raw]);
-
-  // `prefers-reduced-motion` collapses the spring to an instant jump, so this
-  // only needs to track whether the value has crossed out of the resting zone.
-  useEffect(() => {
-    const unsubscribe = depth.on("change", (v) => {
-      setIsScrolled((was) => {
-        const next = v > 0.002;
-        return was === next ? was : next;
-      });
-    });
-    return unsubscribe;
-  }, [depth]);
+  }, [element, raw]);
 
   return { ref, isScrolled, depth };
 }

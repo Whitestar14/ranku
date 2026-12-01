@@ -4,7 +4,7 @@ import { AnimatePresence } from "motion/react";
 import type { TierRow as TierRowData } from "@/types";
 import { useStore } from "@/store/useStore";
 import { selectTiers } from "@/store/selectors";
-import { TierRow } from "@/components/TierRow";
+import { TierRow } from "@tiers/TierRow";
 import { selectActiveBoard } from "@/utils/boardStyle";
 
 export const TierListView = React.memo(function TierListView() {
@@ -36,6 +36,10 @@ export const TierListView = React.memo(function TierListView() {
     },
     [],
   );
+
+  const handleInsertAfter = useCallback((index: number) => {
+    useStore.getState().handleInsertTierBelow(index);
+  }, []);
 
   const handleDeleteRow = useCallback((index: number) => {
     const { ranks, activeRankId, handleSetTiers } = useStore.getState();
@@ -70,6 +74,7 @@ export const TierListView = React.memo(function TierListView() {
               onUpdate={handleUpdateRow}
               onMove={handleMoveRow}
               onDelete={handleDeleteRow}
+              onInsertAfter={handleInsertAfter}
             />
           ))}
         </AnimatePresence>

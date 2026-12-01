@@ -1,30 +1,22 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { AnimatePresence, motion, useTransform } from "motion/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { Controls } from "@/components/Controls";
-import { CropOverlay } from "@/components/CropOverlay";
-import { ProjectSettingsSidebar } from "@/components/ProjectSettingsSidebar";
-import { ProjectsModal } from "@/components/ProjectsModal";
-import { ShortcutsSheet } from "@/components/ShortcutsSheet";
+import { AppControls } from "@app/AppControls";
+import { ProjectSettingsSidebar } from "@app/ProjectSettingsSidebar";
 import { LoadingScreen } from "@/components/AppLogo";
-import { BoardView, BoardWatermark } from "@/components/app/BoardView";
-import { BoardTitle } from "@/components/app/BoardTitle";
-import {
-  AboutModalHost,
-  ConfirmModalHost,
-  DuplicateModalHost,
-  ExportModalHost,
-} from "@/components/app/ModalHosts";
+import { BoardView, BoardWatermark } from "@app/BoardView";
+import { BoardTitle } from "@app/BoardTitle";
+import { AppModals } from "@app/AppModals";
 import { SHEET_WIDTH } from "@/utils/boardStyle";
-import { boardPalette } from "@/utils/boardPalette";
+import { boardPalette } from "@/theme/palette";
 import { useStore } from "@/store/useStore";
 
 import { useAppController } from "@/hooks/useAppController";
 import { useProjectDeletion } from "@/hooks/useProjectDeletion";
 import { useScrollDepth } from "@/hooks/useScrollDepth";
 
-const Inbox = React.lazy(() =>
-  import("@/components/Inbox").then((mod) => ({ default: mod.Inbox })),
+const LibraryDock = React.lazy(() =>
+  import("@library/LibraryDock").then((mod) => ({ default: mod.LibraryDock })),
 );
 
 export const App: React.FC = () => {
@@ -36,7 +28,7 @@ export const App: React.FC = () => {
 };
 
 const AppContent: React.FC = () => {
-  const ctrl = useAppController();
+  const app = useAppController();
 
   const { ref: mainRef, isScrolled, depth } = useScrollDepth<HTMLElement>();
 
@@ -57,19 +49,15 @@ const AppContent: React.FC = () => {
   const boardScale = useTransform(depth, [0, 1], [1, 0.982]);
   const boardY = useTransform(depth, [0, 1], [0, 10]);
 
-  const activeRank = ctrl.activeRank;
+  const activeRank = app.activeRank;
   const theme = useStore((s) => s.theme);
-  const requestProjectDelete = useProjectDeletion(ctrl.confirmAction);
+  const requestProjectDelete = useProjectDeletion(app.confirmAction);
 
-  const rankList = React.useMemo(() => Object.values(ctrl.ranks), [ctrl.ranks]);
+  const rankList = React.useMemo(() => Object.values(app.ranks), [app.ranks]);
 
-  const { setIsProjectsOpen, setIsSidebarOpen } = ctrl;
+  const { setIsProjectsOpen, setIsSidebarOpen } = app;
   const openProjects = React.useCallback(
     () => setIsProjectsOpen(true),
-    [setIsProjectsOpen],
-  );
-  const closeProjects = React.useCallback(
-    () => setIsProjectsOpen(false),
     [setIsProjectsOpen],
   );
   const closeSidebar = React.useCallback(
@@ -77,7 +65,7 @@ const AppContent: React.FC = () => {
     [setIsSidebarOpen],
   );
 
-  const ready = ctrl.isLoaded && !!activeRank;
+  const ready = app.isLoaded && !!activeRank;
 
   const palette = activeRank
     ? boardPalette(activeRank.background, { isDark: theme?.isDark })
@@ -90,7 +78,7 @@ const AppContent: React.FC = () => {
   return (
     <>
       <AnimatePresence mode="wait">
-        {ctrl.showLoader && <LoadingScreen key="loader" />}
+        {app.showLoader && <LoadingScreen key="loader" />}
       </AnimatePresence>
 
       {!ready && <div className="app-viewport bg-background" />}
@@ -99,48 +87,27 @@ const AppContent: React.FC = () => {
         <>
           {/* `app-viewport` is 100vh (& 100dvh fallback) so the boards clamp to the available width */}
           <div className="app-viewport flex flex-col overflow-hidden">
-            <Controls
+            <AppControls
               projectName={activeRank.title}
               isScrolled={isScrolled}
               onOpenProjects={openProjects}
-              onToggleSidebar={ctrl.toggleSidebar}
-              onOpenExport={ctrl.openExport}
-              isSidebarOpen={ctrl.isSidebarOpen}
-              onCreateProject={ctrl.createProjectLikeCurrent}
+              onToggleSidebar={app.toggleSidebar}
+              onOpenExport={app.openExport}
+              isSidebarOpen={app.isSidebarOpen}
+              onCreateProject={app.createProjectLikeCurrent}
             />
 
-            <ExportModalHost
-              onExportImage={ctrl.exportImage}
-              onCopyImage={ctrl.copyImage}
-            />
-            <ConfirmModalHost />
-            <AboutModalHost />
-
-            <ShortcutsSheet
-              isOpen={ctrl.isShortcutsOpen}
-              onClose={ctrl.closeShortcuts}
-            />
-
-            <ProjectsModal
-              isOpen={ctrl.isProjectsOpen}
-              onClose={closeProjects}
+            <AppModals
+              app={app}
               ranks={rankList}
-              activeRankId={ctrl.activeRankId}
-              onSelectRank={ctrl.setActiveRankId}
-              onDeleteRank={(id) => requestProjectDelete([id])}
-              onDeleteRanks={(ids) => requestProjectDelete(ids)}
-              onNewRank={ctrl.handleNewRank}
-              onUpdateRank={ctrl.updateRankById}
+              onDeleteRanks={requestProjectDelete}
             />
-
-            <DuplicateModalHost />
-            <CropOverlay />
 
             <div className="flex flex-1 overflow-hidden pt-14">
               <ProjectSettingsSidebar
-                isOpen={ctrl.isSidebarOpen}
+                isOpen={app.isSidebarOpen}
                 onClose={closeSidebar}
-                requestConfirm={ctrl.confirmAction}
+                requestConfirm={app.confirmAction}
               />
 
               <div className="flex-1 flex flex-col min-w-0 relative bg-background">
@@ -151,7 +118,7 @@ const AppContent: React.FC = () => {
                   }}
                   className={`flex-1 overflow-y-auto scrollbar-ios flex flex-col items-center ${mainPadding}`}
                   onClick={() =>
-                    ctrl.interactionState && ctrl.setInteractionState(null)
+                    app.interactionState && app.setInteractionState(null)
                   }
                 >
                   {/* The scroll-linked transform lives on a wrapper outside
@@ -166,7 +133,7 @@ const AppContent: React.FC = () => {
                     className={SHEET_WIDTH[activeRank.type]}
                   >
                     <div
-                      ref={ctrl.gridRef}
+                      ref={app.gridRef}
                       className={`relative ${SHEET_WIDTH[activeRank.type]} transition-[background-color,padding] duration-200 ease-standard ${containerPaddingClass}`}
                       style={
                         {
@@ -177,8 +144,8 @@ const AppContent: React.FC = () => {
                       }
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (ctrl.interactionState)
-                          ctrl.setInteractionState(null);
+                        if (app.interactionState)
+                          app.setInteractionState(null);
                       }}
                     >
                       {palette?.image && (
@@ -195,7 +162,7 @@ const AppContent: React.FC = () => {
                           }}
                         />
                       )}
-                      <BoardTitle activeRank={activeRank} ctrl={ctrl} />
+                      <BoardTitle activeRank={activeRank} app={app} />
                       <BoardView activeRank={activeRank} />
                       <BoardWatermark activeRank={activeRank} />
                     </div>
@@ -204,9 +171,9 @@ const AppContent: React.FC = () => {
 
                 {dockReady && (
                   <Suspense fallback={null}>
-                    <Inbox
-                      requestConfirm={ctrl.confirmAction}
-                      onOpenAbout={ctrl.openAbout}
+                    <LibraryDock
+                      requestConfirm={app.confirmAction}
+                      onOpenAbout={app.openAbout}
                     />
                   </Suspense>
                 )}

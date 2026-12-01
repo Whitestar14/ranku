@@ -3,13 +3,20 @@ import { ConfirmModal } from "@/components/ConfirmModal";
 import { DuplicateModal } from "@/components/DuplicateModal";
 import { ExportModal } from "@/components/ExportModal";
 import { AboutModal } from "@/components/AboutModal";
+import { ShortcutsSheet } from "@/components/ShortcutsSheet";
+import { ProjectsModal } from "@/components/ProjectsModal";
+import { CropOverlay } from "@/components/CropOverlay";
+import { ImageInfoHost } from "@app/ImageInfoHost";
 import { useModalState } from "@/state/modalState";
 import { useStore } from "@/store/useStore";
+import type { Rank } from "@/types";
+import type { useAppController } from "@/hooks/useAppController";
 import type { ImageFormat } from "@/utils/imageUtils";
 
 /*
- * One host per dialog. Each subscription lives here rather than in `AppContent`
- * so that opening a dialog does not re-render the whole app
+ * Every app-level dialog lives behind one component, so `App` composes screens
+ * instead of wiring eight sheets. Each host keeps its own subscription, so
+ * opening a dialog still re-renders only that host.
  */
 export const ExportModalHost: React.FC<{
   onExportImage: (
@@ -61,6 +68,39 @@ export const AboutModalHost: React.FC = () => {
   const close = useModalState((s) => s.closeAbout);
   return <AboutModal isOpen={isOpen} onClose={close} />;
 };
+
+export const AppModals: React.FC<{
+  app: ReturnType<typeof useAppController>;
+  ranks: Rank[];
+  onDeleteRanks: (ids: string[]) => void;
+}> = ({ app, ranks, onDeleteRanks }) => (
+  <>
+    <ExportModalHost
+      onExportImage={app.exportImage}
+      onCopyImage={app.copyImage}
+    />
+    <ConfirmModalHost />
+    <AboutModalHost />
+
+    <ShortcutsSheet isOpen={app.isShortcutsOpen} onClose={app.closeShortcuts} />
+
+    <ProjectsModal
+      isOpen={app.isProjectsOpen}
+      onClose={() => app.setIsProjectsOpen(false)}
+      ranks={ranks}
+      activeRankId={app.activeRankId}
+      onSelectRank={app.setActiveRankId}
+      onDeleteRank={(id) => onDeleteRanks([id])}
+      onDeleteRanks={onDeleteRanks}
+      onNewRank={app.handleNewRank}
+      onUpdateRank={app.updateRankById}
+    />
+
+    <DuplicateModalHost />
+    <ImageInfoHost />
+    <CropOverlay />
+  </>
+);
 
 export const DuplicateModalHost: React.FC = () => {
   const config = useStore((s) => s.duplicateModalConfig);

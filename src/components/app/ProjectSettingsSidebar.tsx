@@ -9,12 +9,19 @@ import { pixelIcon } from "@/components/pixel/PixelIcon";
 import { MarqueeText } from "@/components/ui/MarqueeText";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
 import { Button } from "@/components/ui/Button";
-import { BoardBackgroundModal } from "@/components/BoardBackgroundModal";
+import { BoardBackgroundModal } from "@app/BoardBackgroundModal";
 
 import { resizeTiers } from "@/utils/tierRows";
-import { DimensionsSection } from "./settings/DimensionsSection";
-import { AppearanceSection } from "./settings/AppearanceSection";
-import { VisibilitySection } from "./settings/VisibilitySection";
+import {
+  RAIL_DEFAULT_WIDTH as RAIL_DEFAULT,
+  RAIL_DRAG_FLOOR,
+  RAIL_MAX_WIDTH as RAIL_MAX,
+  RAIL_MIN_WIDTH as RAIL_MIN,
+  RAIL_SNAP_CLOSE,
+} from "@/constants/layout";
+import { AppearanceSection } from "@/components/settings/AppearanceSection";
+import { BoardSettings } from "@/components/settings/SettingsPanel";
+import type { SettingsContext } from "@/components/settings/boardSettings";
 
 import { motion as motionPreset } from "@/lib/motion";
 import { selectActiveBoard } from "@/utils/boardStyle";
@@ -31,13 +38,6 @@ export interface ProjectSettingsSidebarProps {
 }
 
 const TrashIcon = pixelIcon("trash");
-
-const RAIL_MIN = 260;
-const RAIL_MAX = 372;
-const RAIL_DEFAULT = 320;
-/** Releasing the grip below this width closes the rail. */
-const RAIL_SNAP_CLOSE = 259;
-const RAIL_DRAG_FLOOR = 220;
 
 const clampRail = (width: number) =>
   Math.max(RAIL_MIN, Math.min(RAIL_MAX, Math.round(width)));
@@ -149,6 +149,17 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
     }),
   );
   const board = useStore(useShallow(selectActiveBoard));
+  /* Progressive disclosure needs to know whether the board has any artwork: a
+     padding or aspect control on an empty board shapes nothing. */
+  const hasImages = useStore((s) => {
+    const rank = s.ranks[s.activeRankId];
+    if (!rank) return false;
+    const items =
+      rank.type === "tierlist"
+        ? rank.tiers.flatMap((row) => row.items)
+        : rank.cells;
+    return items.some((item) => !!item.imageSrc);
+  });
   const rankCount = useStore((s) => Object.keys(s.ranks).length);
   const handleGridChange = useStore((s) => s.handleGridChange);
   const handleListLength = useStore((s) => s.handleListLength);
@@ -321,7 +332,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
 
   if (!project || !board) return null;
 
-  const { grid, cellCount, type: projectType } = project;
+  const { grid, cellCount, tierCount, type: projectType } = project;
 
   const meta = projectTypeMeta(projectType);
   const TypeIcon = meta.icon;
@@ -337,6 +348,25 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
   };
 
   const handleDeleteProject = () => requestProjectDelete([project.id]);
+
+  const settingsContext: SettingsContext = {
+    projectType,
+    board,
+    hasImages,
+    rows: grid?.rows ?? 1,
+    cols: grid?.cols ?? 1,
+    cellCount,
+    tierCount,
+    patch: updateActiveRank,
+    setGrid: handleGridChange,
+    setListLength: handleListLength,
+    setTierCount: (count) => {
+      const rank = useStore.getState().ranks[useStore.getState().activeRankId];
+      if (!rank || rank.type !== "tierlist") return;
+      handleSetTiers(resizeTiers(rank.tiers, count));
+    },
+    toggle: handleVisualToggle,
+  };
 
   const startRename = () => {
     setDraftTitle(project.title);
@@ -354,6 +384,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
       <BoardBackgroundModal
         isOpen={isBackgroundPickerOpen}
         onClose={() => setIsBackgroundPickerOpen(false)}
+        onReopen={() => setIsBackgroundPickerOpen(true)}
       />
 
       <div
@@ -455,51 +486,15 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
             transition={motionPreset.sheet}
           >
             <div className="flex flex-col gap-6 py-5 pb-6">
-              <DimensionsSection
-                projectType={projectType}
-                board={board}
-                grid={grid}
-                showImages={board.showImages}
-                cellCount={cellCount}
-                tierCount={project?.tierCount ?? 0}
-                onGridChange={handleGridChange}
-                onListLengthChange={handleListLength}
-                onTierCountChange={(count) => {
-                  const rank =
-                    useStore.getState().ranks[useStore.getState().activeRankId];
-                  if (!rank || rank.type !== "tierlist") return;
-                  handleSetTiers(resizeTiers(rank.tiers, count));
-                }}
-                onCellWidthChange={(v) => updateActiveRank({ cellWidth: v })}
-                onRowHeightChange={(v) => updateActiveRank({ rowHeight: v })}
-                onImagePaddingChange={(padded) =>
-                  updateActiveRank({ imagePadding: padded })
-                }
-              />
+              <BoardSettings ctx={settingsContext} />
 
               <AppearanceSection
                 projectType={projectType}
                 board={board}
                 background={project.background}
+                hasImages={hasImages}
                 onPickBackgroundImage={() => setIsBackgroundPickerOpen(true)}
                 onUpdateRank={updateActiveRank}
-              />
-
-              <VisibilitySection
-                projectType={projectType}
-                showNumbers={board.showNumbers}
-                showTitle={board.showTitle}
-                showDate={board.showDate}
-                showWatermark={board.showWatermark}
-                showScores={board.showScores}
-                showImages={board.showImages}
-                showRowTitles={board.showRowTitles}
-                showTileLabels={board.showTileLabels}
-                labelAlign={board.labelAlign}
-                onVisualToggle={handleVisualToggle}
-                onLabelAlignChange={(align) =>
-                  updateActiveRank({ labelAlign: align })
-                }
               />
             </div>
           </motion.div>

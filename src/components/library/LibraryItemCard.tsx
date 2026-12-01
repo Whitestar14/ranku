@@ -5,7 +5,7 @@ import type { InboxItem } from "@/types";
 import { AppImage } from "@/components/ui/AppImage";
 import { cn } from "@/utils";
 
-export interface InboxItemCardProps {
+export interface LibraryItemCardProps {
   item: InboxItem;
   collectionId: string;
   isUsed: boolean;
@@ -19,7 +19,7 @@ export interface InboxItemCardProps {
   onRecall: (imageSrc: string) => void;
 }
 
-export const InboxItemCard = React.memo<InboxItemCardProps>(
+export const LibraryItemCard = React.memo<LibraryItemCardProps>(
   ({
     item,
     collectionId,
@@ -56,14 +56,14 @@ export const InboxItemCard = React.memo<InboxItemCardProps>(
           "relative group shrink-0 w-28 h-40 rounded-tile overflow-hidden",
           "cursor-grab active:cursor-grabbing transition-transform duration-150 ease-out",
           isPlacing
-            ? "ring-2 ring-primary opacity-100"
+            ? "ring-3 ring-primary opacity-50"
             : isSelected
-              ? "ring-2 ring-primary scale-95 opacity-100"
+              ? "ring-3 ring-primary scale-95 opacity-100"
               : isDragging
-                ? "ring-2 ring-accent-green opacity-50 scale-95"
+                ? "ring-3 ring-accent-green opacity-50 scale-95"
                 : isUsed
-                  ? "ring-2 ring-transparent opacity-55 hover:opacity-85"
-                  : "ring-2 ring-transparent hover:ring-primary/60 hover:scale-105",
+                  ? "ring-3 ring-transparent opacity-55 hover:opacity-85"
+                  : "ring-3 ring-transparent hover:ring-primary/60 hover:scale-102",
           isDragging && !isSelected && !isPlacing && "opacity-50 scale-95",
         )}
       >
@@ -86,11 +86,11 @@ export const InboxItemCard = React.memo<InboxItemCardProps>(
                 onRecall(item.imageSrc);
               }}
               title="Return to stash (removes it from the board)"
-              className="flex items-center justify-center gap-1.5 h-7 px-3 rounded-full
+              className="flex normal items-center w-full justify-center gap-1.5 h-8 px-3 rounded-full
                        material-thin text-caption-1 font-semibold text-text
                        hover:bg-hover active:scale-95 transition-[transform,background-color]"
             >
-              <RotateCcw size={12} strokeWidth={2.6} />
+              <RotateCcw size={14} strokeWidth={2.6} />
               Recall
             </button>
           </div>
@@ -104,11 +104,10 @@ export const InboxItemCard = React.memo<InboxItemCardProps>(
               e.stopPropagation();
               onDeleteItem(item);
             }}
-            className="absolute top-1.5 right-1.5 grid place-items-center w-6 h-6
+            className="absolute top-1.5 right-1.5 grid place-items-center size-6
                      material-thin squircle text-text hover:text-destructive
-                     transition-colors z-10 opacity-60 hover:opacity-100
-                     focus-visible:opacity-100 touch-target"
-            style={{ borderRadius: "var(--radius-mini)" }}
+                     z-10 opacity-60 hover:opacity-100
+                     focus-visible:opacity-100 touch-target rounded-(--radius-mini)"
           >
             <X size={13} strokeWidth={2.6} />
           </button>
@@ -118,4 +117,4 @@ export const InboxItemCard = React.memo<InboxItemCardProps>(
   },
 );
 
-InboxItemCard.displayName = "InboxItemCard";
+LibraryItemCard.displayName = "LibraryItemCard";

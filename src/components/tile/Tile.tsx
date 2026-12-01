@@ -8,17 +8,17 @@ import { DEFAULT_ASPECT, aspectToCss } from "@/utils/ui";
 import { UrlInputModal } from "@/components/ui/UrlInputModal";
 import { AppImage } from "@/components/ui/AppImage";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import { TileEmptyState } from "./tile/TileEmptyState";
-import { useTile } from "./tile/useTile";
+import { TileEmptyState } from "./TileEmptyState";
+import { useTile } from "./useTile";
 import {
   dropTint,
   restingTileShadow,
   type BoardStyle,
 } from "@/utils/boardStyle";
-import { TileSelectionRing } from "./tile/TileSelectionRing";
-import { TileCaption } from "./tile/TileCaption";
+import { TileSelectionRing } from "@tile/TileSelectionRing";
+import { TileCaption } from "@tile/TileCaption";
 
-interface CellProps {
+interface TileProps {
   index: number;
   cell: CellData;
   cols: number;
@@ -30,7 +30,7 @@ interface CellProps {
   onFocusTile: (index: number) => void;
 }
 
-export const Cell = React.memo(function Cell({
+export const Tile = React.memo(function Tile({
   index,
   cell,
   cols,
@@ -40,7 +40,7 @@ export const Cell = React.memo(function Cell({
   title,
   isPlacing,
   onFocusTile,
-}: CellProps) {
+}: TileProps) {
   const handleUpdateCell = useStore((s) => s.handleUpdateCell);
   const handleItemTransfer = useStore((s) => s.handleItemTransfer);
 
@@ -183,15 +183,14 @@ export const Cell = React.memo(function Cell({
           </span>
         )}
 
-        {tile.hasImage &&
-          board.showTileLabels &&
-          (caption || tile.isSelected) && (
-            <TileCaption
-              text={caption}
-              align={board.labelAlign}
-              onCommit={(textLabel) => handleUpdateCell(index, { textLabel })}
-            />
-          )}
+        {tile.hasImage && board.showTileLabels && (
+          <TileCaption
+            text={caption}
+            align={board.labelAlign}
+            scale={board.captionScale}
+            onCommit={(textLabel) => handleUpdateCell(index, { textLabel })}
+          />
+        )}
 
         {tile.hasImage && (
           <button

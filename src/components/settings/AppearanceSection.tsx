@@ -207,6 +207,8 @@ interface AppearanceSectionProps {
   /** Resolved once by the rail, so this panel never re-derives the board. */
   board: BoardStyle;
   background: BoardBackground;
+  /** Whether any position actually holds an artwork. */
+  hasImages: boolean;
   onPickBackgroundImage: () => void;
   onUpdateRank: (updates: BoardPatch) => void;
 }
@@ -215,30 +217,41 @@ export const AppearanceSection: React.FC<AppearanceSectionProps> = ({
   projectType,
   board,
   background,
+  hasImages,
   onPickBackgroundImage,
   onUpdateRank,
 }) => {
   /* Artwork styling is offered only while the board draws artwork: hidden
-     pictures have no radius, gap or border to shape. */
+     pictures have no radius, gap or border to shape. Aspect ratio is part of
+     the same group for the same reason — with no artwork it shapes nothing. */
   const showsArtworkStyle =
-    (projectType === "ranking" || projectType === "list") && board.showImages;
+    (projectType === "ranking" || projectType === "list") &&
+    board.showImages &&
+    hasImages;
 
   return (
     <div className="flex flex-col gap-2.5">
       <SectionHeader>Appearance</SectionHeader>
 
       <SettingsCard className="divide-y divide-hairline">
-        <Field label="Aspect Ratio" value={board.aspectRatio}>
-          <SegmentedControl
-            value={board.aspectRatio}
-            onChange={(val) => onUpdateRank({ aspectRatio: val })}
-            options={ASPECT_RATIOS.map((ratio) => ({
-              value: ratio,
-              label: <AspectGlyph ratio={ratio} active={board.aspectRatio === ratio} />,
-              ariaLabel: `${ratio} aspect ratio`,
-            }))}
-          />
-        </Field>
+        {showsArtworkStyle && (
+          <Field label="Aspect Ratio" value={board.aspectRatio}>
+            <SegmentedControl
+              value={board.aspectRatio}
+              onChange={(val) => onUpdateRank({ aspectRatio: val })}
+              options={ASPECT_RATIOS.map((ratio) => ({
+                value: ratio,
+                label: (
+                  <AspectGlyph
+                    ratio={ratio}
+                    active={board.aspectRatio === ratio}
+                  />
+                ),
+                ariaLabel: `${ratio} aspect ratio`,
+              }))}
+            />
+          </Field>
+        )}
 
         {/* One board-level control for every project type. It shapes the
             surface the items sit on, never the items themselves, so a tier

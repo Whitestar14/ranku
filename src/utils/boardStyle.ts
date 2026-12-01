@@ -32,6 +32,10 @@ export const LIST_IMAGE_PADDING = 8;
 /** The corner an artwork may be given, and the gutter it may be given. */
 export const IMAGE_RADIUS_MAX = 32;
 export const IMAGE_GAP_MAX = 32;
+/** Title captions scale against their artwork box; this is the range offered. */
+export const CAPTION_SCALE_MIN = 0.6;
+export const CAPTION_SCALE_MAX = 2;
+export const DEFAULT_CAPTION_SCALE = 1;
 
 export type { TierSpacing };
 export const TIER_SPACING: Record<TierSpacing, number> = { spaced: 8, tight: 0 };
@@ -75,6 +79,17 @@ export const clampImageRadius = (radius?: number): number =>
 
 export const clampImageGap = (gap?: number): number =>
   clampInt(gap, 0, IMAGE_GAP_MAX, 0);
+
+/** Kept as a float: the slider moves in tenths, not whole pixels. */
+export const clampCaptionScale = (scale?: number): number => {
+  if (typeof scale !== "number" || !Number.isFinite(scale)) {
+    return DEFAULT_CAPTION_SCALE;
+  }
+  return Math.min(
+    CAPTION_SCALE_MAX,
+    Math.max(CAPTION_SCALE_MIN, Math.round(scale * 100) / 100),
+  );
+};
 
 export const clampCellWidth = (width?: number): number =>
   clampInt(width, CELL_WIDTH_MIN, CELL_WIDTH_MAX, DEFAULT_CELL_WIDTH);
@@ -128,6 +143,8 @@ export interface BoardStyle {
   boardRadius: number;
   /** Inset around a List row's artwork, in px. 0 means flush. */
   imageInset: number;
+  /** Multiplier applied to title captions and List row names. */
+  captionScale: number;
 }
 
 export const SHEET_WIDTH: Record<ProjectType, string> = {
@@ -179,6 +196,7 @@ const buildBoardStyle = (rank: Rank): BoardStyle => {
       rank.type !== "list",
     ),
     imageRadius,
+    captionScale: clampCaptionScale(rank.captionScale),
   };
 
   if (rank.type === "tierlist") {

@@ -1,5 +1,5 @@
 import { fetchJson } from "../http";
-import { malThumbnail } from "@/utils/malImage";
+import { malThumbnail } from "./malImage";
 import { MediaResult, SearchMode } from "../types";
 
 /**
@@ -59,7 +59,6 @@ export async function searchTenrai(
       {
         id: `tenrai:${entry.mal_id}`,
         source: "tenrai" as const,
-        malId: entry.mal_id,
         title: entry.title_english || entry.title || entry.name || "Unknown",
         imageUrl: image,
         thumbnailUrl: thumbnailOf(images, image),

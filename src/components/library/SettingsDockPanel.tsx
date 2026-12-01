@@ -270,7 +270,7 @@ export const SettingsDockPanel: React.FC<{
                 "Wipe All App Data?",
                 "This will delete everything including all ranks, collections, and preferences. It cannot be undone.",
                 () => {
-                  localStorage.removeItem("anime-ranker-state");
+                  localStorage.removeItem("ranku-state");
                   indexedDB.deleteDatabase("keyval-store");
                   window.location.reload();
                 },

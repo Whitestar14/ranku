@@ -24,6 +24,8 @@ import {
   DEFAULT_LIST_ROW_HEIGHT,
   DEFAULT_TIER_ROW_HEIGHT,
   DEFAULT_TIER_SPACING,
+  clampCaptionScale,
+  DEFAULT_CAPTION_SCALE,
   LIST_ROW_HEIGHT_MAX,
   LIST_ROW_HEIGHT_MIN,
   TIER_ROW_HEIGHT_MAX,
@@ -34,10 +36,6 @@ import {
 } from "@/utils/boardStyle";
 import { logError } from "@/utils/log";
 
-/**
- * The one schema this build reads and writes. A save from any other version is
- * refused rather than guessed at, so there is no upgrade path to maintain.
- */
 export const SCHEMA_VERSION = 9;
 
 export const ACCENT_BLUE_DARK = "#0a84ff";
@@ -46,10 +44,15 @@ export const ACCENT_BLUE_LIGHT = "#007aff";
 export const systemAccentFor = (isDark: boolean) =>
   isDark ? ACCENT_BLUE_DARK : ACCENT_BLUE_LIGHT;
 
-/** New projects follow the appearance until the user picks a fixed sheet. */
 export const defaultBoardBackground = (): BoardBackground => ({ kind: "auto" });
 
-const ASPECT_RATIOS: readonly AspectRatio[] = ["1:1", "3:4", "4:3", "16:9", "9:16"];
+const ASPECT_RATIOS: readonly AspectRatio[] = [
+  "1:1",
+  "3:4",
+  "4:3",
+  "16:9",
+  "9:16",
+];
 
 const asAspectRatio = (value: unknown): AspectRatio =>
   ASPECT_RATIOS.includes(value as AspectRatio)
@@ -62,20 +65,29 @@ const intIn = (value: unknown, min: number, max: number, fallback: number) =>
     : fallback;
 
 const clampListRowHeightIn = (value: unknown) =>
-  intIn(value, LIST_ROW_HEIGHT_MIN, LIST_ROW_HEIGHT_MAX, DEFAULT_LIST_ROW_HEIGHT);
+  intIn(
+    value,
+    LIST_ROW_HEIGHT_MIN,
+    LIST_ROW_HEIGHT_MAX,
+    DEFAULT_LIST_ROW_HEIGHT,
+  );
 
 const clampTierRowHeightIn = (value: unknown) =>
-  intIn(value, TIER_ROW_HEIGHT_MIN, TIER_ROW_HEIGHT_MAX, DEFAULT_TIER_ROW_HEIGHT);
+  intIn(
+    value,
+    TIER_ROW_HEIGHT_MIN,
+    TIER_ROW_HEIGHT_MAX,
+    DEFAULT_TIER_ROW_HEIGHT,
+  );
 
 /**
  * How long writes are held before hitting IndexedDB.
  */
 const WRITE_DELAY = 250;
 
-/** The store's own save. Objects, not JSON: serializing is left to the flush. */
+/** The store's own save. */
 export interface Workspace {
   ranks?: Record<string, unknown>;
-  /** Ids of the projects held in their own keys. */
   rankIds?: string[];
   [key: string]: unknown;
 }
@@ -89,7 +101,7 @@ let pending: { name: string; value: Envelope } | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 /** One key per project, alongside a manifest under the store's own name. */
-const RANK_KEY_PREFIX = "anime-ranker-state:rank:";
+const RANK_KEY_PREFIX = "ranku-state:rank:";
 const rankKey = (id: string) => `${RANK_KEY_PREFIX}${id}`;
 
 /**
@@ -267,6 +279,7 @@ export const createBlankRank = (
     showTitle: true,
     showDate: true,
     showWatermark: true,
+    captionScale: DEFAULT_CAPTION_SCALE,
     createdAt: now,
     updatedAt: now,
     lastOpenedAt: now,
@@ -423,7 +436,9 @@ const coerceCell = (value: unknown): CellData => {
   return {
     id: typeof cell.id === "string" ? cell.id : createId("cell"),
     imageSrc: typeof cell.imageSrc === "string" ? cell.imageSrc : null,
-    ...(typeof cell.textLabel === "string" ? { textLabel: cell.textLabel } : {}),
+    ...(typeof cell.textLabel === "string"
+      ? { textLabel: cell.textLabel }
+      : {}),
     ...(typeof cell.rating === "number" ? { rating: cell.rating } : {}),
     ...(crop && Number.isFinite(crop.zoom)
       ? {
@@ -475,8 +490,13 @@ export const coerceRank = (candidate: unknown): Rank | null => {
   if (!candidate || typeof candidate !== "object") return null;
   const rank = candidate as Record<string, unknown>;
 
-  if (typeof rank.id !== "string" || typeof rank.title !== "string") return null;
-  if (rank.type !== "ranking" && rank.type !== "list" && rank.type !== "tierlist")
+  if (typeof rank.id !== "string" || typeof rank.title !== "string")
+    return null;
+  if (
+    rank.type !== "ranking" &&
+    rank.type !== "list" &&
+    rank.type !== "tierlist"
+  )
     return null;
   if (rank.type === "tierlist" && !Array.isArray(rank.tiers)) return null;
   if (rank.type !== "tierlist" && !Array.isArray(rank.cells)) return null;
@@ -496,6 +516,7 @@ export const coerceRank = (candidate: unknown): Rank | null => {
     showTitle: rank.showTitle !== false,
     showDate: rank.showDate !== false,
     showWatermark: rank.showWatermark !== false,
+    captionScale: clampCaptionScale(rank.captionScale as number),
     createdAt: intIn(rank.createdAt, 0, Number.MAX_SAFE_INTEGER, Date.now()),
     updatedAt: intIn(rank.updatedAt, 0, Number.MAX_SAFE_INTEGER, Date.now()),
     lastOpenedAt: intIn(
@@ -610,7 +631,7 @@ export const exportStateToJson = (state: GlobalState) => {
   const blob = new Blob([dataStr], { type: "application/json" });
   const url = URL.createObjectURL(blob);
 
-  const exportFileDefaultName = `anime-ranker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const exportFileDefaultName = `ranku-backup-${new Date().toISOString().slice(0, 10)}.json`;
 
   const linkElement = document.createElement("a");
   linkElement.setAttribute("href", url);

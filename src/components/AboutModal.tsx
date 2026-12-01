@@ -85,7 +85,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
           />
           <SettingRow
             as="a"
-            href="https://github.com/Whitestar14/anigrid"
+            href="https://github.com/Whitestar14/ranku"
             target="_blank"
             rel="noopener noreferrer"
             label="Source"

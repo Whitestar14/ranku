@@ -12,6 +12,13 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
+      "@app": path.resolve(import.meta.dirname, "./src/components/app"),
+      "@grid": path.resolve(import.meta.dirname, "./src/components/grid"),
+      "@list": path.resolve(import.meta.dirname, "./src/components/list"),
+      "@tiers": path.resolve(import.meta.dirname, "./src/components/tier"),
+      "@tile": path.resolve(import.meta.dirname, "./src/components/tile"),
+      "@library": path.resolve(import.meta.dirname, "./src/components/library"),
+      "@ui": path.resolve(import.meta.dirname, "./src/components/ui"),
     },
   },
   css: {

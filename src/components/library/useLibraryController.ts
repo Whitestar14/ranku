@@ -18,12 +18,12 @@ import {
 } from "@/utils/inboxDrag";
 import type { ImageMeta, ImageSourcePreference, InboxItem } from "@/types";
 import type { SearchMode } from "@/core/metadata";
-import type { DockSurface, InboxTab } from "@/components/Inbox/types";
+import type { DockSurface, LibraryTab } from "@library/types";
 import { runActivity, useActivityState } from "@/state/activityState";
 
 const OPEN_SEARCH_EVENT = "open-inbox-search";
 
-export function useInboxController(
+export function useLibraryController(
   requestConfirm: (title: string, message: string, action: () => void) => void,
 ) {
   const addToast = useToast();
@@ -82,7 +82,7 @@ export function useInboxController(
   );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [activeTab, setActiveTab] = useState<InboxTab>("stash");
+  const [activeTab, setActiveTab] = useState<LibraryTab>("stash");
   const [dockSurface, setDockSurface] = useState<DockSurface>("library");
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -232,7 +232,7 @@ export function useInboxController(
     const n = selectedItemIds.size;
     requestConfirm(
       `Delete ${n} item${n > 1 ? "s" : ""}?`,
-      "They leave the Library. Boards that use them keep their copies. This cannot be undone.",
+      "They leave the Library. Boards that use them keep their copies. Undo brings them back.",
       () => {
         selectedItemIds.forEach((id) => removeInboxItem(id));
         clearSelection();
@@ -549,7 +549,7 @@ export function useInboxController(
       }
       requestConfirm(
         `Delete "${col.name}"?`,
-        `The collection and its ${itemCount} item${itemCount === 1 ? "" : "s"} leave the Library. This cannot be undone.`,
+        `The collection and its ${itemCount} item${itemCount === 1 ? "" : "s"} leave the Library. Undo brings them back.`,
         () => deleteCollection(col.id),
       );
     },

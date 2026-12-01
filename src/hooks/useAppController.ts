@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useStore } from "@/store/useStore";
 import { useToast } from "@/context/ToastContext";
 import { downloadGrid, copyGrid, type ImageFormat } from "@/utils/imageUtils";
-import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
+import { useAppShortcuts } from "@/hooks/useAppShortcuts";
 import { useShortcutState } from "@/state/shortcutState";
 import { useModalState } from "@/state/modalState";
 import { useAppTheme } from "@/hooks/useAppTheme";
@@ -136,7 +136,7 @@ export function useAppController() {
   }, [isLoaded, activeRank]);
 
   useAppTheme(isLoaded);
-  useGlobalShortcuts({
+  useAppShortcuts({
     setIsEditingTitle,
     onToggleSidebar: toggleSidebar,
     onExport: openExport,

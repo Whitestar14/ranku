@@ -4,7 +4,7 @@ import { cn } from "@/utils";
 import { X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
-import { isTopOverlay, pushOverlay } from "@/utils/overlayStack";
+import { useOverlayStack } from "@/context/OverlayContext";
 
 export interface ModalProps {
   isOpen: boolean;
@@ -47,6 +47,7 @@ export const Modal: React.FC<ModalProps> = ({
   const isAction = variant === "action";
   const panelRef = useRef<HTMLDivElement>(null);
   const overlayId = useRef(Symbol("modal"));
+  const overlay = useOverlayStack();
   useFocusTrap(panelRef, isOpen, { autoFocus: false });
   const onCloseRef = useRef(onClose);
   useEffect(() => {
@@ -57,10 +58,10 @@ export const Modal: React.FC<ModalProps> = ({
     if (!isOpen) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
-    const pop = pushOverlay(overlayId.current);
+    const pop = overlay.push(overlayId.current);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isTopOverlay(overlayId.current)) {
+      if (e.key === "Escape" && overlay.isTop(overlayId.current)) {
         onCloseRef.current();
       }
     };
@@ -79,7 +80,7 @@ export const Modal: React.FC<ModalProps> = ({
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus?.({ preventScroll: true });
     };
-  }, [isOpen]);
+  }, [isOpen, overlay]);
 
   return createPortal(
     <AnimatePresence>
@@ -98,7 +99,7 @@ export const Modal: React.FC<ModalProps> = ({
             transition={{ duration: 0.12, ease: "linear" }}
             className="absolute inset-0 bg-overlay"
             onClick={() => {
-              if (isTopOverlay(overlayId.current)) onClose();
+              if (overlay.isTop(overlayId.current)) onClose();
             }}
           />
 

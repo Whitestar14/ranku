@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import type { InboxCollection } from "@/types";
 
-export interface InboxCollectionPickerPanelProps {
+export interface CollectionPickerPanelProps {
   collections: InboxCollection[];
   lastTargetCollectionId?: string;
   editingNameId: string | null;
@@ -22,8 +22,8 @@ export interface InboxCollectionPickerPanelProps {
   onCancelRename: () => void;
 }
 
-export const InboxCollectionPickerPanel: React.FC<
-  InboxCollectionPickerPanelProps
+export const CollectionPickerPanel: React.FC<
+  CollectionPickerPanelProps
 > = ({
   collections,
   lastTargetCollectionId,

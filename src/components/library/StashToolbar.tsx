@@ -11,37 +11,37 @@ import {
 } from "lucide-react";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import type { DockCtrl } from "./dock/types";
+import type { DockController } from "./dock/types";
 
 const chipClass = (active: boolean) =>
-  `flex items-center gap-1.5 h-8 px-3.5 rounded-full shrink-0 text-footnote font-medium
+  `flex items-center gap-2.5 h-8 px-3 rounded-full shrink-0 text-footnote font-medium
    transition-colors duration-150 select-none
    ${active ? "bg-primary/15 text-primary" : "text-muted hover:text-text hover:bg-hover"}`;
 
 const actionClass =
   "flex items-center gap-1.5 text-footnote font-medium px-3 sm:px-4 py-1.5 rounded-full transition-colors";
 
-export const InboxStashToolbar: React.FC<{ ctrl: DockCtrl }> = ({ ctrl }) => {
-  const selected = ctrl.selectedItemIds;
+export const StashToolbar: React.FC<{ dock: DockController }> = ({ dock }) => {
+  const selected = dock.selectedItemIds;
   const singleId = selected.size === 1 ? selected.values().next().value : null;
 
   const moveSelected = (targetId: string) => {
-    ctrl.moveItemsToCollection(Array.from(selected), targetId);
-    ctrl.clearSelection();
+    dock.moveItemsToCollection(Array.from(selected), targetId);
+    dock.clearSelection();
   };
 
   const [moveMenu, setMoveMenu] = React.useState<{
     x: number;
     y: number;
   } | null>(null);
-  const moveTargets = ctrl.collections.filter(
-    (c) => c.id !== ctrl.activeCollectionId,
+  const moveTargets = dock.collections.filter(
+    (c) => c.id !== dock.activeCollectionId,
   );
 
   return (
     <div className="flex items-center gap-2 px-2 sm:px-6 py-3 shrink-0 hide-scrollbar material-thin relative h-14 z-10 overflow-visible">
       <AnimatePresence mode="popLayout" initial={false}>
-        {ctrl.placement ? (
+        {dock.placement ? (
           <motion.div
             key="placement"
             initial={{ opacity: 0, y: 10 }}
@@ -56,7 +56,7 @@ export const InboxStashToolbar: React.FC<{ ctrl: DockCtrl }> = ({ ctrl }) => {
             </span>
             <button
               type="button"
-              onClick={ctrl.cancelPlacement}
+              onClick={dock.cancelPlacement}
               className={`${actionClass} text-muted hover:text-text hover:bg-hover shrink-0`}
             >
               <X size={14} />
@@ -80,7 +80,7 @@ export const InboxStashToolbar: React.FC<{ ctrl: DockCtrl }> = ({ ctrl }) => {
               {singleId && (
                 <button
                   type="button"
-                  onClick={() => ctrl.startPlacement(singleId)}
+                  onClick={() => dock.startPlacement(singleId)}
                   className={`${actionClass} bg-primary text-on-accent hover:opacity-90 shrink-0`}
                 >
                   <CornerDownRight size={14} />
@@ -111,7 +111,7 @@ export const InboxStashToolbar: React.FC<{ ctrl: DockCtrl }> = ({ ctrl }) => {
             <div className="flex gap-1 shrink-0">
               <button
                 type="button"
-                onClick={ctrl.handleBulkDelete}
+                onClick={dock.handleBulkDelete}
                 className={`${actionClass} text-red-500 hover:bg-red-500/10`}
               >
                 <Trash size={14} />
@@ -119,7 +119,7 @@ export const InboxStashToolbar: React.FC<{ ctrl: DockCtrl }> = ({ ctrl }) => {
               </button>
               <button
                 type="button"
-                onClick={ctrl.clearSelection}
+                onClick={dock.clearSelection}
                 className={`${actionClass} text-muted hover:text-text hover:bg-hover`}
               >
                 <X size={14} />
@@ -139,9 +139,9 @@ export const InboxStashToolbar: React.FC<{ ctrl: DockCtrl }> = ({ ctrl }) => {
             <div className="flex items-center gap-2 w-full min-w-0">
               <button
                 type="button"
-                onClick={() => ctrl.switchCollection("all-images")}
-                aria-pressed={ctrl.activeCollectionId === "all-images"}
-                className={`${chipClass(ctrl.activeCollectionId === "all-images")} shrink-0`}
+                onClick={() => dock.switchCollection("all-images")}
+                aria-pressed={dock.activeCollectionId === "all-images"}
+                className={`${chipClass(dock.activeCollectionId === "all-images")} shrink-0`}
               >
                 <Layers size={14} />
                 All
@@ -150,30 +150,30 @@ export const InboxStashToolbar: React.FC<{ ctrl: DockCtrl }> = ({ ctrl }) => {
               <div aria-hidden className="w-px h-4 bg-border shrink-0" />
 
               <ScrollRail className="flex-1 min-w-0" trailingSpace="pr-7">
-                <div className="flex items-center gap-2">
-                  {ctrl.collections.map((col) => (
+                <div className="flex items-center gap-1">
+                  {dock.collections.map((col) => (
                     <CollectionChip
                       key={col.id}
                       name={col.name}
-                      isActive={col.id === ctrl.activeCollectionId}
-                      isEditing={ctrl.editingNameId === col.id}
-                      tempName={ctrl.tempName}
-                      canDelete={ctrl.collections.length > 1}
-                      onSelect={() => ctrl.switchCollection(col.id)}
+                      isActive={col.id === dock.activeCollectionId}
+                      isEditing={dock.editingNameId === col.id}
+                      tempName={dock.tempName}
+                      canDelete={dock.collections.length > 1}
+                      onSelect={() => dock.switchCollection(col.id)}
                       onStartRename={() => {
-                        ctrl.setEditingNameId(col.id);
-                        ctrl.setTempName(col.name);
+                        dock.setEditingNameId(col.id);
+                        dock.setTempName(col.name);
                       }}
-                      onTempNameChange={ctrl.setTempName}
-                      onCommitRename={() => ctrl.commitCollectionRename(col.id)}
-                      onCancelRename={() => ctrl.setEditingNameId(null)}
-                      onDelete={() => ctrl.requestDeleteCollection(col)}
+                      onTempNameChange={dock.setTempName}
+                      onCommitRename={() => dock.commitCollectionRename(col.id)}
+                      onCancelRename={() => dock.setEditingNameId(null)}
+                      onDelete={() => dock.requestDeleteCollection(col)}
                     />
                   ))}
 
                   <button
                     type="button"
-                    onClick={ctrl.addCollection}
+                    onClick={dock.addCollection}
                     className="grid place-items-center w-8 h-8 rounded-full shrink-0 text-muted
                                hover:text-primary hover:bg-hover transition-colors"
                     title="New collection"
@@ -229,7 +229,7 @@ const CollectionChip: React.FC<{
         props.onSelect();
       }
     }}
-    className={`${chipClass(props.isActive)} pr-2`}
+    className={`${chipClass(props.isActive)}`}
   >
     {props.isEditing ? (
       <input
@@ -247,39 +247,41 @@ const CollectionChip: React.FC<{
         }}
         aria-label="Collection name"
         onClick={(e) => e.stopPropagation()}
-        className="bg-transparent border-none outline-none text-text w-[7ch] min-w-16 font-medium"
+        className="bg-transparent border-none outline-none text-text min-w-fit font-medium"
       />
     ) : (
       <>
-        <span className="truncate max-w-[120px]">{props.name}</span>
+        <span className="truncate max-w-30">{props.name}</span>
         {props.isActive && (
           <>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                props.onStartRename();
-              }}
-              className="text-current/70 hover:text-current p-0.5 transition-colors shrink-0"
-              title="Rename"
-              aria-label="Rename"
-            >
-              <Edit size={12} />
-            </button>
-            {props.canDelete && (
+            <div className="flex justify-center items-center gap-0.5">
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  props.onDelete();
+                  props.onStartRename();
                 }}
-                className="text-current/70 hover:text-destructive p-0.5 transition-colors shrink-0"
-                title="Delete collection"
-                aria-label="Delete collection"
+                className="text-current/70 hover:text-current p-0.5 transition-colors duration-50 shrink-0"
+                title="Rename"
+                aria-label="Rename"
               >
-                <Trash size={12} />
+                <Edit size={16} />
               </button>
-            )}
+              {props.canDelete && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    props.onDelete();
+                  }}
+                  className="text-current/70 hover:text-destructive p-0.5 transition-colors duration-50 shrink-0"
+                  title="Delete collection"
+                  aria-label="Delete collection"
+                >
+                  <Trash size={16} />
+                </button>
+              )}
+            </div>
           </>
         )}
       </>

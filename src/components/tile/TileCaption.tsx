@@ -1,21 +1,26 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { LabelAlign } from "@/types";
 
-const CAPTION_TYPE: React.CSSProperties = {
-  fontSize: "clamp(9px, 9cqi, 22px)",
+/** Caption type, scaled against the artwork box rather than the window. */
+const captionType = (scale: number): React.CSSProperties => ({
+  fontSize: `clamp(${(9 * scale).toFixed(1)}px, ${(9 * scale).toFixed(1)}cqi, ${(22 * scale).toFixed(1)}px)`,
   lineHeight: 1.12,
   fontWeight: 700,
   letterSpacing: "-0.01em",
   textShadow: "0 1px 3px rgba(0, 0, 0, 0.65)",
   whiteSpace: "pre-wrap",
   overflowWrap: "anywhere",
-};
+});
 
 export const TileCaption: React.FC<{
   text: string;
   align: LabelAlign;
+  /** Multiplier on the caption's own type scale. */
+  scale?: number;
   onCommit: (text: string) => void;
-}> = ({ text, align, onCommit }) => {
+}> = ({ text, align, scale = 1, onCommit }) => {
+  const type = captionType(scale);
+  const hasText = text.trim().length > 0;
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(text);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -40,9 +45,13 @@ export const TileCaption: React.FC<{
     <div
       className="absolute inset-x-0 bottom-0 z-6 flex items-end px-1.5 pb-1.5"
       style={{
-        background:
-          "linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.55) 48%, rgba(0, 0, 0, 0) 100%)",
-        paddingTop: "46%",
+        /* The scrim exists to make text readable. With no title yet only a
+           small affordance is drawn, so the empty caption does not cover the
+           artwork (or the part of it that can be dragged to pan). */
+        background: hasText
+          ? "linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.55) 48%, rgba(0, 0, 0, 0) 100%)"
+          : "transparent",
+        paddingTop: hasText ? "46%" : 0,
       }}
       onPointerDown={stop}
       onClick={stop}
@@ -71,7 +80,7 @@ export const TileCaption: React.FC<{
           aria-label="Poster caption"
           className="w-full min-w-0 resize-none border-none bg-transparent p-0 text-white
                      outline-none placeholder:text-white/60 focus-visible:focus-ring"
-          style={{ ...CAPTION_TYPE, textAlign: align }}
+          style={{ ...type, textAlign: align }}
         />
       ) : (
         <button
@@ -86,7 +95,7 @@ export const TileCaption: React.FC<{
           <span
             className="block"
             style={{
-              ...CAPTION_TYPE,
+              ...type,
               display: "-webkit-box",
               WebkitBoxOrient: "vertical",
               WebkitLineClamp: 3,

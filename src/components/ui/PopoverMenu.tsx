@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { motion as motionPreset } from "@/lib/motion";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
-import { isTopOverlay, pushOverlay } from "@/utils/overlayStack";
+import { useOverlayStack } from "@/context/OverlayContext";
 
 export type PopoverIcon = React.ComponentType<{
   size?: number;
@@ -64,6 +64,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
   const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const shouldRefocusRef = React.useRef(true);
   const overlayId = React.useRef(Symbol("popover"));
+  const overlay = useOverlayStack();
   const [coords, setCoords] = React.useState<{
     left: number;
     top: number;
@@ -121,13 +122,13 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
   /* ---------- Ownership while open ---------- */
   React.useEffect(() => {
     if (!isOpen) return;
-    const pop = pushOverlay(overlayId.current);
+    const pop = overlay.push(overlayId.current);
     /* Held through the exit so the backdrop click that dismissed this menu
        cannot also close the sheet it was opened from. */
     return () => {
       window.setTimeout(pop, 260);
     };
-  }, [isOpen]);
+  }, [isOpen, overlay]);
 
   /* ---------- Click-outside ---------- */
   React.useEffect(() => {
@@ -137,7 +138,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
       if (menuRef.current?.contains(target)) return;
       // The trigger is "inside" for the purpose of closing.
       if (returnFocusRef?.current?.contains(target)) return;
-      if (!isTopOverlay(overlayId.current)) return;
+      if (!overlay.isTop(overlayId.current)) return;
       shouldRefocusRef.current = false;
       onClose();
     };
@@ -147,7 +148,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
       document.removeEventListener("mousedown", handleOutside, true);
       document.removeEventListener("touchstart", handleOutside, true);
     };
-  }, [isOpen, onClose, returnFocusRef]);
+  }, [isOpen, onClose, returnFocusRef, overlay]);
 
   /* ---------- Focus first enabled item on open ---------- */
   React.useEffect(() => {
@@ -225,7 +226,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
           transition={motionPreset.sheet}
           style={style}
           onKeyDown={onMenuKeyDown}
-          className={`popover-menu w-max min-w-[200px] material-popover squircle rounded-tile
+          className={`popover-menu w-max min-w-50 material-popover squircle rounded-tile
             flex flex-col p-1 outline-none ${
               isFixed
                 ? ""
@@ -238,13 +239,11 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
             } ${className}`}
         >
           {actions.map((action, i) => (
-            /* Labels are not unique — two collections can share a name — so the
-               index is part of the key. */
             <React.Fragment key={`${action.label}-${i}`}>
               {renderSeparator(i, action) && (
                 <div
                   aria-hidden
-                  className="h-[0.5px] mx-3 my-0.5"
+                  className="h-px mx-3 my-0.5"
                   style={{ backgroundColor: "var(--material-hairline)" }}
                 />
               )}
@@ -265,7 +264,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                   action.onClick(e);
                   onClose();
                 }}
-                className={`flex items-center justify-between gap-4 min-h-11 px-3.5 rounded-control
+                className={`flex items-center justify-between gap-4 min-h-9 px-3.5 rounded-control
                   text-subheadline font-normal transition-colors duration-100 outline-none
                   focus-visible:outline-none
                   ${

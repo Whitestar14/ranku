@@ -4,21 +4,22 @@ import { useDraggable, useDroppable } from "@dnd-kit/core";
 import {
   GripVertical,
   MoreHorizontal,
+  Plus,
   ChevronUp,
   ChevronDown,
   Eraser,
 } from "lucide-react";
 import { TierRow as TierRowData } from "@/types";
 import { useStore } from "@/store/useStore";
-import { PopoverMenu } from "./ui/PopoverMenu";
-import { Modal } from "./ui/Modal";
-import { Input } from "./ui/Input";
-import { Button } from "./ui/Button";
-import { pixelIcon } from "./pixel/PixelIcon";
-import { SwatchGroup, type SwatchOption } from "./ui/SwatchGroup";
+import { PopoverMenu } from "@ui/PopoverMenu";
+import { Modal } from "@ui/Modal";
+import { Input } from "@ui/Input";
+import { Button } from "@ui/Button";
+import { pixelIcon } from "@/components/pixel/PixelIcon";
+import { SwatchGroup, type SwatchOption } from "@ui/SwatchGroup";
 import { TierItem, TierRail } from "./TierItem";
-import { TierLabel } from "./tier/TierLabel";
-import { SectionLabel } from "./ui/SectionLabel";
+import { TierLabel } from "./TierLabel";
+import { SectionLabel } from "@ui/SectionLabel";
 import {
   DEFAULT_TIER_ROW_HEIGHT,
   DEFAULT_TIER_SPACING,
@@ -26,7 +27,7 @@ import {
   type TierSpacing,
 } from "@/utils/boardStyle";
 import { TIER_COLORS, normalizeTierColor } from "@/constants/tierColors";
-import { getContrastColor } from "@/theme/palettes";
+import { getContrastColor } from "@/theme/palette";
 import { layoutMotion } from "@/lib/motion";
 
 const TrashIcon = pixelIcon("trash");
@@ -46,6 +47,8 @@ interface TierRowProps {
   onUpdate: (rowId: string, updates: Partial<TierRowData>) => void;
   onMove: (index: number, direction: "up" | "down") => void;
   onDelete: (index: number) => void;
+  /** Adds a fresh tier directly under this one. */
+  onInsertAfter: (index: number) => void;
 }
 
 export const TierRow = React.memo(function TierRow({
@@ -59,6 +62,7 @@ export const TierRow = React.memo(function TierRow({
   onUpdate,
   onMove,
   onDelete,
+  onInsertAfter,
 }: TierRowProps) {
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -246,6 +250,12 @@ export const TierRow = React.memo(function TierRow({
             onClick: () => onMove(index, "down"),
           },
           {
+            label: "Add Tier Below",
+            icon: Plus,
+            separator: true,
+            onClick: () => onInsertAfter(index),
+          },
+          {
             label: "Clear Items",
             icon: Eraser,
             onClick: () => onUpdate(row.id, { items: [] }),
@@ -256,6 +266,7 @@ export const TierRow = React.memo(function TierRow({
             variant: "danger",
             disabled: !canDelete,
             hint: canDelete ? undefined : "Last tier can't be deleted",
+            separator: true,
             onClick: () => onDelete(index),
           },
         ]}

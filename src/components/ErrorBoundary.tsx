@@ -55,10 +55,8 @@ export class ErrorBoundary extends Component<Props, State> {
                        px-6 pt-8 pb-6 flex flex-col items-center text-center"
           >
             <span
-              className="grid place-items-center w-14 h-14 rounded-card squircle mb-5"
+              className="grid place-items-center w-14 h-14 rounded-card squircle mb-5 bg-[color-mix(in_srgb,var(--color-destructive)_16%,transparent)]"
               style={{
-                backgroundColor:
-                  "color-mix(in srgb, var(--color-destructive) 16%, transparent)",
                 color: "var(--color-destructive)",
               }}
             >
@@ -80,9 +78,8 @@ export class ErrorBoundary extends Component<Props, State> {
                   Technical details
                 </summary>
                 <pre
-                  className="mt-2 p-3 rounded-control text-caption-2 text-muted
+                  className="mt-2 p-3 rounded-control text-caption-2 text-muted bg-surface-secondary
                              overflow-auto max-h-32 scrollbar-ios"
-                  style={{ backgroundColor: "var(--color-surface-secondary)" }}
                 >
                   {error.message}
                 </pre>

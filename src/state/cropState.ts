@@ -11,6 +11,7 @@ export interface CropSession extends CropPlacement {
   imageSrc: string;
   aspectRatio: string;
   onSave: (placement: CropPlacement) => void;
+  onClose?: () => void;
 }
 
 interface CropState {

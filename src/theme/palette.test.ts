@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardPalette } from "./boardPalette";
-import { autoBoardBackground } from "@/theme/palettes";
+import { autoBoardBackground, boardPalette } from "./palette";
 
 describe("boardPalette", () => {
   it("follows the appearance for an auto sheet", () => {

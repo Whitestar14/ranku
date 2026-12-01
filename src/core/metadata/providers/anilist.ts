@@ -84,7 +84,6 @@ function toMedia(media: AniListMedia): MediaResult[] {
     {
       id: `anilist:${media.id}`,
       source: "anilist" as const,
-      malId: media.idMal,
       title:
         media.title?.english ||
         media.title?.romaji ||

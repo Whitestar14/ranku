@@ -225,7 +225,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                          outline-none focus-visible:focus-ring"
             >
               <span
-                className="grid place-items-center w-9 h-9 rounded-chip squircle
+                className="grid place-items-center size-6 rounded-chip squircle
                            transition-transform duration-200 ease-spring
                            group-active:scale-95"
                 style={{
@@ -391,16 +391,11 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                               {rank.title}
                             </span>
                             {isActive && !isSelecting && (
-                              <span
-                                className="grid place-items-center w-4 h-4 rounded-full shrink-0"
-                                style={{
-                                  backgroundColor: "var(--color-primary)",
-                                }}
-                              >
+                              <span className="grid place-items-center w-4 h-4 rounded-full shrink-0 bg-primary">
                                 <Check
                                   size={10}
                                   strokeWidth={3.4}
-                                  style={{ color: "var(--color-on-accent)" }}
+                                  className="text-on-accent"
                                 />
                               </span>
                             )}

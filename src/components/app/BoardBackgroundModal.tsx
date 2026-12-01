@@ -9,12 +9,14 @@ import { useStore } from "@/store/useStore";
 import { useCropState } from "@/state/cropState";
 import { readFileAsDataURL } from "@/utils/imageFile";
 import { useToast } from "@/context/ToastContext";
-import { Button } from "./ui/Button";
+import { Button } from "@ui/Button";
 
 export const BoardBackgroundModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
-}> = ({ isOpen, onClose }) => {
+  /** Called when the crop overlay closes, so this sheet can come back. */
+  onReopen?: () => void;
+}> = ({ isOpen, onClose, onReopen }) => {
   const addToast = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -68,6 +70,9 @@ export const BoardBackgroundModal: React.FC<{
             crop: { zoom, x: Math.round(posX), y: Math.round(posY) },
           },
         }),
+      /* Framing is a step inside choosing a background, not a detour out of
+         it: however the crop ends, the picker comes back. */
+      onClose: () => onReopen?.(),
     });
   };
 
@@ -181,7 +186,7 @@ export const BoardBackgroundModal: React.FC<{
                   type="button"
                   aria-label="Use this image as the background"
                   onClick={() => apply(src)}
-                  className={`relative aspect-[3/4] overflow-hidden squircle transition-transform
+                  className={`relative aspect-3/4 rounded-mini overflow-hidden squircle transition-transform
                              duration-150 hover:scale-[1.04] active:scale-95 ${
                                picked?.src === src
                                  ? "shadow-[0_0_0_2px_var(--color-primary)]"

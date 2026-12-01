@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { motion as motionPreset, layoutMotion } from "@/lib/motion";
 import { useActivityState } from "@/state/activityState";
 
-interface ControlsProps {
+interface AppControlsProps {
   projectName: string;
   onOpenProjects: () => void;
   onToggleSidebar: () => void;
@@ -18,7 +18,7 @@ interface ControlsProps {
   isScrolled?: boolean;
 }
 
-export const Controls = React.memo(function Controls({
+export const AppControls = React.memo(function AppControls({
   projectName,
   onOpenProjects,
   onToggleSidebar,
@@ -26,7 +26,7 @@ export const Controls = React.memo(function Controls({
   isSidebarOpen,
   onCreateProject,
   isScrolled = false,
-}: ControlsProps) {
+}: AppControlsProps) {
   const {
     phase,
     label: activityLabel,

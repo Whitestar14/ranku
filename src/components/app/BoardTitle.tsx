@@ -7,39 +7,39 @@ import type { useAppController } from "@/hooks/useAppController";
 
 interface BoardTitleProps {
   activeRank: Rank;
-  ctrl: ReturnType<typeof useAppController>;
+  app: ReturnType<typeof useAppController>;
 }
 
 const INK = "var(--board-ink)";
 
-export const BoardTitle: React.FC<BoardTitleProps> = ({ activeRank, ctrl }) => {
+export const BoardTitle: React.FC<BoardTitleProps> = ({ activeRank, app }) => {
   const commit = () => {
-    ctrl.setIsEditingTitle(false);
-    if (ctrl.tempTitle.trim() && ctrl.tempTitle !== activeRank.title) {
-      ctrl.updateActiveRank({ title: ctrl.tempTitle });
+    app.setIsEditingTitle(false);
+    if (app.tempTitle.trim() && app.tempTitle !== activeRank.title) {
+      app.updateActiveRank({ title: app.tempTitle });
     }
   };
 
   const startEditing = () => {
-    ctrl.setTempTitle(activeRank.title);
-    ctrl.setIsEditingTitle(true);
+    app.setTempTitle(activeRank.title);
+    app.setIsEditingTitle(true);
   };
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      {(resolveBoardStyle(activeRank).showTitle || ctrl.isEditingTitle) && (
+      {(resolveBoardStyle(activeRank).showTitle || app.isEditingTitle) && (
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
           className="text-center mb-5 relative flex justify-center items-center overflow-hidden"
         >
-          {ctrl.isEditingTitle ? (
+          {app.isEditingTitle ? (
             <input
-              ref={ctrl.titleInputRef}
+              ref={app.titleInputRef}
               type="text"
-              value={ctrl.tempTitle}
-              onChange={(e) => ctrl.setTempTitle(e.target.value)}
+              value={app.tempTitle}
+              onChange={(e) => app.setTempTitle(e.target.value)}
               onBlur={commit}
               onKeyDown={(e) => {
                 if (e.key === "Enter") commit();

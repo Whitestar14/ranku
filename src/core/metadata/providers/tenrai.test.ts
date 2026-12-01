@@ -35,7 +35,6 @@ describe("searchTenrai", () => {
     expect(result).toEqual({
       id: "tenrai:16498",
       source: "tenrai",
-      malId: 16498,
       title: "Attack on Titan",
       imageUrl: "https://cdn/large.jpg",
       thumbnailUrl: "https://cdn/small.jpg",

@@ -4,24 +4,28 @@ import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import { dockImageActions } from "@/components/ui/imageActions";
-import { ImageInfoModal } from "@/components/ImageInfoModal";
-import { InboxItemCard } from "./InboxItemCard";
+import {
+  dockImageActions,
+  moveToActions,
+} from "@/components/ui/imageActions";
+import { LibraryItemCard } from "./LibraryItemCard";
+import { openImageInfo } from "@/state/imageInfoState";
+import { MENU_MAX_HEIGHT_CLASS } from "@/constants/layout";
 import { motion, AnimatePresence } from "motion/react";
 import { motion as motionPreset } from "@/lib/motion";
 import { useImageTransferActions } from "@/hooks/useImageTransferActions";
 import { imageFileName } from "@/utils/imageInfo";
 import type { InboxItem } from "@/types";
-import type { DockCtrl } from "./dock/types";
+import type { DockController } from "./dock/types";
 
-export const InboxStashGrid = React.memo<{ ctrl: DockCtrl }>(({ ctrl }) => {
+export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
   const {
     currentItems,
     activeCollectionId,
     isAllView,
     usedOnBoard,
     selectedItemIds,
-  } = ctrl;
+  } = dock;
 
   const { copyImage, downloadImage } = useImageTransferActions();
   /* One menu for the whole rail. A menu per card would mount a portal and a
@@ -32,8 +36,7 @@ export const InboxStashGrid = React.memo<{ ctrl: DockCtrl }>(({ ctrl }) => {
     x: number;
     y: number;
   } | null>(null);
-  const [infoItem, setInfoItem] = useState<InboxItem | null>(null);
-  const [isInfoOpen, setIsInfoOpen] = useState(false);
+
 
   const openItemMenu = useCallback((e: React.MouseEvent, item: InboxItem) => {
     /* A long press on a phone opens the context menu in the browser, but here
@@ -55,37 +58,57 @@ export const InboxStashGrid = React.memo<{ ctrl: DockCtrl }>(({ ctrl }) => {
         onDownload: () =>
           downloadImage(menuItem.imageSrc, imageFileName(menuItem.imageSrc)),
         onCopy: () => copyImage(menuItem.imageSrc),
-        onImageInfo: () => {
-          setInfoItem(menuItem);
-          setIsInfoOpen(true);
-        },
+        onImageInfo: () =>
+          openImageInfo(
+            {
+              id: menuItem.id,
+              imageSrc: menuItem.imageSrc,
+              meta: menuItem.meta,
+              createdAt: menuItem.createdAt,
+            },
+            {
+              collectionName: isAllView
+                ? dock.collections.find((collection) =>
+                    collection.items.some(
+                      (item) => item.id === menuItem.id,
+                    ),
+                  )?.name
+                : dock.collections.find(
+                    (collection) => collection.id === activeCollectionId,
+                  )?.name,
+              isOnBoard: usedOnBoard.has(menuItem.imageSrc),
+            },
+          ),
         onRemove: canRemove
-          ? () => ctrl.handleDeleteItem(menuItem)
+          ? () => dock.handleDeleteItem(menuItem)
           : undefined,
       })
     : [];
 
-  const infoCollectionName = infoItem
-    ? isAllView
-      ? ctrl.collections.find((collection) =>
-          collection.items.some((item) => item.id === infoItem.id),
-        )?.name
-      : ctrl.collections.find((collection) => collection.id === activeCollectionId)
-          ?.name
-    : undefined;
+  /* Moving is a property of the image's place in the library, so it sits with
+     the other library actions rather than in a toolbar that needs a selection
+     first. */
+  const moveActions = menuItem
+    ? moveToActions(
+        dock.collections,
+        (collectionId) =>
+          dock.moveItemsToCollection([menuItem.id], collectionId),
+        isAllView ? undefined : activeCollectionId,
+      )
+    : [];
 
-  const onUploadClick = () => ctrl.fileInputRef.current?.click();
+  const onUploadClick = () => dock.fileInputRef.current?.click();
   const key = isAllView ? "all" : activeCollectionId;
 
   return (
     <div className="relative flex-1 min-h-0 flex flex-col group/grid">
       <input
         type="file"
-        ref={ctrl.fileInputRef}
+        ref={dock.fileInputRef}
         multiple
         className="hidden"
         accept="image/*"
-        onChange={ctrl.onFileInputChange}
+        onChange={dock.onFileInputChange}
       />
 
       <AnimatePresence mode="wait">
@@ -189,19 +212,19 @@ export const InboxStashGrid = React.memo<{ ctrl: DockCtrl }>(({ ctrl }) => {
                         containIntrinsicSize: "128px 176px",
                       }}
                     >
-                      <InboxItemCard
+                      <LibraryItemCard
                         item={item}
                         isUsed={isUsed}
                         isSelected={isSelected}
-                        isPlacing={ctrl.placement?.itemId === item.id}
+                        isPlacing={dock.placement?.itemId === item.id}
                         isAllView={isAllView}
                         collectionId={
                           isAllView ? "all-images" : activeCollectionId
                         }
-                        onItemClick={ctrl.handleItemClick}
+                        onItemClick={dock.handleItemClick}
                         onContextMenu={openItemMenu}
-                        onDeleteItem={ctrl.handleDeleteItem}
-                        onRecall={ctrl.handleRecall}
+                        onDeleteItem={dock.handleDeleteItem}
+                        onRecall={dock.handleRecall}
                       />
                     </motion.div>
                   );
@@ -215,20 +238,14 @@ export const InboxStashGrid = React.memo<{ ctrl: DockCtrl }>(({ ctrl }) => {
       <PopoverMenu
         isOpen={!!menu}
         onClose={closeItemMenu}
-        actions={menuActions}
+        actions={[...menuActions, ...moveActions]}
         triggerPoint={menu ? { x: menu.x, y: menu.y, anchor: "left" } : null}
         ariaLabel="Image actions"
+        className={`${MENU_MAX_HEIGHT_CLASS} overflow-y-auto scrollbar-ios`}
       />
 
-      <ImageInfoModal
-        isOpen={isInfoOpen}
-        item={infoItem}
-        collectionName={infoCollectionName}
-        isOnBoard={infoItem ? usedOnBoard.has(infoItem.imageSrc) : false}
-        onClose={() => setIsInfoOpen(false)}
-      />
     </div>
   );
 });
 
-InboxStashGrid.displayName = "InboxStashGrid";
+StashGrid.displayName = "StashGrid";

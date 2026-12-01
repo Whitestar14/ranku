@@ -14,7 +14,14 @@
     "allowJs": true,
     "jsx": "react-jsx",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@app/*": ["./src/components/app/*"],
+      "@grid/*": ["./src/components/grid/*"],
+      "@list/*": ["./src/components/list/*"],
+      "@tiers/*": ["./src/components/tier/*"],
+      "@tile/*": ["./src/components/tile/*"],
+      "@library/*": ["./src/components/library/*"],
+      "@ui/*": ["./src/components/ui/*"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
