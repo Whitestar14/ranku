@@ -43,8 +43,7 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
     });
 
     return (
-      /* No `touch-none`: it makes the rail unscrollable; the press delay separates
-         drag from scroll. */
+      /* `touch-none` makes the row unscrollable */
       <div
         ref={setNodeRef}
         {...attributes}

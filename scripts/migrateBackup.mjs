@@ -1,19 +1,11 @@
 #!/usr/bin/env node
-/* eslint-disable no-console -- a CLI reports through the terminal. */
+/* eslint-disable no-console */
 /**
  * Converts a Ranku backup written by an older version into the current schema
  * (v9), so the app's Import accepts it.
  *
  *     node tools/migrate-backup.mjs my-backup.json
  *     node tools/migrate-backup.mjs my-backup.json migrated.json
- *
- * The app itself does not carry migrations: a backup from another version is
- * refused rather than guessed at. This tool is the one place where old field
- * names are understood, which keeps that knowledge out of the running app.
- *
- * The conversion is field-based, so it also reads versions older than the two
- * it was written for: anything it does not recognise falls back to the value a
- * new project would start with.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -51,7 +43,11 @@ const id = (prefix) =>
   `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
 const defaultTitle = (type) =>
-  type === "tierlist" ? "My Tier List" : type === "list" ? "My List" : "My Ranking";
+  type === "tierlist"
+    ? "My Tier List"
+    : type === "list"
+      ? "My List"
+      : "My Ranking";
 
 /* ── Artwork framing ─────────────────────────────────────────────────── */
 
@@ -129,7 +125,7 @@ const normalizeTiers = (rank) => {
     label:
       typeof row.label === "string" && row.label
         ? row.label
-        : DEFAULT_TIER_LABELS[index] ?? String(index + 1),
+        : (DEFAULT_TIER_LABELS[index] ?? String(index + 1)),
     color:
       typeof row.color === "string" && row.color
         ? row.color
@@ -197,12 +193,7 @@ const convertRank = (rank) => {
     return {
       ...base,
       tiers: normalizeTiers(rank),
-      rowHeight: clampInt(
-        rank.rowHeight ?? rank.tierRowHeight,
-        120,
-        260,
-        120,
-      ),
+      rowHeight: clampInt(rank.rowHeight ?? rank.tierRowHeight, 120, 260, 120),
       spacing: SPACING.has(rank.spacing)
         ? rank.spacing
         : SPACING.has(rank.tierSpacing)
@@ -303,10 +294,14 @@ export const migrateBackup = (input) => {
   const theme = isObject(input.theme) ? { ...input.theme } : undefined;
   if (theme) delete theme.paletteId;
 
-  const preferences = isObject(input.preferences) ? { ...input.preferences } : undefined;
+  const preferences = isObject(input.preferences)
+    ? { ...input.preferences }
+    : undefined;
   if (preferences) {
     if (preferences.glassEffects === undefined) {
-      preferences.glassEffects = preferences.reduceGlassEffects ? "off" : "auto";
+      preferences.glassEffects = preferences.reduceGlassEffects
+        ? "off"
+        : "auto";
     }
     delete preferences.reduceGlassEffects;
   }
@@ -333,9 +328,11 @@ const summarize = (state) => {
     acc[rank.type] = (acc[rank.type] ?? 0) + 1;
     return acc;
   }, {});
-  return `${ranks.length} project(s) — ${Object.entries(counts)
-    .map(([type, count]) => `${count} ${type}`)
-    .join(", ") || "none"}`;
+  return `${ranks.length} project(s) — ${
+    Object.entries(counts)
+      .map(([type, count]) => `${count} ${type}`)
+      .join(", ") || "none"
+  }`;
 };
 
 const main = async () => {
@@ -371,7 +368,10 @@ const main = async () => {
   console.log(`Wrote ${target}`);
 };
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
+) {
   main().catch((error) => {
     console.error(error instanceof Error ? error.message : error);
     process.exit(1);
