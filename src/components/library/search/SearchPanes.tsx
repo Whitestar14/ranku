@@ -2,7 +2,7 @@ import React from "react";
 import type { SearchError } from "@/hooks/useMediaSearch";
 import { PixelSpinner } from "@/components/pixel/PixelSpinner";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
-import { Button } from "../ui/Button";
+import { Button } from "@ui/Button";
 
 const PANE =
   "h-full min-h-40 flex flex-col items-center justify-center gap-2 px-6 text-center";

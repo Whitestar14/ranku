@@ -1,16 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { Input } from "@/components/ui/Input";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import { ScrollRail } from "@/components/ui/ScrollRail";
-import { SearchResultCard } from "@/components/search/SearchResultCard";
+import { Input } from "@ui/Input";
+import { SegmentedControl } from "@ui/SegmentedControl";
+import { PopoverMenu } from "@ui/PopoverMenu";
+import { ScrollRail } from "@ui/ScrollRail";
+import { SearchResultCard } from "@library/search/SearchResultCard";
 import {
   SearchEmptyPane,
   SearchErrorPane,
   SearchIdlePane,
   SearchLoadingPane,
-} from "@/components/search/SearchPanes";
+} from "@library/search/SearchPanes";
 import { useMediaSearch } from "@/hooks/useMediaSearch";
 import type { ImageMeta } from "@/types";
 import { observeResize } from "@/utils/resizeObserver";
