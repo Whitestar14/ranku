@@ -4,11 +4,8 @@ import { useEffect, useState } from "react";
 const EXTERNAL_TYPES = ["Files", "text/uri-list", "text/html"];
 const IDLE_TIMEOUT = 400;
 
-/**
- * True while a file or image dragged from another window is over this one.
- * `dragover` fires continuously during such a drag but never on the frame the
- * pointer leaves the window, so a short idle timer is what ends the state.
- */
+/** True while an external drag is over the window; an idle timer ends it, since
+ *  `dragover` never fires on the frame the pointer leaves. */
 export function useExternalDragZone() {
   const [isExternalDrag, setIsExternalDrag] = useState(false);
 

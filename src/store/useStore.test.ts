@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 const memory = vi.hoisted(() => new Map<string, unknown>());
 
 vi.mock("idb-keyval", () => ({
+  /* Ranku opens its own store; the mock treats every store as the one map. */
+  createStore: () => ({}),
+  entries: async () => [],
   get: async (key: string) => memory.get(key),
   set: async (key: string, value: unknown) => {
     memory.set(key, value);
@@ -15,7 +18,8 @@ vi.mock("idb-keyval", () => ({
   keys: async () => [...memory.keys()],
 }));
 
-const SAVE_KEY = "anime-ranker-state";
+/* Must match the store's persist name, so the seed lands where hydration looks. */
+const SAVE_KEY = "ranku-state";
 const rankKey = (id: string) => `${SAVE_KEY}:rank:${id}`;
 
 /** Writes the same shape `writeState` does: a manifest plus one key per board. */

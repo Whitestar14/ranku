@@ -1,3 +1,5 @@
+import { saveBlob } from "@/utils/download";
+
 export type ImageFormat = "png" | "jpeg";
 
 type ExportLib = typeof import("html-to-image");
@@ -86,12 +88,8 @@ const flattenOnWhite = (source: HTMLCanvasElement): HTMLCanvasElement => {
   return flat;
 };
 
-/**
- * The board has already fetched and decoded every poster. Handing those pixels
- * to html-to-image as data URLs means the export makes no network request for
- * them at all, instead of one fetch per tile. Only artwork the browser lets us
- * read is converted; anything else is left to html-to-image's own fetch.
- */
+/** Posters already decoded are handed to html-to-image as data URLs, so the
+ *  export fetches nothing. */
 const inlineLoadedImages = async (root: HTMLElement) => {
   const restores: Array<() => void> = [];
   const images = Array.from(root.querySelectorAll("img"));
@@ -170,11 +168,7 @@ async function renderImage(
 ): Promise<Blob> {
   const { toCanvas } = await loadExportLib();
 
-  /* Artwork already on the board is inlined from its decoded pixels, so it is
-     not fetched again. Anything that cannot be read — a host without CORS, an
-     image not loaded yet — still goes through html-to-image, which asks for it
-     fresh: a plain fetch can reuse the wrong (uncors) cache entry, which shows
-     up as a blank tile. */
+  /* Readable pixels are inlined; uncors hosts stay with html-to-image. */
   const restoreSources = await inlineLoadedImages(node);
   let canvas;
   try {
@@ -215,17 +209,6 @@ async function renderImage(
   }
   return blob;
 }
-
-const saveBlob = (blob: Blob, filename: string) => {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.download = filename;
-  link.href = url;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-};
 
 const safeName = (title: string) =>
   (title.replace(/[^a-z0-9]/gi, "_").toLowerCase() || "board").slice(0, 80);

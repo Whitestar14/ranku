@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SettingRow } from "@/components/ui/SettingCard";
 import { Toggle } from "@/components/ui/Toggle";
-import { Field, NumberedSlider, SectionHeader, SettingsCard } from "./SettingsParts";
+import { SettingsSection } from "@/components/ui/SettingsSection";
+import { Field, NumberedSlider } from "./SettingsParts";
 import { StepperRow } from "./StepperRow";
 import {
   SETTING_GROUPS,
@@ -11,7 +12,7 @@ import {
   type SettingGroup,
   type SettingItem,
   type SettingsContext,
-} from "./boardSettings";
+} from "@/board/boardSettings";
 
 /* One accent for every settings icon: the rail is a control surface, not a
    legend, and a rainbow of tints made the groups harder to scan. */
@@ -74,6 +75,8 @@ const ControlRow: React.FC<{
         />
       );
     }
+    case "custom":
+      return <Field label={item.label}>{control.render(ctx)}</Field>;
   }
 };
 
@@ -83,11 +86,15 @@ const ItemBlock: React.FC<{ item: SettingItem; ctx: SettingsContext }> = ({
 }) => {
   if (!itemApplies(item, ctx)) return null;
 
-  /* A combo keeps its options directly beneath itself, indented to the label
-     they belong to — not in a second nested card, which read as a separate
-     control group instead of one feature with settings. */
+  /* A feature's options sit directly beneath it, full width, with no indent or
+     rail: they are more rows of the same card, not a sub-panel. */
   const children = item.children?.filter((child) => itemApplies(child, ctx));
-  const reveals = item.control.kind === "toggle" && item.control.value(ctx);
+  const reveals =
+    item.control.kind === "toggle"
+      ? item.control.value(ctx)
+      : item.control.kind === "segmented"
+        ? item.control.value(ctx) === "on"
+        : false;
 
   return (
     <div>
@@ -102,7 +109,7 @@ const ItemBlock: React.FC<{ item: SettingItem; ctx: SettingsContext }> = ({
             transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
             className="overflow-hidden"
           >
-            <div className="ml-11 mr-4 divide-y divide-hairline border-l border-hairline">
+            <div className="divide-y divide-hairline">
               {children.map((child) => (
                 <ControlRow key={child.id} item={child} ctx={ctx} />
               ))}
@@ -122,14 +129,11 @@ const Group: React.FC<{ group: SettingGroup; ctx: SettingsContext }> = ({
   if (items.length === 0) return null;
 
   return (
-    <div className="flex flex-col gap-2.5">
-      <SectionHeader>{group.title}</SectionHeader>
-      <SettingsCard className="divide-y divide-hairline">
-        {items.map((item) => (
-          <ItemBlock key={item.id} item={item} ctx={ctx} />
-        ))}
-      </SettingsCard>
-    </div>
+    <SettingsSection title={group.title} raised>
+      {items.map((item) => (
+        <ItemBlock key={item.id} item={item} ctx={ctx} />
+      ))}
+    </SettingsSection>
   );
 };
 

@@ -1,4 +1,4 @@
-import { get, set, del, keys } from "idb-keyval";
+import { createStore, get, set, del, keys } from "idb-keyval";
 import type { PersistStorage } from "zustand/middleware";
 import type {
   AspectRatio,
@@ -35,6 +35,8 @@ import {
   clampImageRadius,
 } from "@/board";
 import { logError } from "@/utils/log";
+import { encodeRanku, rankuFileName } from "@/utils/rankuFile";
+import { saveBlob } from "@/utils/download";
 
 export const SCHEMA_VERSION = 9;
 
@@ -100,24 +102,15 @@ interface Envelope {
 let pending: { name: string; value: Envelope } | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
+const store = createStore("ranku-db", "keyval-store");
+
 /** One key per project, alongside a manifest under the store's own name. */
 const RANK_KEY_PREFIX = "ranku-state:rank:";
 const rankKey = (id: string) => `${RANK_KEY_PREFIX}${id}`;
 
-/**
- * A fingerprint of the project last written, so an untouched board is not
- * rewritten. A fingerprint rather than the serialization itself: holding every
- * board's JSON alongside the board doubled the memory a workspace costs.
- */
-const writtenRanks = new Map<string, number>();
-
-const fingerprint = (value: string): number => {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < value.length; i += 1) {
-    hash = Math.imul(hash ^ value.charCodeAt(i), 0x01000193);
-  }
-  return hash >>> 0;
-};
+/** Identity of the last saved project; immer keeps untouched boards stable, so
+ *  a reference check skips serializing. */
+const writtenRanks = new Map<string, unknown>();
 
 /**
  * Splits a workspace into per-project records. Only the projects whose
@@ -131,17 +124,15 @@ const writeState = async (name: string, value: Envelope): Promise<void> => {
   const writes: Promise<unknown>[] = [];
 
   ids.forEach((id) => {
-    const serialized = JSON.stringify(ranks[id]);
-    const signature = fingerprint(serialized);
-    if (writtenRanks.get(id) === signature) return;
-    writtenRanks.set(id, signature);
-    writes.push(set(rankKey(id), serialized));
+    if (writtenRanks.get(id) === ranks[id]) return;
+    writtenRanks.set(id, ranks[id]);
+    writes.push(set(rankKey(id), JSON.stringify(ranks[id]), store));
   });
 
   [...writtenRanks.keys()].forEach((id) => {
     if (ids.includes(id)) return;
     writtenRanks.delete(id);
-    writes.push(del(rankKey(id)));
+    writes.push(del(rankKey(id), store));
   });
 
   const { ranks: _ranks, ...rest } = state;
@@ -152,6 +143,7 @@ const writeState = async (name: string, value: Envelope): Promise<void> => {
         version: value.version,
         state: { ...rest, rankIds: ids },
       }),
+      store,
     ),
   );
   await Promise.all(writes);
@@ -170,11 +162,11 @@ const readState = async (value: Envelope | null): Promise<Envelope | null> => {
   const ranks: Record<string, unknown> = {};
   await Promise.all(
     ids.map(async (id) => {
-      const stored = await get(rankKey(id));
+      const stored = await get(rankKey(id), store);
       if (typeof stored !== "string") return;
-      writtenRanks.set(id, fingerprint(stored));
       try {
         ranks[id] = JSON.parse(stored);
+        writtenRanks.set(id, ranks[id]);
       } catch {
         /* One unreadable project must not lose the rest. */
       }
@@ -206,16 +198,12 @@ if (typeof window !== "undefined") {
   });
 }
 
-/**
- * The store's IndexedDB storage. It is handed state objects rather than JSON,
- * because the save is written on a timer: serializing the whole workspace on
- * every store change charged a copy of every poster to each pointer move.
- */
+/** IndexedDB storage, handed state objects rather than JSON (saves run on a timer). */
 export const idbStorage: PersistStorage<Workspace> = {
   getItem: async (name: string): Promise<Envelope | null> => {
     // A held write is newer than what is on disk, so it wins.
     if (pending?.name === name) return pending.value;
-    const stored = await get(name);
+    const stored = await get(name, store);
     /* A value that is not a string was written by a schema this build does not
        read, so it is reported as absent. */
     if (typeof stored !== "string") return null;
@@ -234,11 +222,14 @@ export const idbStorage: PersistStorage<Workspace> = {
   },
   removeItem: async (name: string): Promise<void> => {
     pending = null;
-    const projectKeys = (await keys()).filter(
+    const projectKeys = (await keys(store)).filter(
       (key) => typeof key === "string" && key.startsWith(RANK_KEY_PREFIX),
     );
     writtenRanks.clear();
-    await Promise.all([...projectKeys.map((key) => del(key)), del(name)]);
+    await Promise.all([
+      ...projectKeys.map((key) => del(key, store)),
+      del(name, store),
+    ]);
   },
 };
 
@@ -375,14 +366,7 @@ const nextUntitled = (title: string): string => {
   return `${title.trim()} 2`;
 };
 
-/* ─── Reading a project back in ──────────────────────────────────────── */
-
-/**
- * Reads the sheet as one value. Saves written before the background was a single
- * field (`backgroundColor` plus an optional `backgroundImage`) are read as the
- * combination they described, so the four kinds are the only thing downstream
- * ever sees.
- */
+/** Reads a project, including saves from before `background` was one field. */
 const coerceBackground = (rank: Record<string, unknown>): BoardBackground => {
   const value = rank.background as
     | { kind?: unknown; color?: unknown; src?: unknown; crop?: unknown }
@@ -453,11 +437,7 @@ const coerceCell = (value: unknown): CellData => {
   };
 };
 
-/**
- * A tier list always has at least one row: deleting the last one is refused, so
- * there is no empty shape to read back into. A stored list that somehow has
- * none gets the default rows rather than a sheet with nothing on it.
- */
+/** A tier list always has at least one row. */
 const coerceTiers = (value: unknown): TierRow[] => {
   const rows = Array.isArray(value)
     ? value.map((candidate) => {
@@ -614,7 +594,8 @@ export const createDefaultState = (): GlobalState => {
   };
 };
 
-export const exportStateToJson = (state: GlobalState) => {
+/** Writes the workspace as one compressed `.ranku` file. */
+export const exportStateToRanku = async (state: GlobalState): Promise<void> => {
   const snapshot: GlobalState = {
     version: SCHEMA_VERSION,
     activeRankId: state.activeRankId,
@@ -623,20 +604,5 @@ export const exportStateToJson = (state: GlobalState) => {
     inbox: state.inbox,
     preferences: state.preferences,
   };
-  const dataStr = JSON.stringify(snapshot);
-  const blob = new Blob([dataStr], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-
-  const exportFileDefaultName = `ranku-backup-${new Date().toISOString().slice(0, 10)}.json`;
-
-  const linkElement = document.createElement("a");
-  linkElement.setAttribute("href", url);
-  linkElement.setAttribute("download", exportFileDefaultName);
-  document.body.appendChild(linkElement);
-  linkElement.click();
-  linkElement.remove();
-
-  /* Revoking on the same tick can cancel the download in Safari, so the URL is
-     released once the browser has had a chance to start reading it. */
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  saveBlob(await encodeRanku(snapshot), rankuFileName());
 };

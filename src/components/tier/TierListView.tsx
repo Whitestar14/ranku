@@ -6,7 +6,6 @@ import { useStore } from "@/store/useStore";
 import { selectTiers } from "@/store/selectors";
 import { TierRow } from "@tiers/TierRow";
 import { selectActiveBoard } from "@/board";
-import { BoardAddButton } from "@/components/ui/BoardAddButton";
 
 export const TierListView = React.memo(function TierListView() {
   const board = useStore(useShallow(selectActiveBoard));
@@ -52,13 +51,6 @@ export const TierListView = React.memo(function TierListView() {
     handleSetTiers(rank.tiers.filter((_, i) => i !== index));
   }, []);
 
-  const addTier = useCallback(() => {
-    const { ranks, activeRankId, handleInsertTierBelow } = useStore.getState();
-    const rank = ranks[activeRankId];
-    if (!rank || rank.type !== "tierlist") return;
-    handleInsertTierBelow(rank.tiers.length - 1);
-  }, []);
-
   if (!board) return null;
 
   return (
@@ -87,8 +79,6 @@ export const TierListView = React.memo(function TierListView() {
           ))}
         </AnimatePresence>
       </div>
-
-      <BoardAddButton label="Add tier" onClick={addTier} />
     </div>
   );
 });

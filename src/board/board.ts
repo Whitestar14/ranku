@@ -10,8 +10,6 @@ import type {
 
 export type { BoardCorners };
 
-/* Every rule drawn inside a board belongs to the board's own palette, not to the
-   app's: the sheet decides what a hairline looks like on it. */
 const HAIRLINE = "var(--board-hairline)";
 
 /** Card tiles are individually rounded; this is the default when none is set. */
@@ -51,12 +49,8 @@ export const tierGapFor = (spacing: TierSpacing) => TIER_SPACING[spacing];
  */
 export const DEFAULT_BOARD_CORNERS: BoardCorners = "square";
 
-/**
- * The radius the board container draws. A rounded board reuses the project's
- * own radius when it has one, so the surface and its contents agree — except
- * for a List table, whose corner belongs to the board setting alone: the
- * artwork's radius must not reshape the table around it.
- */
+/** Board radius: the project's radius, except a List table, which keeps the
+ *  board's own. */
 export const boardRadiusFor = (
   corners: BoardCorners,
   itemRadius: number,

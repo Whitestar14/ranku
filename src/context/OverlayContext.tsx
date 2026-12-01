@@ -1,17 +1,6 @@
 import React, { createContext, useContext, useMemo, useRef } from "react";
 
-/**
- * Which overlay is on top.
- *
- * A dismissal (a click outside, an Escape) belongs to the top layer only, so
- * closing a menu must not also tear down the sheet behind it. The stack lives
- * in a ref behind a context value that never changes: overlays subscribe to it
- * by calling `push`/`isTop`, never by rendering it, so opening a menu cannot
- * re-render the tree.
- *
- * A menu keeps its place through its exit animation, which is why callers
- * release their slot on a timer rather than immediately.
- */
+/** Which overlay is on top, so Escape or an outside click closes only that one. */
 export interface OverlayStack {
   push: (id: symbol) => () => void;
   isTop: (id: symbol) => boolean;

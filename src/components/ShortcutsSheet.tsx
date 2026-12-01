@@ -1,9 +1,7 @@
 import React from "react";
 import { Modal } from "@/components/ui/Modal";
-import { PixelText } from "@/components/pixel/PixelText";
-import { isPixelText } from "@/components/pixel/pixelFont";
-import { SectionLabel } from "@/components/ui/SectionLabel";
-import { Button } from "./ui/Button";
+import { KeyCaps } from "@/components/ui/KeyCap";
+import { SettingsSection } from "@/components/ui/SettingsSection";
 
 interface Shortcut {
   keys: string[];
@@ -46,24 +44,6 @@ const GROUPS: { title: string; items: Shortcut[] }[] = [
   },
 ];
 
-const Key: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const glyph =
-    typeof children === "string" &&
-    [...children].length === 1 &&
-    isPixelText(children)
-      ? children
-      : null;
-
-  return (
-    <kbd
-      className="inline-grid place-items-center min-w-6 h-6 px-1.5 rounded-hairline
-                 material-thin text-caption-1 font-medium text-text font-mono"
-    >
-      {glyph ? <PixelText text={glyph} height={14} /> : children}
-    </kbd>
-  );
-};
-
 export const ShortcutsSheet: React.FC<{
   isOpen: boolean;
   onClose: () => void;
@@ -74,39 +54,21 @@ export const ShortcutsSheet: React.FC<{
     title="Shortcuts"
     className="max-w-md"
     contentClassName="p-0"
-    headerAction={
-      <Button
-        variant="ghostPrimary"
-        size="md"
-        onClick={onClose}
-        className="px-3 text-body"
-      >
-        Done
-      </Button>
-    }
+    onDone={onClose}
   >
     <div className="px-4 py-4 flex flex-col gap-6">
       {GROUPS.map((group) => (
-        <section key={group.title} className="flex flex-col gap-2">
-          <SectionLabel as="h3" className="px-1">
-            {group.title}
-          </SectionLabel>
-          <div className="material-card rounded-card overflow-hidden divide-y divide-hairline">
-            {group.items.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center justify-between gap-4 px-4 py-2.5"
-              >
-                <span className="text-subheadline text-text">{item.label}</span>
-                <span className="flex justify-center items-center gap-1 shrink-0">
-                  {item.keys.map((k) => (
-                    <Key key={k}>{k}</Key>
-                  ))}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <SettingsSection key={group.title} title={group.title}>
+          {group.items.map((item) => (
+            <div
+              key={item.label}
+              className="flex items-center justify-between gap-4 px-4 py-2.5"
+            >
+              <span className="text-subheadline text-text">{item.label}</span>
+              <KeyCaps keys={item.keys} />
+            </div>
+          ))}
+        </SettingsSection>
       ))}
     </div>
   </Modal>

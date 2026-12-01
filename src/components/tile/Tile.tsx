@@ -1,17 +1,19 @@
 import React, { useCallback } from "react";
 import { useDraggable } from "@dnd-kit/core";
-import { MoreHorizontal } from "lucide-react";
 import { PixelText } from "@/components/pixel/PixelText";
 import { useStore } from "@/store/useStore";
 import type { CellData } from "@/types";
 import { DEFAULT_ASPECT, aspectToCss } from "@/utils/ui";
 import { UrlInputModal } from "@/components/ui/UrlInputModal";
-import { AppImage } from "@/components/app/AppImage";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
+import {
+  PosterDropFeedback,
+  PosterImage,
+  PosterMenuButton,
+} from "@/components/poster/PosterArt";
 import { TileEmptyState } from "./TileEmptyState";
 import { useTile } from "./useTile";
-import { dropTint, type BoardStyle } from "@/board";
-import { TileSelectionRing } from "@tile/TileSelectionRing";
+import type { BoardStyle } from "@/board";
 import { TileCaption } from "@tile/TileCaption";
 
 interface TileProps {
@@ -69,9 +71,7 @@ export const Tile = React.memo(function Tile({
     disabled: tile.dragDisabled,
   });
 
-  /* Destructured so the composed callback depends on the stable function rather
-     than on the hook's result object, which is rebuilt every render. A changing
-     ref callback would detach and re-attach the node on each one. */
+  /* Destructured so the ref callback stays stable; a new one re-attaches each render. */
   const { setNodeRef: setTileNodeRef } = tile;
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => {
@@ -141,31 +141,18 @@ export const Tile = React.memo(function Tile({
           boxShadow: resting,
         }}
       >
-        {tile.hasImage ? (
-          <div
-            ref={tile.imageRef}
-            {...tile.panHandlers}
-            className={`absolute inset-0 ${
-              tile.canPan ? "cursor-grab active:cursor-grabbing" : ""
-            }`}
-          >
-            <AppImage
-              src={cell.imageSrc!}
-              alt=""
-              decoding="async"
-              loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-              style={tile.imageStyle}
+        <PosterImage
+          tile={tile}
+          src={cell.imageSrc ?? ""}
+          fallback={
+            <TileEmptyState
+              index={index}
+              isDraggingAny={tile.isDraggingAny}
+              isPlacementTarget={isPlacing}
+              onOpen={isPlacing ? tile.place : tile.openMenu}
             />
-          </div>
-        ) : (
-          <TileEmptyState
-            index={index}
-            isDraggingAny={tile.isDraggingAny}
-            isPlacementTarget={isPlacing}
-            onOpen={isPlacing ? tile.place : tile.openMenu}
-          />
-        )}
+          }
+        />
 
         {tile.hasImage && board.showNumbers && (
           <span aria-hidden className="tile-rank">
@@ -182,42 +169,9 @@ export const Tile = React.memo(function Tile({
           />
         )}
 
-        {tile.hasImage && (
-          <button
-            type="button"
-            data-export-hide=""
-            aria-label="Tile actions"
-            aria-haspopup="menu"
-            aria-expanded={tile.isMenuOpen}
-            onClick={(e) => tile.openMenu(e, e.currentTarget)}
-            className="absolute top-1.5 right-1.5 z-10 flex items-center justify-center size-5.5
-                       media-scrim squircle hover:brightness-125 active:scale-95
-                       transition-transform duration-150 affordance touch-target rounded-tile"
-          >
-            <MoreHorizontal size={14} strokeWidth={2.5} />
-          </button>
-        )}
+        {tile.hasImage && <PosterMenuButton tile={tile} label="Tile actions" />}
 
-        {(tile.isOver || tile.isFileDragOver) && (
-          <div
-            aria-hidden
-            className="absolute inset-0 z-20 pointer-events-none transition-opacity duration-150"
-            style={{ background: dropTint() }}
-          />
-        )}
-
-        {/* Landing pulse. Keyed on the drop sequence so it replays even when
-            the same tile receives two drops in a row. */}
-        {tile.dropPulse > 0 && (
-          <span
-            key={tile.dropPulse}
-            aria-hidden
-            className="drop-land absolute inset-0 z-30 pointer-events-none"
-            style={{ borderRadius: board.imageRadius }}
-          />
-        )}
-
-        {tile.isSelected && <TileSelectionRing radius={board.imageRadius} />}
+        <PosterDropFeedback tile={tile} radius={board.imageRadius} />
       </div>
 
       <input

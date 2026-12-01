@@ -1,6 +1,5 @@
 import React, { useRef } from "react";
 import { motion } from "motion/react";
-import { PixelIcon } from "@/components/pixel/PixelIcon";
 
 const SWIPE_THRESHOLD = 14;
 
@@ -11,7 +10,6 @@ interface DockCollapsedBarProps {
   /** Swiping the bar up reopens whichever surface was last showing. */
   onExpand: () => void;
   onOpenLibrary: () => void;
-  onOpenSettings: () => void;
 }
 
 export const DockCollapsedBar: React.FC<DockCollapsedBarProps> = ({
@@ -19,7 +17,6 @@ export const DockCollapsedBar: React.FC<DockCollapsedBarProps> = ({
   isDraggingItem = false,
   onExpand,
   onOpenLibrary,
-  onOpenSettings,
 }) => {
   const swipeStartY = useRef<number | null>(null);
 
@@ -71,27 +68,14 @@ export const DockCollapsedBar: React.FC<DockCollapsedBarProps> = ({
           </span>
         </div>
       ) : (
-        <>
-          <button
-            type="button"
-            aria-label="Open Library"
-            className="flex-1 min-w-0 flex items-center justify-center gap-2 text-subheadline font-medium text-text hover:bg-hover transition-colors duration-150 rounded-control"
-            onClick={onOpenLibrary}
-          >
-            <span className="truncate tracking-wide text-headline">
-              Library
-            </span>
-          </button>
-          <div className="w-px bg-border self-center h-5 shrink-0" />
-          <button
-            type="button"
-            aria-label="Open Settings"
-            className="w-10 flex items-center justify-center text-muted hover:text-text hover:bg-hover transition-colors duration-150 rounded-control shrink-0"
-            onClick={onOpenSettings}
-          >
-            <PixelIcon name="settings" size={18} />
-          </button>
-        </>
+        <button
+          type="button"
+          aria-label="Open Library"
+          className="flex-1 min-w-0 flex items-center justify-center gap-2 text-subheadline font-medium text-text hover:bg-hover transition-colors duration-150 rounded-control"
+          onClick={onOpenLibrary}
+        >
+          <span className="truncate tracking-wide text-headline">Library</span>
+        </button>
       )}
     </div>
   );

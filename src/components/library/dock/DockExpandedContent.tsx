@@ -2,7 +2,6 @@ import React from "react";
 import { CollectionPickerPanel } from "../CollectionPickerPanel";
 import { StashToolbar } from "../StashToolbar";
 import { StashGrid } from "../StashGrid";
-import { SettingsDockPanel } from "../SettingsDockPanel";
 import { SearchPanel } from "@/components/SearchPanel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
@@ -13,36 +12,16 @@ interface DockExpandedContentProps {
   dock: DockController;
   /** Focus the search field once, right after the dock is opened onto it. */
   autoFocusSearch: boolean;
-  requestConfirm?: (
-    title: string,
-    message: string,
-    onConfirm: () => void,
-  ) => void;
-  onOpenAbout?: () => void;
 }
 
 export const DockExpandedContent: React.FC<DockExpandedContentProps> = ({
   dock,
   autoFocusSearch,
-  requestConfirm,
-  onOpenAbout,
 }) => {
   const startRename = (id: string, name: string) => {
     dock.setEditingNameId(id);
     dock.setTempName(name);
   };
-
-  if (dock.dockSurface === "settings") {
-    return (
-      <div className="flex flex-col w-full h-full grow-0 shrink-0 animate-in fade-in duration-300">
-        <DockHeader title="Settings" onCollapse={dock.toggleExpand} />
-        <SettingsDockPanel
-          requestConfirm={requestConfirm}
-          onOpenAbout={onOpenAbout}
-        />
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-col w-full h-full grow-0 shrink-0 animate-in fade-in duration-300">

@@ -64,11 +64,8 @@ export function useTile(adapter: TileAdapter) {
   const { copyImage, downloadImage } = useImageTransferActions();
   const openCropSession = useCropState((state) => state.open);
   const tileRef = useRef<HTMLDivElement>(null);
-  /* The artwork frame only exists once the tile has an artwork, so a plain ref
-     hands `usePanZoom` null on the first render and never tells it about the
-     node that appears later — a just-added image could not be panned until the
-     page was reloaded. A callback ref publishes the node as state, which gives
-     the hook a ref object whose identity changes when the frame mounts. */
+  /* A callback ref: the art frame mounts after the first render, and a plain ref
+     would keep handing usePanZoom null. */
   const [imageNode, setImageNode] = useState<HTMLDivElement | null>(null);
   const imageRef = useCallback((node: HTMLDivElement | null) => {
     setImageNode(node);

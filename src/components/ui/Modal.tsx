@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useOverlayStack } from "@/context/OverlayContext";
+import { Button } from "./Button";
 
 export interface ModalProps {
   isOpen: boolean;
@@ -26,6 +27,12 @@ export interface ModalProps {
   className?: string;
   contentClassName?: string;
   headerAction?: React.ReactNode;
+  /**
+   * The standard sheet dismissal: a ghost "Done" in the header's right corner.
+   * Projects, Shortcuts and Settings all end this way, so they say so here
+   * rather than each composing the same button.
+   */
+  onDone?: () => void;
   showClose?: boolean;
 }
 
@@ -42,8 +49,21 @@ export const Modal: React.FC<ModalProps> = ({
   className,
   contentClassName,
   headerAction,
+  onDone,
   showClose = false,
 }) => {
+  const headerSlot =
+    headerAction ??
+    (onDone ? (
+      <Button
+        variant="ghostPrimary"
+        size="md"
+        onClick={onDone}
+        className="px-3 text-body"
+      >
+        Done
+      </Button>
+    ) : null);
   const isAction = variant === "action";
   const panelRef = useRef<HTMLDivElement>(null);
   const overlayId = useRef(Symbol("modal"));
@@ -153,9 +173,9 @@ export const Modal: React.FC<ModalProps> = ({
                       {description}
                     </p>
                   )}
-                  {headerAction && (
+                  {headerSlot && (
                     <div className="absolute right-3 top-2.5 flex items-center">
-                      {headerAction}
+                      {headerSlot}
                     </div>
                   )}
                   {showClose && (

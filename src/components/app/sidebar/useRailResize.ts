@@ -7,13 +7,10 @@ import {
   RAIL_MIN_WIDTH,
   RAIL_SNAP_CLOSE,
 } from "@/constants/layout";
+import { isMobileViewport } from "@/utils/viewport";
 
 export const clampRail = (width: number) =>
   Math.max(RAIL_MIN_WIDTH, Math.min(RAIL_MAX_WIDTH, Math.round(width)));
-
-const isMobileViewport = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(max-width: 767px)").matches;
 
 export function useRailResize({
   isOpen,

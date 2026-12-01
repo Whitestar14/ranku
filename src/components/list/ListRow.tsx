@@ -13,8 +13,11 @@ import {
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { PixelText } from "@/components/pixel/PixelText";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import { AppImage } from "@/components/app/AppImage";
 import { UrlInputModal } from "@/components/ui/UrlInputModal";
+import {
+  PosterImage,
+  PosterMenuButton,
+} from "@/components/poster/PosterArt";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import type { CellData } from "@/types";
@@ -53,9 +56,7 @@ export const ListRow = React.memo(function ListRow({
     item: data,
     isRow: true,
     draggableWhenEmpty: true,
-    /* `useSortable` registers the droppable for this row and forwards its own
-       payload, so the hook must not register a second one — the drop would
-       resolve to whichever node registered last and stop being recognised. */
+    /* useSortable already registers this row's droppable; a second one breaks the drop. */
     ownDroppable: true,
     dropId: data?.id || `cell-${index}`,
     /* The panel is drawn at this ratio, so the crop overlay opens on the same
@@ -213,6 +214,14 @@ export const ListRow = React.memo(function ListRow({
           transition,
           height: rowHeight,
           backgroundColor: "var(--board-layer)",
+          /* With a row gap each row is its own card, so it carries the board's
+             corners and its own hairline instead of the shared frame's. */
+          borderRadius:
+            board.rowGap > 0 ? board.boardRadius || undefined : undefined,
+          boxShadow:
+            board.rowGap > 0 && !board.borderless
+              ? "inset 0 0 0 0.5px var(--board-hairline)"
+              : undefined,
           "--enter-delay": `${Math.min(index, 14) * 26}ms`,
         } as React.CSSProperties
       }
@@ -222,7 +231,8 @@ export const ListRow = React.memo(function ListRow({
       }${isRated ? `, scored ${rating} out of 10` : ""}`}
       onClick={(e) => {
         tile.activate(e);
-        if (board.showRowTitles) selectRowTitle();
+        /* Row names are content, not a decoration: they are always shown. */
+        selectRowTitle();
       }}
       onContextMenu={openRowMenu}
       onDoubleClick={tile.handleDoubleClick}
@@ -241,7 +251,7 @@ export const ListRow = React.memo(function ListRow({
         outline-none focus-visible:focus-ring focus-visible:-outline-offset-2
         hover:bg-(--board-layer-hover)
         ${board.rowSeparator(index) ? "border-t border-(--board-hairline)" : ""}
-        ${isDragging ? "opacity-25 z-0" : "z-10"}
+        ${isDragging ? "opacity-0 z-0" : "z-10"}
         ${isOver ? "z-20" : ""}
         transition-colors duration-150
       `}
@@ -266,7 +276,6 @@ export const ListRow = React.memo(function ListRow({
         />
       )}
 
-      {/* ── Rank ───────────────────────────────────────────────────── */}
       {board.showNumbers && (
         <div className="relative flex w-10 shrink-0 items-center justify-center sm:w-13">
           <PixelText
@@ -285,41 +294,65 @@ export const ListRow = React.memo(function ListRow({
         </div>
       )}
 
-      {/* ── Name, then score ───────────────────────────────────────── */}
       <div
         className={`flex min-w-0 flex-1 items-center gap-3 ${
           board.showNumbers ? "pl-0.5" : "pl-3.5"
         }`}
       >
-        {board.showRowTitles && (
-          <div className="flex min-w-0 flex-1 flex-col justify-center">
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
             {isEditingTitle ? (
-              <input
-                type="text"
-                autoFocus
-                aria-label={`Title for row ${index + 1}`}
-                placeholder="Untitled"
-                value={draftTitle}
-                onChange={(e) => setDraftTitle(e.target.value)}
-                onBlur={commitTitle}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") e.currentTarget.blur();
-                  if (e.key === "Escape") {
-                    setDraftTitle(data.textLabel || "");
-                    setIsEditingTitle(false);
-                  }
-                  e.stopPropagation();
-                }}
-                onClick={(e) => e.stopPropagation()}
-                onDoubleClick={(e) => e.stopPropagation()}
-                onPointerDown={(e) => e.stopPropagation()}
-                style={{
-                  fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
-                }}
-                className="w-full border-none bg-transparent p-0 text-callout font-semibold
-                           leading-snug text-(--board-ink) outline-none
-                           placeholder:font-medium placeholder:text-(--board-muted)"
-              />
+              /* The name keeps its box while it is edited and the field is laid
+                 over it, so the row does not jump when the editor opens. */
+              <div className="relative w-full min-w-0">
+                <span
+                  aria-hidden
+                  className="block w-full text-left text-callout font-semibold
+                             leading-snug text-(--board-ink)"
+                  style={{
+                    display: "-webkit-box",
+                    WebkitBoxOrient: "vertical",
+                    WebkitLineClamp: titleLines,
+                    overflow: "hidden",
+                    fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
+                    /* It holds the box the field is laid over; nothing of it
+                       shows while the field is open. */
+                    visibility: isEditingTitle ? "hidden" : undefined,
+                  }}
+                >
+                  {data.textLabel || (
+                    <span className="font-medium text-(--board-muted)">
+                      Untitled
+                    </span>
+                  )}
+                </span>
+                <input
+                  type="text"
+                  autoFocus
+                  aria-label={`Title for row ${index + 1}`}
+                  placeholder="Untitled"
+                  value={draftTitle}
+                  onChange={(e) => setDraftTitle(e.target.value)}
+                  onBlur={commitTitle}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") e.currentTarget.blur();
+                    if (e.key === "Escape") {
+                      setDraftTitle(data.textLabel || "");
+                      setIsEditingTitle(false);
+                    }
+                    e.stopPropagation();
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  onDoubleClick={(e) => e.stopPropagation()}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  style={{
+                    fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
+                  }}
+                  className="absolute inset-0 w-full border-none bg-transparent p-0
+                             text-callout font-semibold leading-snug text-(--board-ink)
+                             outline-none placeholder:font-medium
+                             placeholder:text-(--board-muted)"
+                />
+              </div>
             ) : (
               <button
                 ref={titleButtonRef}
@@ -349,8 +382,7 @@ export const ListRow = React.memo(function ListRow({
                 )}
               </button>
             )}
-          </div>
-        )}
+        </div>
 
         {board.showScores && (
           <button
@@ -420,7 +452,6 @@ export const ListRow = React.memo(function ListRow({
         )}
       </div>
 
-      {/* ── Artwork ────────────────────────────────────────────────────*/}
       {board.showImages && (
         <div
           className="relative flex shrink-0 items-center"
@@ -446,51 +477,25 @@ export const ListRow = React.memo(function ListRow({
                 : (e) => tile.openMenu(e, e.currentTarget)
             }
           >
-            {tile.hasImage ? (
-              <div
-                ref={tile.imageRef}
-                {...tile.panHandlers}
-                className={`absolute inset-0 ${
-                  tile.canPan ? "cursor-grab active:cursor-grabbing" : ""
-                }`}
-              >
-                <AppImage
-                  src={data.imageSrc!}
-                  alt=""
-                  decoding="async"
-                  loading="lazy"
-                  className="h-full w-full object-cover pointer-events-none"
-                  style={tile.imageStyle}
-                />
-              </div>
-            ) : (
-              <div
-                aria-hidden
-                className="pointer-events-none grid h-full w-full place-items-center
-                           text-(--board-muted) transition-colors duration-150"
-              >
-                <PixelIcon name="plus" size={14} />
-              </div>
-            )}
+            <PosterImage
+              tile={tile}
+              src={data.imageSrc ?? ""}
+              fallback={
+                <div
+                  aria-hidden
+                  className="pointer-events-none grid h-full w-full place-items-center
+                             text-(--board-muted) transition-colors duration-150"
+                >
+                  <PixelIcon name="plus" size={14} />
+                </div>
+              }
+            />
 
             {tile.hasImage && (
-              <button
-                type="button"
-                data-export-hide=""
-                aria-label={`Image actions for row ${index + 1}`}
-                aria-haspopup="menu"
-                aria-expanded={tile.isMenuOpen}
-                onClick={(e) => tile.openMenu(e, e.currentTarget)}
-                onDoubleClick={(e) => e.stopPropagation()}
-                onPointerDown={(e) => e.stopPropagation()}
-                className="absolute right-1 top-1 z-10 flex items-center justify-center
-                           size-5.5 media-scrim squircle hover:brightness-125
-                           active:scale-95 transition-transform duration-150
-                           affordance touch-target"
-                style={{ borderRadius: "var(--radius-mini)" }}
-              >
-                <MoreHorizontal size={14} strokeWidth={2.5} />
-              </button>
+              <PosterMenuButton
+                tile={tile}
+                label={`Image actions for row ${index + 1}`}
+              />
             )}
           </div>
         </div>

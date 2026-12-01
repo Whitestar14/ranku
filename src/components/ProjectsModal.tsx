@@ -196,16 +196,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
           </div>
         ) : undefined
       }
-      headerAction={
-        <Button
-          variant="ghostPrimary"
-          size="md"
-          onClick={onClose}
-          className="px-3 text-body"
-        >
-          Done
-        </Button>
-      }
+      onDone={onClose}
     >
       <div className="flex-1 overflow-y-auto scrollbar-ios min-h-0 p-4">
         <SectionLabel className="mb-2">New Project</SectionLabel>

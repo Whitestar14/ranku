@@ -185,11 +185,7 @@ export const exclusiveProjectImages = (
 
 export const newTierRowId = () => createId("tier");
 
-/**
- * Reshapes the cell array for a new grid size while keeping every image in
- * the row and column it was already in. Slicing the array instead reflowed
- * positions: shrinking 5 columns to 4 moved row 1's last tile onto row 2.
- */
+/** Reshapes cells for a new grid size, keeping each image in its row and column. */
 export const resizeCells = (
   cells: CellData[],
   cols: number,

@@ -3,6 +3,7 @@ import { ConfirmModal } from "@/components/ConfirmModal";
 import { DuplicateModal } from "@/components/DuplicateModal";
 import { ExportModal } from "@/components/ExportModal";
 import { AboutModal } from "@/components/AboutModal";
+import { SettingsModal } from "@app/SettingsModal";
 import { ShortcutsSheet } from "@/components/ShortcutsSheet";
 import { ProjectsModal } from "@/components/ProjectsModal";
 import { CropOverlay } from "@/components/CropOverlay";
@@ -80,6 +81,7 @@ export const AppModals: React.FC<{
       onCopyImage={app.copyImage}
     />
     <ConfirmModalHost />
+    <SettingsModal />
     <AboutModalHost />
 
     <ShortcutsSheet isOpen={app.isShortcutsOpen} onClose={app.closeShortcuts} />

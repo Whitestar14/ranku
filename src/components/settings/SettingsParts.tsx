@@ -1,38 +1,6 @@
 import React from "react";
 import { Slider } from "@/components/ui/Slider";
 
-export const SectionHeader: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => (
-  <div className="flex items-center gap-3 px-5">
-    <span className="text-caption-1 font-semibold text-muted shrink-0">
-      {children}
-    </span>
-    <div
-      className="flex-1 h-px"
-      style={{ backgroundColor: "var(--material-hairline)" }}
-    />
-  </div>
-);
-
-export const settingsCardStyle: React.CSSProperties = {
-  backgroundColor: "var(--color-surface-elevated)",
-  backgroundImage: "var(--material-grain)",
-  boxShadow: `inset 0 0 0 0.5px var(--material-hairline), var(--material-card-shadow)`,
-};
-
-export const SettingsCard: React.FC<{
-  className?: string;
-  children: React.ReactNode;
-}> = ({ className, children }) => (
-  <div
-    className={`mx-4 rounded-card overflow-hidden ${className ?? ""}`}
-    style={settingsCardStyle}
-  >
-    {children}
-  </div>
-);
-
 /**
  * A labelled field inside a settings card.
  * An optional value is echoed right-aligned next to the label.

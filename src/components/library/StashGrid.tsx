@@ -185,16 +185,24 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
                 </button>
               )}
 
-              <AnimatePresence initial={false}>
+              {/* `popLayout` lifts a removed card out of the flow at once, so
+                  the cards to its right slide over rather than waiting for a
+                  fade and then snapping across the gap. */}
+              <AnimatePresence initial={false} mode="popLayout">
                 {currentItems.map((item) => {
                   const isUsed = usedOnBoard.has(item.imageSrc);
                   const isSelected = selectedItemIds.has(item.id);
 
                   return (
                     <motion.div
+                      layout
                       initial={{ opacity: 0, scale: 0.94 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.94 }}
+                      exit={{
+                        opacity: 0,
+                        scale: 0.94,
+                        transition: { duration: 0.1 },
+                      }}
                       transition={motionPreset.snappy}
                       key={`${key}-${item.id}`}
                       className="shrink-0 p-1.5"

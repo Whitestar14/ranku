@@ -1,17 +1,19 @@
 import React, { useCallback } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { MoreHorizontal } from "lucide-react";
 import { CellData } from "@/types";
 import { PopoverMenu } from "@ui/PopoverMenu";
-import { AppImage } from "@/components/app/AppImage";
 import { UrlInputModal } from "@ui/UrlInputModal";
 import { useCellInteraction } from "@/hooks/useCellInteraction";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import { widthForHeight } from "@/utils/ui";
 import { useTile } from "@tile/useTile";
-import { DEFAULT_TIER_ROW_HEIGHT, dropTint, selectActiveBoard } from "@/board";
-import { TileSelectionRing } from "@tile/TileSelectionRing";
+import { DEFAULT_TIER_ROW_HEIGHT, selectActiveBoard } from "@/board";
+import {
+  PosterDropFeedback,
+  PosterImage,
+  PosterMenuButton,
+} from "@/components/poster/PosterArt";
 import { TileCaption } from "@tile/TileCaption";
 
 interface TierItemProps {
@@ -109,55 +111,11 @@ export const TierItem = React.memo(function TierItem({
           className="pointer-events-none absolute inset-0 z-10"
           style={{ boxShadow: "inset 0 0 0 0.5px var(--board-hairline)" }}
         />
-        {tile.hasImage && (
-          <div
-            ref={tile.imageRef}
-            {...tile.panHandlers}
-            className={`absolute inset-0 ${
-              tile.canPan ? "cursor-grab active:cursor-grabbing" : ""
-            }`}
-          >
-            <AppImage
-              src={item.imageSrc!}
-              alt=""
-              decoding="async"
-              loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-              style={tile.imageStyle}
-            />
-          </div>
-        )}
+        <PosterImage tile={tile} src={item.imageSrc ?? ""} />
 
-        <button
-          type="button"
-          data-export-hide=""
-          aria-label="Item actions"
-          aria-haspopup="menu"
-          aria-expanded={tile.isMenuOpen}
-          onClick={(e) => tile.openMenu(e, e.currentTarget)}
-          className="absolute top-1 right-1 z-10 flex items-center justify-center size-6 rounded-full
-                     media-scrim squircle hover:brightness-125 active:scale-95
-                     transition-transform duration-150 affordance touch-target"
-        >
-          <MoreHorizontal size={13} strokeWidth={2.5} />
-        </button>
+        <PosterMenuButton tile={tile} label="Item actions" iconSize={13} />
 
-        {(tile.isOver || tile.isFileDragOver) && (
-          <span
-            aria-hidden
-            className="absolute inset-0 z-20 pointer-events-none"
-            style={{ background: dropTint(), borderRadius: radius }}
-          />
-        )}
-
-        {tile.dropPulse > 0 && (
-          <span
-            key={tile.dropPulse}
-            aria-hidden
-            className="drop-land absolute inset-0 z-30 pointer-events-none"
-            style={{ borderRadius: radius }}
-          />
-        )}
+        <PosterDropFeedback tile={tile} radius={radius} />
 
         {tile.hasImage && board?.showTileLabels && (
           <TileCaption
@@ -170,7 +128,7 @@ export const TierItem = React.memo(function TierItem({
           />
         )}
 
-        {tile.isSelected && <TileSelectionRing radius={radius} />}
+
       </div>
 
       <PopoverMenu

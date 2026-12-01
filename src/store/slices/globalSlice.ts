@@ -150,9 +150,7 @@ export const createGlobalSlice: StateCreator<
     if (newState.version !== SCHEMA_VERSION) return false;
     let imported = false;
     set((state: AppState) => {
-      /* A backup can be hand-edited or come from an older build. Rebuilding the
-         shape here means a missing `inbox` or `preferences` block cannot leave
-         the store in a half-valid state that crashes on the next read. */
+      /* Rebuild an imported backup so a missing block cannot leave a half-valid store. */
       /* A backup is read only if its boards are already this schema. Ranks that
          are not are skipped, never guessed at. */
       const ranks: Record<string, Rank> = {};

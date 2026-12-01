@@ -58,54 +58,65 @@ export const TileCaption: React.FC<{
       onDoubleClick={stop}
       onContextMenu={stop}
     >
-      {isEditing ? (
-        <textarea
-          ref={inputRef}
-          value={draft}
-          rows={2}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={commit}
-          onKeyDown={(event) => {
-            event.stopPropagation();
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              event.currentTarget.blur();
-            }
-            if (event.key === "Escape") {
-              setDraft(text);
-              setIsEditing(false);
-            }
+      <div className="relative w-full min-w-0">
+        {/* The caption stays in the flow while it is edited, with the field laid
+            exactly over it: the box never grows, so the text does not lift off
+            the bottom of the artwork when the editor opens. */}
+        <span
+          aria-hidden={isEditing || undefined}
+          className="block text-white"
+          style={{
+            ...type,
+            textAlign: align,
+            display: "-webkit-box",
+            WebkitBoxOrient: "vertical",
+            WebkitLineClamp: 3,
+            overflow: "hidden",
+            /* It holds the box the field is laid over; nothing of it shows. */
+            visibility: isEditing ? "hidden" : undefined,
           }}
-          placeholder="Title"
-          aria-label="Poster caption"
-          className="w-full min-w-0 resize-none border-none bg-transparent p-0 text-white
-                     outline-none placeholder:text-white/60 focus-visible:focus-ring"
-          style={{ ...type, textAlign: align }}
-        />
-      ) : (
-        <button
-          type="button"
-          onClick={() => setIsEditing(true)}
-          title={text || "Add a title"}
-          aria-label={text ? `Caption: ${text}` : "Add a poster caption"}
-          className="w-full min-w-0 text-white outline-none transition-opacity duration-150
-                     hover:opacity-80 focus-visible:focus-ring"
-          style={{ textAlign: align }}
         >
-          <span
-            className="block"
-            style={{
-              ...type,
-              display: "-webkit-box",
-              WebkitBoxOrient: "vertical",
-              WebkitLineClamp: 3,
-              overflow: "hidden",
+          {text || <span className="opacity-70">Add title</span>}
+        </span>
+
+        {isEditing ? (
+          <textarea
+            ref={inputRef}
+            value={draft}
+            rows={1}
+            onChange={(event) => setDraft(event.target.value)}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              event.stopPropagation();
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.blur();
+              }
+              if (event.key === "Escape") {
+                setDraft(text);
+                setIsEditing(false);
+              }
             }}
-          >
-            {text || <span className="opacity-70">Add title</span>}
-          </span>
-        </button>
-      )}
+            placeholder="Title"
+            aria-label="Poster caption"
+            className="absolute inset-0 h-full w-full min-w-0 resize-none border-none
+                       bg-transparent p-0 text-white outline-none
+                       placeholder:text-white/60 focus-visible:focus-ring"
+            style={{ ...type, textAlign: align }}
+            autoCorrect=""
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsEditing(true)}
+            title={text || "Add a title"}
+            aria-label={text ? `Caption: ${text}` : "Add a poster caption"}
+            className="absolute inset-0 w-full min-w-0 outline-none
+                       transition-opacity duration-150 hover:opacity-80
+                       focus-visible:focus-ring"
+          />
+        )}
+      </div>
     </div>
   );
 };

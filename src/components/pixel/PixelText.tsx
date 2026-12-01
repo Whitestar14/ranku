@@ -16,13 +16,7 @@ interface PixelTextProps {
   fit?: boolean;
 }
 
-/**
- * Sets a string in the app's bitmap alphabet.
- *
- * Glyphs are paths, not text: they survive export byte-for-byte and never rely
- * on a webfont being loaded. Uppercase only — the bitmap has no miniscules to
- * pretend otherwise.
- */
+/** Sets text in the bitmap alphabet: paths, so exports need no webfont. */
 export const PixelText: React.FC<PixelTextProps> = ({
   text,
   height = 14,

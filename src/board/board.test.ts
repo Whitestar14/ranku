@@ -3,10 +3,10 @@ import type { GridBoard, ListBoard, TierBoard } from "@/types";
 import {
   DEFAULT_CARD_RADIUS,
   DEFAULT_CELL_WIDTH,
-  DEFAULT_TIER_ROW_HEIGHT,
   LIST_IMAGE_PADDING,
   LIST_ROW_HEIGHT_MAX,
   TIER_ROW_HEIGHT_MAX,
+  TIER_ROW_HEIGHT_MIN,
   resolveBoardStyle,
 } from "./board";
 import { createBlankRank } from "@/utils/storage";
@@ -102,7 +102,7 @@ describe("dimension ranges", () => {
       ...(createBlankRank("tierlist") as TierBoard),
       rowHeight: 40,
     });
-    expect(board.rowHeight).toBe(DEFAULT_TIER_ROW_HEIGHT);
+    expect(board.rowHeight).toBe(TIER_ROW_HEIGHT_MIN);
 
     const stretched = resolveBoardStyle({
       ...(createBlankRank("tierlist") as TierBoard),

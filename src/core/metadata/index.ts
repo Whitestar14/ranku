@@ -73,12 +73,8 @@ interface RaceResult {
   results: MediaResult[];
 }
 
-/**
- * Asks both providers, staggering them. The preferred one starts at once and
- * the other follows after a short grace period. Whichever answers first wins,
- * so a hanging request cannot hold the search hostage, and the loser is aborted
- * as soon as a winner is chosen.
- */
+/** Preferred provider first and the other after a grace period.
+ * Whoever answers first wins. */
 function raceProviders(
   order: MetadataSource[],
   query: string,

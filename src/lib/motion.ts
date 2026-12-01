@@ -1,14 +1,6 @@
 import type { Transition } from "motion/react";
 
-/**
- * The app's motion language.
- *
- *   snappy  press feedback and small state swaps — must feel instant
- *   control sliding indicators and text rolling through a fixed slot
- *   sheet   overlays: dialogs, popovers, menus, the rail
- *   enter   large content arriving; deliberately the softest
- *   scroll  following a gesture the user is already driving
- */
+/** Shared motion presets: snappy, control, sheet, enter, scroll. */
 export const motion = {
   snappy: {
     type: "spring",

@@ -1,13 +1,7 @@
 import React from "react";
 
-/**
- * The frame a selected position draws.
- *
- * It is an overlay, not a shadow on the tile. An *inset* box-shadow is painted
- * under the element's own children, so a full-bleed artwork hid it completely;
- * an outer one was clipped by whichever board edge it sat against. Drawn last,
- * inset, and pointer-transparent, it is always visible and never reflows.
- */
+/** Selection frame drawn as an inset overlay: a box-shadow sat under the
+ *  artwork or was clipped by the board edge. */
 export const TileSelectionRing: React.FC<{
   /** Corner radius of the artwork the frame sits on. */
   radius?: number;

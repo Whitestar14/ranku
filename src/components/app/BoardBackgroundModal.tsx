@@ -9,12 +9,12 @@ import { useStore } from "@/store/useStore";
 import { useCropState } from "@/state/cropState";
 import { readFileAsDataURL } from "@/utils/imageFile";
 import { useToast } from "@/context/ToastContext";
+import { handOffModal } from "@/state/modalHandoff";
 import { Button } from "@ui/Button";
 
 export const BoardBackgroundModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
-  /** Called when the crop overlay closes, so this sheet can come back. */
   onReopen?: () => void;
 }> = ({ isOpen, onClose, onReopen }) => {
   const addToast = useToast();
@@ -41,9 +41,7 @@ export const BoardBackgroundModal: React.FC<{
     project?.background.kind === "image" ? project.background : null;
 
   const apply = (src: string) => {
-    const isFirstPicture = picked === null;
     updateActiveRank({ background: { kind: "image", src } });
-    if (!isFirstPicture) onClose();
   };
 
   const readFile = (file: File | undefined) => {
@@ -55,23 +53,28 @@ export const BoardBackgroundModal: React.FC<{
 
   const adjustFraming = () => {
     if (!picked) return;
-    onClose();
-    openCrop({
-      imageSrc: picked.src,
-      aspectRatio: project?.aspectRatio ?? "1:1",
-      zoom: picked.crop?.zoom ?? 1,
-      posX: picked.crop?.x,
-      posY: picked.crop?.y,
-      onSave: ({ zoom, posX, posY }) =>
-        updateActiveRank({
-          background: {
-            kind: "image",
-            src: picked.src,
-            crop: { zoom, x: Math.round(posX), y: Math.round(posY) },
-          },
+
+    handOffModal(
+      onClose,
+      (restore) =>
+        openCrop({
+          imageSrc: picked.src,
+          aspectRatio: project?.aspectRatio ?? "1:1",
+          zoom: picked.crop?.zoom ?? 1,
+          posX: picked.crop?.x,
+          posY: picked.crop?.y,
+          onSave: ({ zoom, posX, posY }) =>
+            updateActiveRank({
+              background: {
+                kind: "image",
+                src: picked.src,
+                crop: { zoom, x: Math.round(posX), y: Math.round(posY) },
+              },
+            }),
+          onClose: restore,
         }),
-      onClose: () => onReopen?.(),
-    });
+      () => onReopen?.(),
+    );
   };
 
   return (

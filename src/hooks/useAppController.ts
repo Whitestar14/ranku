@@ -39,6 +39,7 @@ export function useAppController() {
   const [tempTitle, setTempTitle] = useState("");
 
   const openExport = useModalState((s) => s.openExport);
+  const openSettings = useModalState((s) => s.openSettings);
   const openAbout = useModalState((s) => s.openAbout);
   const requestConfirm = useModalState((s) => s.requestConfirm);
 
@@ -241,6 +242,7 @@ export function useAppController() {
     setIsSidebarOpen,
     toggleSidebar,
     openExport,
+    openSettings,
     openAbout,
     setIsEditingTitle,
     setTempTitle,

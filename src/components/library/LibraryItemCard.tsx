@@ -43,9 +43,8 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
     });
 
     return (
-      /* No `touch-none`: it made the whole stash rail unscrollable by swipe, since
-       `touch-action: none` hands every gesture to dnd-kit. The press-and-hold
-       delay on the drag sensor is what separates dragging from scrolling. */
+      /* No `touch-none`: it makes the rail unscrollable; the press delay separates
+         drag from scroll. */
       <div
         ref={setNodeRef}
         {...attributes}

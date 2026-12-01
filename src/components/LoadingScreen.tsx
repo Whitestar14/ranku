@@ -35,7 +35,7 @@ export const LoadingScreen: React.FC = () => {
         aria-label="Loading"
         className="relative flex flex-col items-center gap-6"
       >
-        {/* <div className="flex items-end" style={{ gap: 3 }}>
+        <div className="flex items-end" style={{ gap: 3 }}>
           {[...WORD].map((letter, i) => (
             <span
               key={`${letter}-${i}`}
@@ -47,7 +47,7 @@ export const LoadingScreen: React.FC = () => {
               <PixelText text={letter} height={LETTER_HEIGHT} />
             </span>
           ))}
-        </div> */}
+        </div>
 
         <div
           className="loader-track"

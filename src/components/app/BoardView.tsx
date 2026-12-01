@@ -4,6 +4,8 @@ import { GridView } from "@grid/GridView";
 import { ListView } from "@list/ListView";
 import { TierListView } from "@tiers/TierListView";
 import { PixelWordmark } from "@/components/app/PixelWordmark";
+import { BoardAddButton } from "@/components/ui/BoardAddButton";
+import { useStore } from "@/store/useStore";
 import { resolveBoardStyle } from "@/board";
 import type { Rank } from "@/types";
 import { motion as motionPreset } from "@/lib/motion";
@@ -37,29 +39,53 @@ export const BoardWatermark: React.FC<{ activeRank: Rank }> = ({
 }) => {
   const { showWatermark, showDate } = resolveBoardStyle(activeRank);
 
-  if (!showWatermark && !showDate) return null;
+  const addRow = React.useCallback(() => {
+    const state = useStore.getState();
+    const rank = state.ranks[state.activeRankId];
+    if (!rank) return;
+    if (rank.type === "list") {
+      state.handleInsertCellBelow(rank.cells.length - 1);
+    } else if (rank.type === "tierlist") {
+      state.handleInsertTierBelow(rank.tiers.length - 1);
+    } else {
+      state.handleGridChange({
+        rows: rank.grid.rows + 1,
+        cols: rank.grid.cols,
+      });
+    }
+  }, []);
+
+  const addLabel =
+    activeRank.type === "tierlist"
+      ? "Add tier"
+      : activeRank.type === "list"
+        ? "Add row"
+        : "Add row";
 
   return (
-    <div
-      className={`flex items-end gap-4 px-2 mt-4 opacity-45 ${
-        showWatermark ? "justify-between" : "justify-end"
-      }`}
-    >
-      {showWatermark && (
+    <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-2">
+      <div className="flex min-w-0 items-center">
+        {showWatermark && (
+          <span
+            className="flex items-center opacity-45"
+            style={{ color: "var(--board-ink)" }}
+          >
+            <PixelWordmark />
+          </span>
+        )}
+      </div>
+
+      <BoardAddButton label={addLabel} onClick={addRow} />
+
+      {showDate ? (
         <div
-          className="flex items-center"
-          style={{ color: "var(--board-ink)" }}
-        >
-          <PixelWordmark />
-        </div>
-      )}
-      {showDate && (
-        <div
-          className="text-caption-2 font-medium tabular-nums"
+          className="justify-self-end text-caption-2 font-medium tabular-nums opacity-45"
           style={{ color: "var(--board-ink)" }}
         >
           {new Date().toLocaleDateString().replace(/\//g, "-")}
         </div>
+      ) : (
+        <span aria-hidden />
       )}
     </div>
   );

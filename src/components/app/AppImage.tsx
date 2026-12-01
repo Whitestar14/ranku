@@ -62,14 +62,8 @@ const forgetImage = (src: string) => {
   if (entries.delete(src)) notify(src);
 };
 
-/**
- * Poster hosts that answer with permissive CORS headers. Loading their artwork
- * in CORS mode keeps the pixels readable, which is what lets an export inline a
- * tile's image from the copy already on screen.
- *
- * Only hosts that actually send `Access-Control-Allow-Origin` belong here.
- * AniList's CDN does not, so asking it for CORS failed the request outright.
- */
+/** An export can read the pixels of these CORS header-permissive hosts. Only add hosts that send
+ *  Access-Control-Allow-Origin (AniList's CDN does not.) */
 const CORS_READABLE_HOSTS = [/\.myanimelist\.net$/i];
 
 type CrossOriginAttr = "anonymous" | "use-credentials" | "" | undefined;

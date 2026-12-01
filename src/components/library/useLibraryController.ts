@@ -18,7 +18,7 @@ import {
 } from "@/utils/inboxDrag";
 import type { ImageMeta, ImageSourcePreference, InboxItem } from "@/types";
 import type { SearchMode } from "@/core/metadata";
-import type { DockSurface, LibraryTab } from "@library/types";
+import type { LibraryTab } from "@library/types";
 import { runActivity, useActivityState } from "@/state/activityState";
 
 const OPEN_SEARCH_EVENT = "open-inbox-search";
@@ -83,7 +83,6 @@ export function useLibraryController(
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<LibraryTab>("stash");
-  const [dockSurface, setDockSurface] = useState<DockSurface>("library");
   const [isExpanded, setIsExpanded] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -141,7 +140,6 @@ export function useLibraryController(
 
   useEffect(() => {
     const handleOpenSearch = () => {
-      setDockSurface("library");
       setIsExpanded(true);
       setActiveTab("search");
     };
@@ -489,11 +487,7 @@ export function useLibraryController(
     [activeTab, isAllView, isExpanded, ingestFiles, handleItemTransfer],
   );
 
-  /**
-   * An external drag is one the app did not start — a file from the desktop or
-   * an image from another window. dnd-kit drags use pointer events, so they
-   * never reach the native drag handlers; anything that does is external.
-   */
+  /** A drag the app did not start: a desktop file or another window's image. */
   const handleDragEnter = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
@@ -572,8 +566,6 @@ export function useLibraryController(
 
   return {
     fileInputRef: fileInputRef as RefObject<HTMLInputElement | null>,
-    dockSurface,
-    setDockSurface,
     collections,
     activeCollectionId,
     lastTargetCollectionId,

@@ -1,4 +1,26 @@
+/* Scroll-driven depth. */
+@keyframes board-recede {
+  from {
+    transform: scale(1) translateY(0);
+  }
+  to {
+    transform: scale(0.982) translateY(10px);
+  }
+}
 
+@supports (animation-timeline: scroll()) {
+  .board-scroll {
+    animation: board-recede linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 240px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .board-scroll {
+      animation: none;
+    }
+  }
+}
 
 @keyframes spin-ring {
   to {
@@ -85,7 +107,6 @@
 }
 
 @layer utilities {
-
   .animate-in {
     animation: enter var(--tw-duration, var(--duration-standard))
       var(--ease-emphasized) both;

@@ -25,8 +25,9 @@ export const GridView = React.memo(function GridView() {
 
   const count = cells.length;
   const gap = board?.gap ?? 0;
-  const addRow = useCallback(
-    () => handleGridChange({ rows: rows + 1, cols }),
+
+  const addColumn = useCallback(
+    () => handleGridChange({ rows, cols: cols + 1 }),
     [handleGridChange, rows, cols],
   );
 
@@ -86,7 +87,7 @@ export const GridView = React.memo(function GridView() {
   if (!board) return null;
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="flex w-full items-center justify-center gap-2">
       <div
         ref={containerRef}
         role="grid"
@@ -118,7 +119,9 @@ export const GridView = React.memo(function GridView() {
         ))}
       </div>
 
-      <BoardAddButton label="Add row" onClick={addRow} />
+      <div className="hidden shrink-0 md:block">
+        <BoardAddButton label="Add column" onClick={addColumn} />
+      </div>
     </div>
   );
 });

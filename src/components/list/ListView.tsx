@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React from "react";
 import {
   SortableContext,
   verticalListSortingStrategy,
@@ -8,21 +8,16 @@ import { useStore } from "@/store/useStore";
 import { selectCells } from "@/store/selectors";
 import { ListRow } from "@list/ListRow";
 import { selectActiveBoard } from "@/board";
-import { BoardAddButton } from "@/components/ui/BoardAddButton";
 
 export const ListView = React.memo(function ListView() {
   const board = useStore(useShallow(selectActiveBoard));
   const cells = useStore(selectCells);
 
-  const addRow = useCallback(() => {
-    const count = useStore.getState().ranks[useStore.getState().activeRankId];
-    if (!count || count.type !== "list") return;
-    useStore.getState().handleInsertCellBelow(count.cells.length - 1);
-  }, []);
-
   if (!board) return null;
 
-  const showsFrame = !board.borderless;
+  const rowGap = board.rowGap;
+  const isStacked = rowGap > 0;
+  const showsFrame = !board.borderless && !isStacked;
 
   return (
     <div className="flex flex-col w-full">
@@ -33,11 +28,11 @@ export const ListView = React.memo(function ListView() {
         >
           <div
             className={`flex flex-col ${
-              board.boardRadius > 0 ? "overflow-hidden" : ""
+              !isStacked && board.boardRadius > 0 ? "overflow-hidden" : ""
             } ${showsFrame ? "border border-hairline" : ""}`}
             style={{
-              gap: board.isCard ? board.rowGap : undefined,
-              borderRadius: board.boardRadius,
+              gap: rowGap || undefined,
+              borderRadius: isStacked ? undefined : board.boardRadius,
             }}
           >
             {cells.map((cell, index) => (
@@ -46,8 +41,6 @@ export const ListView = React.memo(function ListView() {
           </div>
         </SortableContext>
       </div>
-
-      <BoardAddButton label="Add row" onClick={addRow} />
     </div>
   );
 });

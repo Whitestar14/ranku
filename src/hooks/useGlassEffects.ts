@@ -23,13 +23,7 @@ export function useSystemReduceTransparency(): boolean {
   return reduce;
 }
 
-/**
- * Whether blur and transparency should be drawn.
- *
- * An explicit choice wins over the OS: the system preference seeds the first
- * boot, but it must not keep glass off after someone turns it on themselves.
- * That is why `glassEffects` is three-state rather than a "reduce" boolean.
- */
+/** Whether blur and transparency should be drawn. */
 export const resolveGlassEnabled = (
   preference: GlassEffectsPreference | undefined,
   systemReduce: boolean,

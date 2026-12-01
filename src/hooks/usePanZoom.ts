@@ -159,11 +159,8 @@ export function usePanZoom(
   const imageStyle = useMemo<React.CSSProperties>(() => {
     const { zoom, posX, posY } = placement;
     if (!geometry) {
-      /* Nothing has been measured yet, so there is no pan range to apply. CSS
-         `object-position` moves the visible window the opposite way from the
-         translate below, so using it here made a tile pan against the crop
-         overlay that produced it. Centred is the only honest answer until the
-         artwork's size is known. */
+      /* Center the image if nothing is measured yet. `object-position` pans opposite to the
+         translate below. */
       return {
         objectPosition: "center",
         objectFit: "cover",

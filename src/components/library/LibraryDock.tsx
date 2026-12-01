@@ -4,12 +4,6 @@ import type { LibraryDockProps } from "./types";
 
 export type { LibraryDockProps };
 
-export function LibraryDock({ requestConfirm, onOpenAbout }: LibraryDockProps) {
-  return (
-    <BottomDockLayout
-      dock={useLibraryController(requestConfirm)}
-      requestConfirm={requestConfirm}
-      onOpenAbout={onOpenAbout}
-    />
-  );
+export function LibraryDock({ requestConfirm }: LibraryDockProps) {
+  return <BottomDockLayout dock={useLibraryController(requestConfirm)} />;
 }

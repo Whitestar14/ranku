@@ -17,14 +17,7 @@ const formatScore = (value: number) => String(Math.round(value * 10) / 10);
 const clampScore = (value: number) =>
   Math.min(SCORE_MAX, Math.max(0, Math.round(value * 10) / 10));
 
-/**
- * The field's one rule, applied on every keystroke and again on commit: one
- * decimal, never past 10, and a bare run of digits read as tenths — `88` is
- * 8.8 — so the scale is felt as it is typed rather than after it.
- *
- * Returns the text to show; "" when there is no score in it, and a trailing
- * `.` while a decimal is half-typed.
- */
+/** One decimal, capped at 10, "88" read as 8.8; "" when there is no score. */
 const coerceScore = (raw: string): string => {
   const text = raw.replace(",", ".").replace(/[^\d.]/g, "");
   if (!text) return "";

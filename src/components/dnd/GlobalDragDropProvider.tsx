@@ -82,7 +82,7 @@ const RowGhost: React.FC<{ index?: number }> = ({ index }) => {
     clone.removeAttribute("tabindex");
     clone.setAttribute("aria-hidden", "true");
 
-    clone.classList.remove("opacity-25", "z-0");
+    clone.classList.remove("opacity-0", "z-0");
 
     clone.style.transition = "none";
     clone.style.animation = "none";
@@ -459,7 +459,6 @@ const dockFirstCollision: CollisionDetection = (args) => {
   return dock ? [dock] : collisions;
 };
 
-/* ─── Provider ─────────────────────────────────────────────────────── */
 export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
@@ -471,7 +470,6 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
   });
   const sensors = useSensors(mouseSensor, touchSensor);
 
-  /* ── onDragStart ────────────────────────────────────────────────── */
   const handleDragStart = useCallback((event: DragStartEvent) => {
     const activeType = event.active.data.current?.type;
     if (
@@ -492,7 +490,6 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
     }
   }, []);
 
-  /* ── onDragEnd ──────────────────────────────────────────────────── */
   const handleDragEnd = useCallback((event: DragEndEvent) => {
     useStore.getState().setIsDraggingFromDock(false);
     useDragState.getState().endDrag();
@@ -525,7 +522,6 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
     });
   }, []);
 
-  /* ── onDragCancel ────────────────────────────────────────────────── */
   const handleDragCancel = useCallback(() => {
     useStore.getState().setIsDraggingFromDock(false);
     useDragState.getState().endDrag();

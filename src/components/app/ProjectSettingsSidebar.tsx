@@ -5,9 +5,8 @@ import { useShallow } from "zustand/react/shallow";
 import { projectTypeMeta } from "@/constants/projectTypes";
 import { BoardBackgroundModal } from "@app/BoardBackgroundModal";
 import { resizeTiers } from "@/utils/tierRows";
-import { AppearanceSection } from "@/components/settings/AppearanceSection";
 import { BoardSettings } from "@/components/settings/SettingsPanel";
-import type { SettingsContext } from "@/components/settings/boardSettings";
+import type { SettingsContext } from "@/board/boardSettings";
 import { motion as motionPreset } from "@/lib/motion";
 import { selectActiveBoard } from "@/board";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
@@ -16,6 +15,7 @@ import {
   type RequestConfirm,
 } from "@/hooks/useProjectDeletion";
 import { useRailResize } from "./sidebar/useRailResize";
+import { isMobileViewport } from "@/utils/viewport";
 import { ProjectHeader } from "./sidebar/ProjectHeader";
 import { RailResizeGrip } from "./sidebar/RailResizeGrip";
 
@@ -24,10 +24,6 @@ export interface ProjectSettingsSidebarProps {
   onClose: () => void;
   requestConfirm: RequestConfirm;
 }
-
-const isMobileViewport = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(max-width: 767px)").matches;
 
 export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
   isOpen,
@@ -134,6 +130,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
     cols: grid?.cols ?? 1,
     cellCount,
     tierCount,
+    background: project.background,
     patch: updateActiveRank,
     setGrid: handleGridChange,
     setListLength: handleListLength,
@@ -143,6 +140,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
       handleSetTiers(resizeTiers(rank.tiers, count));
     },
     toggle: handleVisualToggle,
+    pickBackgroundImage: () => setIsBackgroundPickerOpen(true),
   };
 
   const startRename = () => {
@@ -225,16 +223,8 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
             animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
             transition={motionPreset.sheet}
           >
-            <div className="flex flex-col gap-6 py-5 pb-6">
+            <div className="flex flex-col gap-6 px-4 py-5 pb-6">
               <BoardSettings ctx={settingsContext} />
-
-              <AppearanceSection
-                projectType={projectType}
-                board={board}
-                background={project.background}
-                onPickBackgroundImage={() => setIsBackgroundPickerOpen(true)}
-                onUpdateRank={updateActiveRank}
-              />
             </div>
           </motion.div>
 

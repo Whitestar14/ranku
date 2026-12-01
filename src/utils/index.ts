@@ -1,13 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-/**
- * The app defines its type scale as Tailwind theme values (`text-body`,
- * `text-caption-1`, …). Stock tailwind-merge does not know them, so it treats
- * every one of them as a text colour and drops the variant's `text-primary`
- * when a caller adds a size. Registering the scale keeps colour and size in
- * separate conflict groups.
- */
+/** Registers the app's type scale with tailwind-merge, which would otherwise
+ *  treat `text-body` as a colour. */
 const FONT_SIZES = [
   "caption-2",
   "caption-1",

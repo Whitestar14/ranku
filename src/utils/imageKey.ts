@@ -1,8 +1,4 @@
-/**
- * Compact cache key for an image source. Uploaded images are base64 data URLs,
- * sometimes hundreds of kilobytes; using the source itself as a Map key keeps
- * every byte alive and makes each lookup hash the whole string.
- */
+/** Short cache key; data URLs are too large to use as Map keys. */
 export const imageKey = (src: string): string => {
   if (src.length <= 256) return src;
 

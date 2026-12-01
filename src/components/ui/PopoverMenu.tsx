@@ -49,6 +49,9 @@ interface PopoverMenuProps {
   ariaLabel?: string;
   /** A submenu keeps focus where it is; only a root menu takes it. */
   autoFocus?: boolean;
+  /** Pointer entry/exit of the menu surface, used to dismiss a submenu. */
+  onPointerEnter?: () => void;
+  onPointerLeave?: () => void;
 }
 
 const GAP = 12;
@@ -64,6 +67,8 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
   returnFocusRef,
   ariaLabel,
   autoFocus = true,
+  onPointerEnter,
+  onPointerLeave,
 }) => {
   const isFixed = !!triggerPoint;
   const menuRef = React.useRef<HTMLDivElement>(null);
@@ -80,6 +85,25 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
     x: number;
     y: number;
   } | null>(null);
+
+  /* ---------- Submenu hover ---------- */
+  /* A submenu follows the pointer, so it must also leave with it: a short
+     grace period lets the pointer cross the gap into the submenu itself, and
+     anything that is not the trigger or the submenu dismisses it. */
+  const submenuTimer = React.useRef<number | null>(null);
+  const cancelSubmenuClose = React.useCallback(() => {
+    if (submenuTimer.current === null) return;
+    window.clearTimeout(submenuTimer.current);
+    submenuTimer.current = null;
+  }, []);
+  const scheduleSubmenuClose = React.useCallback(() => {
+    cancelSubmenuClose();
+    submenuTimer.current = window.setTimeout(() => {
+      submenuTimer.current = null;
+      setSubmenu(null);
+    }, 140);
+  }, [cancelSubmenuClose]);
+  React.useEffect(() => () => cancelSubmenuClose(), [cancelSubmenuClose]);
 
   /* ---------- Positioning ---------- */
   React.useLayoutEffect(() => {
@@ -125,8 +149,10 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
 
   /* A submenu belongs to this menu, so it goes when the menu does. */
   React.useEffect(() => {
-    if (!isOpen) setSubmenu(null);
-  }, [isOpen]);
+    if (isOpen) return;
+    cancelSubmenuClose();
+    setSubmenu(null);
+  }, [isOpen, cancelSubmenuClose]);
 
   /* ---------- Return focus on close ---------- */
   React.useEffect(() => {
@@ -221,6 +247,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
     groups: PopoverAction[],
     element: HTMLElement,
   ) => {
+    cancelSubmenuClose();
     const rect = element.getBoundingClientRect();
     setSubmenu({ actions: groups, x: rect.right + 2, y: rect.top });
   };
@@ -249,6 +276,14 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
           exit={{ opacity: 0, scale: 0.96 }}
           transition={motionPreset.sheet}
           style={style}
+          onPointerEnter={() => {
+            cancelSubmenuClose();
+            onPointerEnter?.();
+          }}
+          onPointerLeave={() => {
+            scheduleSubmenuClose();
+            onPointerLeave?.();
+          }}
           onKeyDown={onMenuKeyDown}
           className={`popover-menu w-max min-w-50 material-popover squircle rounded-tile
             flex flex-col p-1 outline-none ${
@@ -286,12 +321,20 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                 }
                 disabled={action.disabled}
                 onPointerEnter={(e) => {
-                  if (!action.submenu || action.disabled) return;
-                  openSubmenu(action.submenu, e.currentTarget);
+                  if (action.submenu && !action.disabled) {
+                    openSubmenu(action.submenu, e.currentTarget);
+                    return;
+                  }
+                  /* Pointing at any other item means the pointer has left the
+                     submenu's trigger, so the submenu goes. */
+                  if (submenu) scheduleSubmenuClose();
                 }}
                 onFocus={(e) => {
-                  if (!action.submenu || action.disabled) return;
-                  openSubmenu(action.submenu, e.currentTarget);
+                  if (action.submenu && !action.disabled) {
+                    openSubmenu(action.submenu, e.currentTarget);
+                    return;
+                  }
+                  if (submenu) scheduleSubmenuClose();
                 }}
                 onClick={(e) => {
                   if (action.disabled) return;
@@ -363,6 +406,8 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
     <PopoverMenu
       isOpen
       autoFocus={false}
+      onPointerEnter={cancelSubmenuClose}
+      onPointerLeave={scheduleSubmenuClose}
       onClose={() => setSubmenu(null)}
       ariaLabel={ariaLabel ? `${ariaLabel} submenu` : undefined}
       triggerPoint={{

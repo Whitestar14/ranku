@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useState } from "react";
-import { AnimatePresence, motion, useTransform } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppControls } from "@app/AppControls";
 import { ProjectSettingsSidebar } from "@app/ProjectSettingsSidebar";
@@ -13,7 +13,7 @@ import { useStore } from "@/store/useStore";
 
 import { useAppController } from "@/hooks/useAppController";
 import { useProjectDeletion } from "@/hooks/useProjectDeletion";
-import { useScrollDepth } from "@/hooks/useScrollDepth";
+import { useScrolledPast } from "@/hooks/useScrolledPast";
 
 const LibraryDock = React.lazy(() =>
   import("@library/LibraryDock").then((mod) => ({ default: mod.LibraryDock })),
@@ -30,7 +30,7 @@ export const App: React.FC = () => {
 const AppContent: React.FC = () => {
   const app = useAppController();
 
-  const { ref: mainRef, isScrolled, depth } = useScrollDepth<HTMLElement>();
+  const { ref: mainRef, isScrolled } = useScrolledPast<HTMLElement>();
 
   const [dockReady, setDockReady] = useState(false);
   useEffect(() => {
@@ -45,9 +45,6 @@ const AppContent: React.FC = () => {
     const handle = idle(() => setDockReady(true));
     return () => cancel(handle);
   }, []);
-
-  const boardScale = useTransform(depth, [0, 1], [1, 0.982]);
-  const boardY = useTransform(depth, [0, 1], [0, 10]);
 
   const activeRank = app.activeRank;
   const theme = useStore((s) => s.theme);
@@ -93,6 +90,7 @@ const AppContent: React.FC = () => {
               onOpenProjects={openProjects}
               onToggleSidebar={app.toggleSidebar}
               onOpenExport={app.openExport}
+              onOpenSettings={app.openSettings}
               isSidebarOpen={app.isSidebarOpen}
               onCreateProject={app.createProjectLikeCurrent}
             />
@@ -121,16 +119,9 @@ const AppContent: React.FC = () => {
                     app.interactionState && app.setInteractionState(null)
                   }
                 >
-                  {/* The scroll-linked transform lives on a wrapper outside
-                  `gridRef` because `html-to-image` would otherwise bake `scale(0.98)` into every
-                  exported PNG. */}
-                  <motion.div
-                    style={{
-                      scale: boardScale,
-                      y: boardY,
-                      willChange: isScrolled ? "transform" : undefined,
-                    }}
-                    className={SHEET_WIDTH[activeRank.type]}
+                  {/* Scroll-linked depth on the scroller timeline */}
+                  <div
+                    className={`${SHEET_WIDTH[activeRank.type]} board-scroll`}
                   >
                     <div
                       ref={app.gridRef}
@@ -165,15 +156,12 @@ const AppContent: React.FC = () => {
                       <BoardView activeRank={activeRank} />
                       <BoardWatermark activeRank={activeRank} />
                     </div>
-                  </motion.div>
+                  </div>
                 </main>
 
                 {dockReady && (
                   <Suspense fallback={null}>
-                    <LibraryDock
-                      requestConfirm={app.confirmAction}
-                      onOpenAbout={app.openAbout}
-                    />
+                    <LibraryDock requestConfirm={app.confirmAction} />
                   </Suspense>
                 )}
               </div>

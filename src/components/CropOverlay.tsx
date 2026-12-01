@@ -10,14 +10,8 @@ import { useCropState, type CropSession } from "@/state/cropState";
 import { useOverlayStack } from "@/context/OverlayContext";
 import { aspectToCss, ratioValue } from "@/utils/ui";
 
-/* The frame is bounded on both axes. Without the width cap a 16:9 artwork on a
-   desktop monitor grew to more than a thousand pixels and pushed the controls
-   off-screen, which made cropping feel different on every project.
-
-   Wide targets (a banner row is around 3:1) are the opposite problem: the frame
-   is width-bound, so every pixel of cap it is allowed buys it height. It
-   therefore takes almost the whole viewport width before the cap applies, and
-   the chrome below it was slimmed so portrait targets keep their height too. */
+/* Bounded on both axes: an uncapped 16:9 frame could overflow the viewport and
+   push the controls off-screen. */
 const FRAME_MAX_WIDTH = "min(58rem, calc(100vw - 2.5rem))";
 const FRAME_HEIGHT = "64dvh";
 /** Room kept for the hint, the controls, and the window padding. */

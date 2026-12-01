@@ -1,6 +1,5 @@
 import type { BoardBackground } from "@/types";
 
-/* ── Colour reading ─────────────────────────────────────────────────────── */
 
 /** Perceived brightness of `#rrggbb`, 0–255. */
 const luminance = (hex: string): number => {
@@ -30,7 +29,6 @@ export const accentForeground = (hex: string | undefined) => {
 export const autoBoardBackground = (isDark: boolean): string =>
   isDark ? "#1c1c1e" : "#ffffff";
 
-/* ── Board palette ─────────────────────────────────────────────────────── */
 
 /** The ink and shade a board paints its own chrome with. */
 export interface BoardInk {

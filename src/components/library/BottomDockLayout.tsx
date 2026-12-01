@@ -17,18 +17,12 @@ const DOCK_RADIUS = "var(--radius-bar)";
 
 export const BottomDockLayout: React.FC<{
   dock: DockController;
-  requestConfirm?: (
-    title: string,
-    message: string,
-    onConfirm: () => void,
-  ) => void;
-  onOpenAbout?: () => void;
-}> = ({ dock, requestConfirm, onOpenAbout }) => {
+}> = ({ dock }) => {
   const autoCloseDockDesktop = useStore(
     (s) => s.preferences.autoCloseDockOnDragDesktop ?? false,
   );
 
-  const { setDockSurface, setActiveTab, setIsExpanded } = dock;
+  const { setActiveTab, setIsExpanded } = dock;
   const [autoFocusSearch, setAutoFocusSearch] = React.useState(false);
   const isExternalDrag = useExternalDragZone();
 
@@ -43,7 +37,6 @@ export const BottomDockLayout: React.FC<{
 
   React.useEffect(() => {
     const handleOpenSearch = () => {
-      setDockSurface("library");
       setActiveTab("search");
       setIsExpanded(true);
       setAutoFocusSearch(true);
@@ -59,7 +52,7 @@ export const BottomDockLayout: React.FC<{
       window.removeEventListener("open-inbox-search", handleOpenSearch);
       window.clearTimeout(focusResetTimer.current);
     };
-  }, [setDockSurface, setActiveTab, setIsExpanded]);
+  }, [setActiveTab, setIsExpanded]);
 
   const open = dock.isExpanded;
 
@@ -105,7 +98,7 @@ export const BottomDockLayout: React.FC<{
         ref={setDockRefs}
         className={`
           relative overflow-hidden flex flex-col squircle overscroll-contain
-          ${open ? "material-thick" : "material-thin material-lit"}
+          ${open ? "material-thick" : "material-thin material-lit drop-shadow-xl drop-shadow-surface-elevated-deep"}
           ${isDropActive ? "dock-drop-active" : isDockHot ? "dock-drop-hot" : ""}
         `}
         style={{
@@ -127,12 +120,7 @@ export const BottomDockLayout: React.FC<{
           isDraggingItem={isDraggingItem}
           onExpand={() => dock.setIsExpanded(true)}
           onOpenLibrary={() => {
-            dock.setDockSurface("library");
             if (dock.activeTab === "picker") dock.setActiveTab("search");
-            dock.setIsExpanded(true);
-          }}
-          onOpenSettings={() => {
-            dock.setDockSurface("settings");
             dock.setIsExpanded(true);
           }}
         />
@@ -142,8 +130,6 @@ export const BottomDockLayout: React.FC<{
             <DockExpandedContent
               dock={dock}
               autoFocusSearch={autoFocusSearch}
-              requestConfirm={requestConfirm}
-              onOpenAbout={onOpenAbout}
             />
           </div>
         )}

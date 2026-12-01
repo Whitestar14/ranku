@@ -1,3 +1,5 @@
+import { saveBlob } from "@/utils/download";
+
 const isInline = (url: string) =>
   url.startsWith("data:") || url.startsWith("blob:");
 
@@ -61,15 +63,7 @@ export async function downloadImage(
 ): Promise<boolean> {
   const blob = await fetchImageBlob(src);
   if (blob) {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    /* Safari can cancel the download when the URL is revoked in the same turn. */
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    saveBlob(blob, filename);
     return true;
   }
 

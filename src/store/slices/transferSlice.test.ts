@@ -13,6 +13,9 @@ import { createBlankRank } from "@/utils/storage";
 /* The store persists to IndexedDB, which does not exist in a node test. The
    write path is not what these tests are about. */
 vi.mock("idb-keyval", () => ({
+  /* Ranku opens its own store; these tests never read or write it. */
+  createStore: () => ({}),
+  entries: async () => [],
   get: async () => undefined,
   set: async () => undefined,
   del: async () => undefined,

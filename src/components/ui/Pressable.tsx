@@ -3,21 +3,12 @@ import { motion, type HTMLMotionProps } from "motion/react";
 import { cn } from "@/utils";
 import { motion as motionPreset } from "@/lib/motion";
 
-/**
- * Deliberately narrower than `HTMLMotionProps<"button">`: motion redefines the
- * drag handlers (`onDrag`, `onPanStart`, …) to take gesture info, which
- * conflicts with the DOM signatures any component built on plain button props
- * is already passing down.
- */
+/** motion retypes `onDrag` and `onPanStart`, which conflicts with the DOM props. */
 export interface PressableProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   "ref" | "children"
 > {
   children?: React.ReactNode;
-  /**
-   * How far the control compresses on press. Defaults to a subtle 3%; pass a
-   * larger value for large, isolated targets like a tile or a dock card.
-   */
   scale?: number;
 }
 

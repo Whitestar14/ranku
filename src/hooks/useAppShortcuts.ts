@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore, stepHistory } from "@/store/useStore";
 import { useShortcutState } from "@/state/shortcutState";
+import { useModalState } from "@/state/modalState";
+import { handOffModal } from "@/state/modalHandoff";
 import { useToast } from "@/context/ToastContext";
 import {
   CELL_WIDTH_MAX,
@@ -56,11 +58,20 @@ export function useAppShortcuts(options: ShortcutOptions) {
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
 
-      /* ── The cheat sheet ──────────────────────────────────────────────────
-         Handled before anything else so it works from any surface. */
+      /* Handled before anything else so it works from any surface. */
       if (mod && (e.key === "/" || e.key === "?")) {
         e.preventDefault();
-        useShortcutState.getState().toggle();
+        const shortcuts = useShortcutState.getState();
+        if (shortcuts.isOpen) {
+          shortcuts.close();
+          return;
+        }
+        const modals = useModalState.getState();
+        if (modals.isSettingsOpen) {
+          handOffModal(modals.closeSettings, shortcuts.open, modals.openSettings);
+          return;
+        }
+        shortcuts.open();
         return;
       }
       if (mod && key === "b") {
@@ -96,9 +107,7 @@ export function useAppShortcuts(options: ShortcutOptions) {
         return;
       }
 
-      /* ── Tile size ────────────────────────────────────────────────────────
-         The rail's slider is the discoverable path; this is the fast one, and it
-         makes the board comfortable to survey without leaving the keyboard. */
+      /* Tile size; the rail's slider is the discoverable path. */
       if (mod && (e.key === "+" || e.key === "=" || e.key === "-")) {
         if (rank?.type === "ranking") {
           e.preventDefault();
@@ -133,11 +142,7 @@ export function useAppShortcuts(options: ShortcutOptions) {
         }
       }
 
-      /* ── Copy ──────────────────────────────────────────────────────────────
-         The selection is copied to the system clipboard as a real image, not
-         just held for an in-app paste: the shortcut is advertised as "copy
-         image", and a shortcut that only fills an invisible buffer reads as
-         broken next to the identical menu item. */
+      /* Copy puts a real image on the system clipboard. */
       if (mod && key === "c") {
         const selected = st.interactionState;
         let imageSrc: string | null = null;
