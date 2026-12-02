@@ -1,16 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-  <style>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 16 16"
+   shape-rendering="crispEdges"
+   version="1.1"
+   id="svg7"
+   sodipodi:docname="favicon.svg"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
+   xml:space="preserve"
+   inkscape:export-filename="icon-96.png"
+   inkscape:export-xdpi="576"
+   inkscape:export-ydpi="576"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><defs
+     id="defs7" /><sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="17.65625"
+     inkscape:cx="8.0424779"
+     inkscape:cy="5.9185841"
+     inkscape:window-width="1366"
+     inkscape:window-height="745"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg7"
+     showgrid="false" /><style
+     id="style1">
     .badge { fill: #1c1c1e; }
     @media (prefers-color-scheme: light) { .badge { fill: #f2f2f7; } }
-  </style>
-  <rect class="badge" width="16" height="16" rx="3.5"/>
-  <g transform="translate(4.5 0)">
-  <path d="M0 4.5h4v1h-4z" fill="#ff375f"/>
-  <path d="M0 5.5h1v1h-1zM4 5.5h1v1h-1z" fill="#ff375f"/>
-  <path d="M0 6.5h1v1h-1zM4 6.5h1v1h-1z" fill="#64d2ff"/>
-  <path d="M0 7.5h4v1h-4z" fill="#64d2ff"/>
-  <path d="M0 8.5h1v1h-1zM2 8.5h1v1h-1z" fill="#bf5af2"/>
-  <path d="M0 9.5h1v1h-1zM3 9.5h1v1h-1z" fill="#bf5af2"/>
-  <path d="M0 10.5h1v1h-1zM4 10.5h1v1h-1z" fill="#bf5af2"/>
-  </g>
-</svg>
+  </style><rect
+     class="badge"
+     width="16"
+     height="16"
+     rx="0"
+     id="rect1"
+     ry="0"
+     x="0"
+     y="0" /><g
+     transform="matrix(1.7149148,0,0,1.6270543,3.8939317,-4.775727)"
+     id="g7"
+     style="stroke-width:0.10177161;stroke-dasharray:none;stroke:#000000;stroke-opacity:1"><path
+       d="m 0,4.5 h 4 v 1 H 0 Z"
+       fill="#ff375f"
+       id="path1"
+       style="stroke-width:0.10177161;stroke-dasharray:none;stroke:#000000;stroke-opacity:1" /><path
+       d="m 0,5.5 h 1 v 1 H 0 Z m 4,0 h 1 v 1 H 4 Z"
+       fill="#ff375f"
+       id="path2"
+       style="fill:#ff9f0a;fill-opacity:1;stroke-width:0.10177161;stroke-dasharray:none;stroke:#000000;stroke-opacity:1" /><path
+       d="m 0,6.5 h 1 v 1 H 0 Z m 4,0 h 1 v 1 H 4 Z"
+       fill="#64d2ff"
+       id="path3"
+       style="fill:#ff9f0a;fill-opacity:1;stroke-width:0.10177161;stroke-dasharray:none;stroke:#000000;stroke-opacity:1" /><path
+       d="m 0,7.5 h 4 v 1 H 0 Z"
+       fill="#64d2ff"
+       id="path4"
+       style="fill:#30d158;fill-opacity:1;stroke-width:0.10177161;stroke-dasharray:none;stroke:#000000;stroke-opacity:1" /><path
+       d="m 0,8.5 h 1 v 1 H 0 Z m 2,0 h 1 v 1 H 2 Z"
+       fill="#bf5af2"
+       id="path5"
+       style="fill:#64d2ff;fill-opacity:1;stroke-width:0.10177161;stroke-dasharray:none;stroke:#000000;stroke-opacity:1" /><path
+       d="m 0,9.5 h 1 v 1 H 0 Z m 3,0 h 1 v 1 H 3 Z"
+       fill="#bf5af2"
+       id="path6"
+       style="stroke-width:0.10177161;stroke-dasharray:none;stroke:#000000;stroke-opacity:1" /><path
+       d="m 0,10.5 h 1 v 1 H 0 Z m 4,0 h 1 v 1 H 4 Z"
+       fill="#bf5af2"
+       id="path7"
+       style="stroke-width:0.10177161;stroke-dasharray:none;stroke:#000000;stroke-opacity:1" /></g></svg>

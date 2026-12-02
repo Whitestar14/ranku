@@ -44,5 +44,19 @@
       "sizes": "180x180",
       "purpose": "any"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/screenshot-desktop-wide.png",
+      "type": "image/png",
+      "sizes": "1366x768",
+      "form_factor": "wide"
+    },
+    {
+      "src": "/assets/screenshot-mobile-thin.png",
+      "type": "image/png",
+      "sizes": "398x763",
+      "form_factor": "narrow"
+    }
   ]
 }
