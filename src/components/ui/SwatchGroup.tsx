@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { ColorPicker, ColorWheelSwatch } from "./ColorPicker";
-import { isLightColor } from "@/theme/palette";
+import { isLightColor } from "@/utils/palette";
 
 export interface SwatchOption {
   value: string;

@@ -105,8 +105,6 @@ export const TierItem = React.memo(function TierItem({
         className="relative w-full h-full overflow-hidden"
         style={{ borderRadius: radius }}
       >
-        {/* Painted above the artwork: an inset shadow on this box was covered
-            by the image it was meant to frame. */}
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0 z-10"

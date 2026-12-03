@@ -16,7 +16,7 @@ Everything is stored in your browser.
 - A shared image library with collections, multi-select, bulk move/delete, and drag-and-drop in both directions between the library and any board
 - Poster and cover search across anime, manga and characters on MyAnimeList (through Tenrai) and AniList, with automatic fallback when one is down or slow
 - Per-tile crop and adjust
-- Export to PNG or JPG at 1x, 2x or 3x, padded or trimmed to the artwork, or copy the board to the clipboard
+- Export to PNG or JPG at 1x, 2x or 3x, padded or trimmed to the board, or copy the board to the clipboard
 - A blend of iOS-inspired design with some 8-bit aesthetics (I don't own an iOS device and so this is mostly guided by Medium articles and very loosely on Apple's HIG, therefore expect some roughness around the edges)
 - Works as an installable PWA (Search does not work offline).
 - Designed with mobile in mind

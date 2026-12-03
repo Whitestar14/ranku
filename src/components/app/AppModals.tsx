@@ -7,7 +7,7 @@ import { SettingsModal } from "@app/SettingsModal";
 import { ShortcutsSheet } from "@/components/ShortcutsSheet";
 import { ProjectsModal } from "@/components/ProjectsModal";
 import { CropOverlay } from "@/components/CropOverlay";
-import { ImageInfoHost } from "@app/ImageInfoHost";
+import { ImageInfoModal } from "@/components/ImageInfoModal";
 import { ImportChoiceModal } from "@/components/ImportChoiceModal";
 import { useModalState } from "@/state/modalState";
 import { useToast } from "@/context/ToastContext";
@@ -16,6 +16,8 @@ import { useStore } from "@/store/useStore";
 import type { Rank } from "@/types";
 import type { useAppController } from "@/hooks/useAppController";
 import type { ImageFormat } from "@/utils/imageUtils";
+
+import { useImageInfoState } from "@/state/imageInfoState";
 
 export const ExportModalHost: React.FC<{
   onExportImage: (
@@ -97,6 +99,40 @@ export const ImportChoiceModalHost: React.FC = () => {
   );
 };
 
+export const DuplicateModalHost: React.FC = () => {
+  const config = useStore((s) => s.duplicateModalConfig);
+  const onConfirm = useStore((s) => s.handleDuplicateConfirm);
+  const setConfig = useStore((s) => s.setDuplicateModalConfig);
+  return (
+    <DuplicateModal
+      isOpen={config.isOpen}
+      imageSrc={config.imageSrc}
+      onConfirm={onConfirm}
+      onCancel={() =>
+        setConfig({ isOpen: false, imageSrc: null, actionToExecute: null })
+      }
+    />
+  );
+};
+
+export const ImageInfoHost: React.FC = () => {
+  const isOpen = useImageInfoState((s) => s.isOpen);
+  const item = useImageInfoState((s) => s.item);
+  const collectionName = useImageInfoState((s) => s.collectionName);
+  const isOnBoard = useImageInfoState((s) => s.isOnBoard);
+  const close = useImageInfoState((s) => s.close);
+
+  return (
+    <ImageInfoModal
+      isOpen={isOpen}
+      item={item}
+      collectionName={collectionName}
+      isOnBoard={isOnBoard}
+      onClose={close}
+    />
+  );
+};
+
 export const AppModals: React.FC<{
   app: ReturnType<typeof useAppController>;
   ranks: Rank[];
@@ -132,19 +168,3 @@ export const AppModals: React.FC<{
     <CropOverlay />
   </>
 );
-
-export const DuplicateModalHost: React.FC = () => {
-  const config = useStore((s) => s.duplicateModalConfig);
-  const onConfirm = useStore((s) => s.handleDuplicateConfirm);
-  const setConfig = useStore((s) => s.setDuplicateModalConfig);
-  return (
-    <DuplicateModal
-      isOpen={config.isOpen}
-      imageSrc={config.imageSrc}
-      onConfirm={onConfirm}
-      onCancel={() =>
-        setConfig({ isOpen: false, imageSrc: null, actionToExecute: null })
-      }
-    />
-  );
-};

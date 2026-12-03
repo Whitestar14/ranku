@@ -9,7 +9,7 @@ import { BoardTitle } from "@app/BoardTitle";
 import { AppModals } from "@app/AppModals";
 import { HolidayTrim } from "@app/HolidayTrim";
 import { SHEET_WIDTH } from "@/core/board";
-import { boardPalette } from "@/theme/palette";
+import { boardPalette } from "@/utils/palette";
 import { useStore } from "@/store/useStore";
 
 import { useAppController } from "@/hooks/useAppController";

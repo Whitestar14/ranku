@@ -1,7 +1,7 @@
 import { useLayoutEffect } from "react";
 import { useStore } from "@/store/useStore";
 import { selectTheme, selectPreferences } from "@/store/selectors";
-import { accentForeground } from "@/theme/palette";
+import { accentForeground } from "@/utils/palette";
 import {
   resolveGlassEnabled,
   useSystemReduceTransparency,

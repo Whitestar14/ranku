@@ -27,7 +27,7 @@ import {
   type TierSpacing,
 } from "@/core/board";
 import { TIER_COLORS, normalizeTierColor } from "@/constants/tierColors";
-import { getContrastColor } from "@/theme/palette";
+import { getContrastColor } from "@/utils/palette";
 import { layoutMotion } from "@/lib/motion";
 
 const TrashIcon = pixelIcon("trash");

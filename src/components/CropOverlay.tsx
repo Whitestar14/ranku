@@ -77,8 +77,6 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
   }, [exit, overlay]);
 
   /* ---------- Zoom readout ---------- */
-  /* The percentage is only useful while the gesture is happening, so it fades
-     out on its own instead of permanently covering a corner of the artwork. */
   const [isZoomHudVisible, setIsZoomHudVisible] = useState(false);
   const hudTimer = useRef<number | undefined>(undefined);
   const lastZoom = useRef(zoom);
@@ -146,8 +144,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       >
         <div className="relative">
-          {/* A mat around the crop window: the artwork sits in something, so
-              the frame reads as a window you can move the picture behind. */}
+          {/* mat around the crop window */}
           <div
             className="material-card relative p-2"
             style={{ borderRadius: "calc(var(--radius-card) + 10px)" }}
@@ -207,7 +204,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
             </div>
           </div>
 
-          {/* Zoom readout, pinned above the mat and out of the artwork's way. */}
+          {/* zoom readout */}
           <div
             aria-hidden
             className="pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2"

@@ -62,8 +62,6 @@ export const ImageInfoModal: React.FC<ImageInfoModalProps> = ({
   const [dimensions, setDimensions] = useState<string | null>(null);
   const [previewFailed, setPreviewFailed] = useState(false);
 
-  /* The natural size is not stored with the artwork, so it is read off the
-     preview element that the sheet already decodes. */
   useEffect(() => {
     setDimensions(null);
     setPreviewFailed(false);
@@ -131,8 +129,6 @@ export const ImageInfoModal: React.FC<ImageInfoModalProps> = ({
           )}
         </div>
 
-        {/* Rows are separated from each other; the footer owns the board's
-            bottom edge, so there is no trailing rule to double up with it. */}
         <div className="divide-y divide-hairline border-t border-hairline">
           {item.meta?.title && (
             <Row label="Title" value={item.meta.title} wrap />

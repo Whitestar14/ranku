@@ -14,8 +14,6 @@ import {
   type SettingsContext,
 } from "@/core/board/boardSettings";
 
-/* One accent for every settings icon: the rail is a control surface, not a
-   legend, and a rainbow of tints made the groups harder to scan. */
 const ICON_BG = "bg-primary/15 text-primary";
 
 const ControlRow: React.FC<{
@@ -86,8 +84,6 @@ const ItemBlock: React.FC<{ item: SettingItem; ctx: SettingsContext }> = ({
 }) => {
   if (!itemApplies(item, ctx)) return null;
 
-  /* A feature's options sit directly beneath it, full width, with no indent or
-     rail: they are more rows of the same card, not a sub-panel. */
   const children = item.children?.filter((child) => itemApplies(child, ctx));
   const reveals =
     item.control.kind === "toggle"
@@ -139,7 +135,6 @@ const Group: React.FC<{ group: SettingGroup; ctx: SettingsContext }> = ({
 
 /**
  * The rail's settings, read from `boardSettings` and rendered generically.
- * Boards do not render their own controls; they supply a `SettingsContext`.
  */
 export const BoardSettings: React.FC<{ ctx: SettingsContext }> = ({ ctx }) => (
   <>
