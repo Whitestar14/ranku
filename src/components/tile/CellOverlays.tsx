@@ -1,7 +1,7 @@
 import React from "react";
-import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import { UrlInputModal } from "@/components/ui/UrlInputModal";
-import type { PosterInteraction } from "@/components/poster/PosterArt";
+import { PopoverMenu } from "@ui/PopoverMenu";
+import { UrlInputModal } from "@ui/UrlInputModal";
+import type { PosterInteraction } from "@app/BoardPoster";
 
 export const CellOverlays: React.FC<{ tile: PosterInteraction }> = ({
   tile,

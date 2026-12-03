@@ -49,7 +49,7 @@ export function useAppController() {
   const sidebarOpenRef = useRef(isSidebarOpen);
   sidebarOpenRef.current = isSidebarOpen;
 
-  /** Desktop keeps the choice; a phone always starts with the rail closed. */
+  /** devices < COMPACT_QUERY load with the rail closed by default. */
   const setIsSidebarOpen = useCallback(
     (open: boolean) => {
       setIsSidebarOpenState(open);

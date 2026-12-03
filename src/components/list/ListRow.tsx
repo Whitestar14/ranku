@@ -13,7 +13,7 @@ import {
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { PixelText } from "@/components/pixel/PixelText";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import { PosterImage, PosterMenuButton } from "@/components/poster/PosterArt";
+import { PosterImage, PosterMenuButton } from "@app/BoardPoster";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import type { CellData } from "@/types";
@@ -22,7 +22,7 @@ import { aspectToCss, ratioValue } from "@/utils/ui";
 import { useTile } from "@tile/useTile";
 import { CellOverlays } from "@tile/CellOverlays";
 import { TileSelectionRing } from "@tile/TileSelectionRing";
-import { ScorePopover } from "@/components/list/ScorePopover";
+import { ScorePopover } from "@list/ScorePopover";
 import {
   closeScorePopover,
   openScorePopover,

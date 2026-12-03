@@ -1,20 +1,20 @@
 import React, { useCallback } from "react";
 import { useDraggable } from "@dnd-kit/core";
-import { PixelText } from "@/components/pixel/PixelText";
 import { useStore } from "@/store/useStore";
 import type { CellData } from "@/types";
-import { DEFAULT_ASPECT, aspectToCss } from "@/utils/ui";
 import {
   PosterDropFeedback,
   PosterImage,
   PosterMenuButton,
-} from "@/components/poster/PosterArt";
+  type PosterInteraction,
+} from "@app/BoardPoster";
 import { CellOverlays } from "@tile/CellOverlays";
-import type { PosterInteraction } from "@/components/poster/PosterArt";
-import { GridEmptyCell } from "./GridEmptyCell";
-import { useTile } from "@tile/useTile";
 import type { BoardStyle } from "@/core/board";
+import { useTile } from "@tile/useTile";
 import { TileCaption } from "@tile/TileCaption";
+import { GridEmptyCell } from "./GridEmptyCell";
+import { PixelText } from "@/components/pixel/PixelText";
+import { DEFAULT_ASPECT, aspectToCss } from "@/utils/ui";
 
 interface GridTilePosterProps {
   src: string;

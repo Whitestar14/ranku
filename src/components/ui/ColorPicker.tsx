@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { motion as motionPreset } from "@/lib/motion";
 import { cn } from "@/utils";
-import { TIER_COLORS } from "@/constants/tierColors";
+import { TIER_COLORS } from "@/utils/tierColors";
 import { PixelInput } from "@/components/pixel/PixelInput";
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));

@@ -6,7 +6,7 @@ const TRANSPARENCY_QUERY = "(prefers-reduced-transparency: reduce)";
 const canQuery = () =>
   typeof window !== "undefined" && typeof window.matchMedia === "function";
 
-/** The OS-level "reduce transparency" setting. */
+/** The OS-level accessibility setting for "reduce transparency" */
 export function useSystemReduceTransparency(): boolean {
   const [reduce, setReduce] = useState(
     () => canQuery() && window.matchMedia(TRANSPARENCY_QUERY).matches,

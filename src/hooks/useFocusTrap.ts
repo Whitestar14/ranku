@@ -8,8 +8,7 @@ interface FocusTrapOptions {
   autoFocus?: boolean;
 }
 
-/* Keeps Tab inside `containerRef` while `active` — shared by every overlay, so
-   the edge cases (no focusable children, focus that escaped) stay in one place. */
+/* Keeps Tab inside `containerRef` while `active`. */
 export function useFocusTrap(
   containerRef: RefObject<HTMLElement | null>,
   active: boolean,

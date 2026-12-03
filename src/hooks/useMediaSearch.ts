@@ -37,7 +37,7 @@ export function useMediaSearch({ query, mode, prefer }: UseMediaSearchOptions) {
   const [degraded, setDegraded] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
-  /** Monotonic id so a slow response can never overwrite a newer one. */
+  /** Monotonic id so slow responses don't overwrite newer ones. */
   const requestId = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
 

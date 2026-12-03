@@ -26,7 +26,7 @@ import {
   tierGapFor,
   type TierSpacing,
 } from "@/core/board";
-import { TIER_COLORS, normalizeTierColor } from "@/constants/tierColors";
+import { TIER_COLORS, normalizeTierColor } from "@/utils/tierColors";
 import { getContrastColor } from "@/utils/palette";
 import { layoutMotion } from "@/lib/motion";
 

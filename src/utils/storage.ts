@@ -12,10 +12,7 @@ import type {
   Rank,
   TierRow,
 } from "@/types";
-import {
-  DEFAULT_TIER_COLORS,
-  normalizeTierColor,
-} from "@/constants/tierColors";
+import { DEFAULT_TIER_COLORS, normalizeTierColor } from "@/utils/tierColors";
 import { createBlankCell, createId } from "@/utils/storeUtils";
 import { DEFAULT_ASPECT } from "@/utils/ui";
 import {

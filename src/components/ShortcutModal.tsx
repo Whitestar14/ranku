@@ -44,7 +44,7 @@ const GROUPS: { title: string; items: Shortcut[] }[] = [
   },
 ];
 
-export const ShortcutsSheet: React.FC<{
+export const ShortcutsModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
 }> = ({ isOpen, onClose }) => (

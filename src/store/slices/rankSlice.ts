@@ -23,7 +23,7 @@ import {
 } from "@/utils/storeUtils";
 import { createBlankRank, createRankLike } from "@/utils/storage";
 import { localMeta } from "@/utils/imageMeta";
-import { DEFAULT_TIER_COLORS } from "@/constants/tierColors";
+import { DEFAULT_TIER_COLORS } from "@/utils/tierColors";
 
 /** A patch any board may receive; each board applies the fields it owns. */
 export type BoardPatch = Partial<Omit<GridBoard, "id" | "type">> &

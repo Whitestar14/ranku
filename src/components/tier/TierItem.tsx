@@ -12,7 +12,7 @@ import {
   PosterDropFeedback,
   PosterImage,
   PosterMenuButton,
-} from "@/components/poster/PosterArt";
+} from "@app/BoardPoster";
 import { TileCaption } from "@tile/TileCaption";
 
 interface TierItemProps {
@@ -20,7 +20,6 @@ interface TierItemProps {
   idx: number;
   item: CellData;
   aspectRatio: string;
-  /** Item rail height, so every tier row lines up. */
   height?: number;
 }
 
@@ -86,8 +85,6 @@ export const TierItem = React.memo(function TierItem({
       data-tier-item={`${rowId}-${item.id}`}
       aria-label={`Tier item, position ${idx + 1}`}
       onClick={tile.activate}
-      /* The focus ring is drawn inside the poster: a tier sheet clips its rows,
-         so an outer ring would be cut off. */
       onContextMenu={tile.openMenu}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -133,11 +130,6 @@ export const TierItem = React.memo(function TierItem({
   );
 });
 
-/**
- * The lane a tier row's items sit in. Dropping in the lane but not on an item
- * appends to that tier (`index: -1`); the sheet resolves which one from the
- * lane's box, so the lane registers no droppable of its own.
- */
 export const TierRail: React.FC<{
   rowId: string;
   height: number;

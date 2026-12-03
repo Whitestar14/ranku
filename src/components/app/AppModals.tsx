@@ -4,7 +4,7 @@ import { DuplicateModal } from "@/components/DuplicateModal";
 import { ExportModal } from "@/components/ExportModal";
 import { AboutModal } from "@/components/AboutModal";
 import { SettingsModal } from "@app/SettingsModal";
-import { ShortcutsSheet } from "@/components/ShortcutsSheet";
+import { ShortcutsModal } from "@/components/ShortcutModal";
 import { ProjectsModal } from "@/components/ProjectsModal";
 import { CropOverlay } from "@/components/CropOverlay";
 import { ImageInfoModal } from "@/components/ImageInfoModal";
@@ -148,7 +148,7 @@ export const AppModals: React.FC<{
     <SettingsModal />
     <AboutModalHost />
 
-    <ShortcutsSheet isOpen={app.isShortcutsOpen} onClose={app.closeShortcuts} />
+    <ShortcutsModal isOpen={app.isShortcutsOpen} onClose={app.closeShortcuts} />
 
     <ProjectsModal
       isOpen={app.isProjectsOpen}

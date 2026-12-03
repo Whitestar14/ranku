@@ -5,21 +5,18 @@ import { TileSelectionRing } from "@tile/TileSelectionRing";
 import type { useTile } from "@tile/useTile";
 import { dropTint } from "@/core/board";
 
-/** Everything a poster needs to draw itself: the grid tile, tier item and list
- *  row all hand the same interaction hook's result to these layers. */
+/** Per-tile schema of the board. */
 export type PosterInteraction = ReturnType<typeof useTile>;
 
-/** The artwork only needs its own slice of the interaction state, so a memoised
- *  poster can supply it from plain values. */
+/** Interaction state slice the image needs.  */
 type PosterImageState = Pick<
   PosterInteraction,
   "hasImage" | "imageRef" | "panHandlers" | "canPan" | "imageStyle"
 >;
 
-/** The "…" button only reads these two. */
+/** Popover menu slice. */
 type PosterMenuState = Pick<PosterInteraction, "isMenuOpen" | "openMenu">;
 
-/** The artwork, with a slot for whatever an empty position shows. */
 export const PosterImage: React.FC<{
   tile: PosterImageState;
   src: string;
@@ -48,7 +45,6 @@ export const PosterImage: React.FC<{
   );
 };
 
-/** The "…" affordance every poster shares, in the corner of its artwork. */
 export const PosterMenuButton: React.FC<{
   tile: PosterMenuState;
   label: string;
