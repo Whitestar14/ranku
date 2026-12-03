@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { RotateCcw, Database, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { PixelWordmark } from "@/components/app/PixelWordmark";
+import { PixelWordmark } from "@/components/pixel/PixelWordmark";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { logError } from "@/utils/log";
 

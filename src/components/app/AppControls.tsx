@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useShallow } from "zustand/react/shallow";
 import { ChevronDown } from "lucide-react";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
-import { StatusIsland } from "@/components/StatusIsland";
+import { StatusIsland } from "@/components/app/StatusIsland";
 import { Button } from "@/components/ui/Button";
 import { motion as motionPreset, layoutMotion } from "@/lib/motion";
 import { useActivityState } from "@/state/activityState";

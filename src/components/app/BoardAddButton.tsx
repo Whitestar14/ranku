@@ -4,10 +4,9 @@ import { useStore } from "@/store/useStore";
 import { Rank } from "@/types";
 
 export const BoardAddButton: React.FC<{
-  onClick?: () => void;
   activeRank?: Rank;
   className?: string;
-}> = ({ onClick, className = "", activeRank }) => {
+}> = ({ className = "", activeRank }) => {
   const addRow = React.useCallback(() => {
     const state = useStore.getState();
     const rank = state.ranks[state.activeRankId];
@@ -36,18 +35,15 @@ export const BoardAddButton: React.FC<{
       <button
         type="button"
         data-export-hide=""
-        onClick={onClick ?? addRow}
+        onClick={addRow}
         aria-label={label}
         title={label}
-        className={`grid size-6 shrink-0 place-items-center rounded-full border bg-surface-secondary text-muted
+        className={`grid size-6 shrink-0 place-items-center rounded-full
+          border border-border bg-surface-secondary text-muted
                transition-[color,border-color,background-color,transform] duration-150
-               touch-target
+               mt-2 touch-target
                hover:border-primary/50 hover:bg-hover hover:text-primary
                active:scale-95 focus-visible:focus-ring ${className}`}
-        style={{
-          // only grid view column 'add' button defines a onClick callback. spaghetti but it works
-          margin: activeRank?.type && onClick === undefined ? "4px" : "",
-        }}
       >
         <Plus size={18} strokeWidth={2.2} />
       </button>

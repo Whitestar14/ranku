@@ -2,7 +2,7 @@ import React from "react";
 import { Modal } from "./ui/Modal";
 import { SettingButtonGroup, SettingRow } from "./ui/SettingCard";
 import { ExternalLink } from "lucide-react";
-import { PixelWordmark } from "./app/PixelWordmark";
+import { PixelWordmark } from "./pixel/PixelWordmark";
 import { BRAND_PALETTE, APP_VERSION } from "@/constants/brand";
 
 interface AboutModalProps {

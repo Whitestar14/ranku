@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { GridView } from "@grid/GridView";
 import { ListView } from "@list/ListView";
 import { TierListView } from "@tiers/TierListView";
-import { PixelWordmark } from "@app/PixelWordmark";
+import { PixelWordmark } from "@/components/pixel/PixelWordmark";
 import { resolveBoardStyle } from "@/core/board";
 import type { Rank } from "@/types";
 import { motion as motionPreset } from "@/lib/motion";

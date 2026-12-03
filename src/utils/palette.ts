@@ -1,7 +1,6 @@
 import type { BoardBackground } from "@/types";
 
-
-/** Perceived brightness of `#rrggbb`, 0–255. */
+/** Perceived brightness of `#rrggbb`. */
 const luminance = (hex: string): number => {
   const h = hex.replace("#", "");
   const r = parseInt(h.slice(0, 2), 16) || 0;
@@ -10,10 +9,6 @@ const luminance = (hex: string): number => {
   return (r * 299 + g * 587 + b * 114) / 1000;
 };
 
-/**
- * Whether a swatch reads as light. Higher than `getContrastColor`'s threshold:
- * a checkmark sits on the colour and needs more headroom than text.
- */
 export const isLightColor = (hex: string): boolean => luminance(hex) > 160;
 
 export const isDarkColor = (hex: string): boolean => luminance(hex) < 128;
@@ -29,8 +24,7 @@ export const accentForeground = (hex: string | undefined) => {
 export const autoBoardBackground = (isDark: boolean): string =>
   isDark ? "#1c1c1e" : "#ffffff";
 
-
-/** The ink and shade a board paints its own chrome with. */
+/** Ink and shade boards paint sheets with. */
 export interface BoardInk {
   "--board-ink": string;
   "--board-muted": string;
