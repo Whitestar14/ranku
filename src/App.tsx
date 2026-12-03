@@ -86,7 +86,7 @@ const AppContent: React.FC = () => {
         <>
           {/* `app-viewport` is 100vh (& 100dvh fallback) so the boards clamp to the available width */}
           <div className="app-viewport flex flex-col overflow-hidden">
-            <HolidayTrim />
+            <HolidayTrim isDark={theme?.isDark} />
 
             <AppControls
               projectName={activeRank.title}
@@ -122,10 +122,9 @@ const AppContent: React.FC = () => {
                     app.interactionState && app.setInteractionState(null)
                   }
                 >
-                  {/* Scroll-linked depth on the scroller timeline */}
-                  <div
-                    className={`${SHEET_WIDTH[activeRank.type]} board-scroll`}
-                  >
+                  {/* TODO: the scroll-linked depth on the scroller timeline (css class `.board-scroll`) kept messing up
+                   with dnd-kit's cached delta calculations on large boards. removed now, will reintroduce when fixed later */}
+                  <div className={`${SHEET_WIDTH[activeRank.type]}`}>
                     <div
                       ref={app.gridRef}
                       className={`relative ${SHEET_WIDTH[activeRank.type]} transition-[background-color,padding] duration-200 ease-standard ${containerPaddingClass}`}
