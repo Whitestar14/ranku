@@ -305,10 +305,11 @@ const captionPositionItem: SettingItem = {
   },
 };
 
-/** A grid's gutter. A List's own gutter is the row gap below it. */
+/** Gutters */
+
 const gapItem: SettingItem = {
   id: "gap",
-  label: "Gap",
+  label: "Gutter",
   for: ["ranking"],
   control: {
     kind: "slider",
@@ -322,10 +323,9 @@ const gapItem: SettingItem = {
   },
 };
 
-/** The same field, named for what it separates on a ranked List. */
 const rowGapItem: SettingItem = {
   id: "row-gap",
-  label: "Row Gap",
+  label: "Gutter",
   for: ["list"],
   control: {
     kind: "slider",
@@ -339,10 +339,9 @@ const rowGapItem: SettingItem = {
   },
 };
 
-/** Tier list image spacing.  */
 const tierGapItem: SettingItem = {
   id: "tier-gap",
-  label: "Image Spacing",
+  label: "Gutter",
   for: ["tierlist"],
   control: {
     kind: "segmented",
@@ -373,9 +372,7 @@ const bordersItem: SettingItem = {
   },
 };
 
-/** Dimensions, Appearance, then Decorations. A grid always shows artwork, so
- *  its ratio and radius are plain rows; a List may hide it, so they live under
- *  the Images switch. */
+/** Dimensions, Appearance, then Decorations. */
 export const SETTING_GROUPS: SettingGroup[] = [
   {
     id: "dimensions",
@@ -464,8 +461,6 @@ export const SETTING_GROUPS: SettingGroup[] = [
         },
       },
       {
-        /* A List row can be a slim band; a tier band has to hold a poster, so
-           the two share a name and a field but not a range. */
         id: "tier-row-size",
         label: "Row Size",
         for: ["tierlist"],

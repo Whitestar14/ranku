@@ -295,7 +295,8 @@ export const createBlankRank = (
       type: "list",
       cells: blankCells(LIST_START_LENGTH),
       rowHeight: DEFAULT_LIST_ROW_HEIGHT,
-      imagePadding: true,
+      aspectRatio: "16:9",
+      imagePadding: false,
       imageRadius: 0,
       imageGap: 0,
       borderless: false,
@@ -322,8 +323,7 @@ export const createBlankRank = (
 };
 
 /**
- * A blank project wearing the current one's shape and appearance: same board
- * type, same grid, same tiers, same sizes — no artwork.
+ * creates a blank project with the same schema and appearance as the current one
  */
 export const createRankLike = (source: Rank): Rank => {
   const now = Date.now();
@@ -359,7 +359,7 @@ export const createRankLike = (source: Rank): Rank => {
 const withoutPicture = (background: BoardBackground): BoardBackground =>
   background.kind === "image" ? { kind: "auto" } : background;
 
-/** "My Ranking" -> "My Ranking 2"; never returns the source title itself. */
+/** increase the index of the next blank title. */
 const nextUntitled = (title: string): string => {
   const match = /^(.*?)\s+(\d+)$/.exec(title.trim());
   if (match) return `${match[1]} ${Number(match[2]) + 1}`;
@@ -445,7 +445,10 @@ const coerceTiers = (value: unknown): TierRow[] => {
         return {
           id: typeof row.id === "string" ? row.id : createId("tier"),
           label: typeof row.label === "string" ? row.label : "?",
-          color: normalizeTierColor(row.color),
+          color:
+            typeof row.color === "string"
+              ? normalizeTierColor(row.color)
+              : "#885757",
           items: coerceCells(row.items),
         };
       })
@@ -462,9 +465,7 @@ const coerceGrid = (value: unknown): GridConfig => {
 };
 
 /**
- * Reads a project from a backup. The shape must already be this schema's: a
- * rank that is missing the fields its own `type` promises is refused outright,
- * because a half-read board is worse than a skipped one.
+ * Reads a project from a backup.
  */
 export const coerceRank = (candidate: unknown): Rank | null => {
   if (!candidate || typeof candidate !== "object") return null;
@@ -480,8 +481,6 @@ export const coerceRank = (candidate: unknown): Rank | null => {
     return null;
   if (rank.type === "tierlist" && !Array.isArray(rank.tiers)) return null;
   if (rank.type !== "tierlist" && !Array.isArray(rank.cells)) return null;
-  /* A ranking board carries its own grid; without one it is some other
-     schema's idea of a project. */
   if (rank.type === "ranking" && (!rank.grid || typeof rank.grid !== "object"))
     return null;
 

@@ -24,7 +24,7 @@ export const TIER_ROW_HEIGHT_MIN = 100;
 export const TIER_ROW_HEIGHT_MAX = 220;
 export const LIST_ROW_HEIGHT_MIN = 48;
 export const LIST_ROW_HEIGHT_MAX = 160;
-export const DEFAULT_LIST_ROW_HEIGHT = 80;
+export const DEFAULT_LIST_ROW_HEIGHT = 48;
 /** How much room a List row gives its artwork by default, in px. */
 export const LIST_IMAGE_PADDING = 8;
 /** The corner an artwork may be given, and the gutter it may be given. */
