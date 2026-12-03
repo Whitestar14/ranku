@@ -15,6 +15,7 @@ import { useStore } from "@/store/useStore";
 import { useAppController } from "@/hooks/useAppController";
 import { useProjectDeletion } from "@/hooks/useProjectDeletion";
 import { useScrolledPast } from "@/hooks/useScrolledPast";
+import { BoardAddButton } from "./components/app/BoardAddButton";
 
 const LibraryDock = React.lazy(() =>
   import("@library/LibraryDock").then((mod) => ({ default: mod.LibraryDock })),
@@ -159,6 +160,7 @@ const AppContent: React.FC = () => {
                       <BoardWatermark activeRank={activeRank} />
                     </div>
                   </div>
+                  <BoardAddButton activeRank={activeRank} />
                 </main>
 
                 {dockReady && (

@@ -72,13 +72,12 @@ export const PosterMenuButton: React.FC<{
   </button>
 );
 
-/** Hover/drop tint, the landing pulse and the selection ring. */
 export const PosterDropFeedback: React.FC<{
   tile: PosterInteraction;
   radius?: number;
 }> = ({ tile, radius = 0 }) => (
   <>
-    {(tile.isOver || tile.isFileDragOver) && (
+    {tile.isFileDragOver && (
       <span
         aria-hidden
         className="absolute inset-0 z-20 pointer-events-none"

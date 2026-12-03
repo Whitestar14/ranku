@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { GlobalState } from "@/types";
 
 /** An opt-in extra carried by a confirmation, e.g. purging the library. */
 export interface ConfirmToggle {
@@ -21,6 +22,7 @@ interface ModalState {
   isSettingsOpen: boolean;
   isAboutOpen: boolean;
   confirm: ConfirmRequest;
+  pendingImport: GlobalState | null;
 
   openExport: () => void;
   closeExport: () => void;
@@ -36,6 +38,7 @@ interface ModalState {
     toggle?: ConfirmToggle,
   ) => void;
   closeConfirm: () => void;
+  setPendingImport: (state: GlobalState | null) => void;
 }
 
 const emptyConfirm: ConfirmRequest = {
@@ -50,6 +53,7 @@ export const useModalState = create<ModalState>((set) => ({
   isSettingsOpen: false,
   isAboutOpen: false,
   confirm: emptyConfirm,
+  pendingImport: null,
 
   openExport: () => set({ isExportOpen: true }),
   closeExport: () => set({ isExportOpen: false }),
@@ -72,4 +76,5 @@ export const useModalState = create<ModalState>((set) => ({
       },
     }),
   closeConfirm: () => set({ confirm: emptyConfirm }),
+  setPendingImport: (state) => set({ pendingImport: state }),
 }));

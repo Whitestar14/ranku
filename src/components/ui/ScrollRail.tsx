@@ -71,6 +71,25 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
     return () => stops.forEach((stop) => stop());
   }, [measure, childCount]);
 
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const onWheel = (event: WheelEvent) => {
+      /* Zoom, and a trackpad's own horizontal gesture, already work. */
+      if (event.ctrlKey) return;
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+
+      const unit =
+        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientWidth : 1;
+      const before = el.scrollLeft;
+      el.scrollLeft = before + event.deltaY * unit;
+      if (el.scrollLeft !== before) event.preventDefault();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
   const stops = [
     edges.start ? `transparent 0, #000 ${EDGE_FADE}px` : `#000 0`,
     edges.end
@@ -91,11 +110,11 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
         ref={scrollerRef}
         onScroll={measure}
         className={`w-full overflow-x-auto overflow-y-hidden overscroll-x-contain
-                    scrollbar-none touch-pan-x ${scrollerClassName ?? ""}`}
+                    scrollbar-none touch-pan-x snap-x ${scrollerClassName ?? ""}`}
         style={edgeMask}
       >
         <div
-          className={`flex w-max gap-1 ${trailingSpace} ${
+          className={`flex w-max gap-1 *:snap-start ${trailingSpace} ${
             align === "center" ? "h-full items-center" : "items-start"
           } ${contentClassName ?? ""}`}
         >

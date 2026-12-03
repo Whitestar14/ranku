@@ -1,5 +1,5 @@
 import React from "react";
-import { RotateCcw, X } from "lucide-react";
+import { Minus, X } from "lucide-react";
 import { useDraggable } from "@dnd-kit/core";
 import { useIsDragging } from "@/state/dragState";
 import type { InboxItem } from "@/types";
@@ -62,16 +62,15 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
               ? "ring-3 ring-primary scale-95 opacity-100"
               : isDragging
                 ? "ring-3 ring-accent-green opacity-50 scale-95"
-                : isUsed
-                  ? "ring-3 ring-transparent opacity-55"
-                  : "ring-3 ring-transparent",
+                : "ring-3 ring-transparent",
           isDragging && !isSelected && !isPlacing && "opacity-50 scale-95",
           /* Siblings keep still while anything is being dragged over them. */
           !draggingAny &&
             !isDragging &&
             !isSelected &&
             !isPlacing &&
-            (isUsed ? "hover:opacity-85" : MEDIA_CARD_HOVER),
+            !isUsed &&
+            MEDIA_CARD_HOVER,
         )}
       >
         <AppImage
@@ -80,43 +79,42 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
           loading="lazy"
           decoding="async"
           className={`w-full h-full object-cover pointer-events-none bg-surface-secondary ${
-            isUsed ? "grayscale" : ""
+            isUsed
+              ? "grayscale opacity-55 transition-opacity duration-150 group-hover:opacity-80"
+              : ""
           }`}
         />
 
-        {isUsed && (
-          <div className="absolute inset-x-0 bottom-0 p-1.5 flex justify-center animate-in fade-in duration-150">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onRecall(item.imageSrc);
-              }}
-              title="Return to stash (removes it from the board)"
-              className="flex normal items-center w-full justify-center gap-1.5 h-8 px-3 rounded-full
-                       material-thin text-caption-1 font-semibold text-text
-                       hover:bg-hover active:scale-95 transition-[transform,background-color]"
-            >
-              <RotateCcw size={14} strokeWidth={2.6} />
-              Recall
-            </button>
-          </div>
-        )}
-
-        {!isAllView && !isUsed && (
+        {(isUsed || !isAllView) && (
           <button
             type="button"
-            aria-label="Remove from stash"
+            aria-label={isUsed ? "Return to stash" : "Remove from stash"}
+            title={
+              isUsed
+                ? "Return to stash (removes it from the board)"
+                : "Remove from stash"
+            }
             onClick={(e) => {
               e.stopPropagation();
-              onDeleteItem(item);
+              if (isUsed) onRecall(item.imageSrc);
+              else onDeleteItem(item);
             }}
-            className="absolute top-1.5 right-1.5 grid place-items-center size-6
-                     material-thin squircle text-text hover:text-destructive
-                     z-10 opacity-60 hover:opacity-100
-                     focus-visible:opacity-100 touch-target rounded-tile"
+            className={cn(
+              "absolute top-1.5 right-1.5 grid place-items-center size-6",
+              "material-thin squircle text-text z-10 opacity-60 hover:opacity-100",
+              /* `bg-none` drops the material's grain wash so the hover is the
+                 accent colour itself, not a tint of it. */
+              "hover:bg-destructive hover:bg-none hover:text-white",
+              "focus-visible:opacity-100",
+              "touch-target rounded-tile",
+              "transition-[opacity,background-color,color] duration-150",
+            )}
           >
-            <X size={13} strokeWidth={2.6} />
+            {isUsed ? (
+              <Minus size={13} strokeWidth={3} />
+            ) : (
+              <X size={13} strokeWidth={2.6} />
+            )}
           </button>
         )}
       </div>

@@ -1,13 +1,12 @@
 import React, { useCallback } from "react";
-import { useDraggable, useDroppable } from "@dnd-kit/core";
+import { useDraggable } from "@dnd-kit/core";
 import { CellData } from "@/types";
-import { PopoverMenu } from "@ui/PopoverMenu";
-import { UrlInputModal } from "@ui/UrlInputModal";
 import { useCellInteraction } from "@/hooks/useCellInteraction";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import { widthForHeight } from "@/utils/ui";
 import { useTile } from "@tile/useTile";
+import { CellOverlays } from "@tile/CellOverlays";
 import { DEFAULT_TIER_ROW_HEIGHT, selectActiveBoard } from "@/core/board";
 import {
   PosterDropFeedback,
@@ -40,6 +39,7 @@ export const TierItem = React.memo(function TierItem({
     index: idx,
     item,
     rowId,
+    cellId: `tier-drop-${rowId}-${item.id}`,
     aspectRatio,
     update: (patch) => handleUpdateTierItem(rowId, item.id, patch),
     setImage: (src) => handleUpdateTierItem(rowId, item.id, { imageSrc: src }),
@@ -83,6 +83,7 @@ export const TierItem = React.memo(function TierItem({
       {...listeners}
       role="button"
       tabIndex={0}
+      data-tier-item={`${rowId}-${item.id}`}
       aria-label={`Tier item, position ${idx + 1}`}
       onClick={tile.activate}
       /* The focus ring is drawn inside the poster: a tier sheet clips its rows,
@@ -129,33 +130,15 @@ export const TierItem = React.memo(function TierItem({
         )}
       </div>
 
-      <PopoverMenu
-        isOpen={tile.isMenuOpen}
-        onClose={tile.closeMenu}
-        actions={tile.actions}
-        triggerPoint={tile.anchor}
-      />
-
-      <input
-        ref={tile.fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={tile.handleFileChange}
-      />
-
-      <UrlInputModal
-        isOpen={tile.isUrlModalOpen}
-        onClose={tile.closeUrlModal}
-        onSubmit={tile.submitUrl}
-      />
+      <CellOverlays tile={tile} />
     </div>
   );
 });
 
 /**
- * The droppable lane a tier row's items sit in. Dropping anywhere in the lane
- * appends to that tier (`index: -1`).
+ * The lane a tier row's items sit in. Dropping in the lane but not on an item
+ * appends to that tier (`index: -1`); the sheet resolves which one from the
+ * lane's box, so the lane registers no droppable of its own.
  */
 export const TierRail: React.FC<{
   rowId: string;
@@ -164,10 +147,6 @@ export const TierRail: React.FC<{
   children: React.ReactNode;
   justify?: "left" | "center" | "right";
 }> = ({ rowId, height, gap, children, justify }) => {
-  const { isOver, setNodeRef } = useDroppable({
-    id: `tier-row-body-${rowId}`,
-    data: { type: "tier-cell", rowId, index: -1 },
-  });
   const isPlacing = useStore((s) => s.placement !== null);
 
   const { handleInteraction } = useCellInteraction({
@@ -185,7 +164,7 @@ export const TierRail: React.FC<{
 
   return (
     <div
-      ref={setNodeRef}
+      data-tier-lane={rowId}
       onClick={(e) =>
         handleInteraction(e.clientX, e.clientY, e.target as HTMLElement)
       }
@@ -196,11 +175,9 @@ export const TierRail: React.FC<{
         gap,
         padding: gap,
         minHeight: height + gap * 2,
-        backgroundColor: isOver
-          ? "color-mix(in srgb, var(--color-primary) 10%, transparent)"
-          : isPlacing
-            ? "color-mix(in srgb, var(--color-primary) 4%, transparent)"
-            : undefined,
+        backgroundColor: isPlacing
+          ? "color-mix(in srgb, var(--color-primary) 4%, transparent)"
+          : undefined,
         transition:
           "gap 240ms var(--ease-emphasized), padding 240ms var(--ease-emphasized), min-height 240ms var(--ease-emphasized), background-color 150ms var(--ease-standard)",
       }}

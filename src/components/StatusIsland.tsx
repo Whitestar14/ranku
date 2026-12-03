@@ -21,8 +21,6 @@ const usePrefersReducedMotion = () => {
   return reduced;
 };
 
-const SUCCESS_COLOR = "var(--color-accent-green, #30d158)";
-
 export const StatusIsland: React.FC<{
   onCreateProject: () => void;
   canCreate?: boolean;
@@ -64,9 +62,9 @@ export const StatusIsland: React.FC<{
                 className="absolute inset-0 rounded-full"
                 style={{
                   background: `radial-gradient(circle at 50% 50%,
-                    ${SUCCESS_COLOR} 0%,
-                    color-mix(in srgb, ${SUCCESS_COLOR} 45%, transparent) 34%,
-                    color-mix(in srgb, ${SUCCESS_COLOR} 12%, transparent) 58%,
+                    var(--color-accent-green) 0%,
+                    color-mix(in srgb, var(--color-accent-green) 45%, transparent) 34%,
+                    color-mix(in srgb, var(--color-accent-green) 12%, transparent) 58%,
                     transparent 76%)`,
                 }}
                 initial={{ opacity: 0, scale: 0.35 }}
@@ -84,7 +82,9 @@ export const StatusIsland: React.FC<{
               initial={{ opacity: 0 }}
               animate={{ opacity: [0, 0.85, 0] }}
               transition={{ duration: 1.05, ease: "easeOut" }}
-              style={{ boxShadow: `inset 0 0 0 1.5px ${SUCCESS_COLOR}` }}
+              style={{
+                boxShadow: `inset 0 0 0 1.5px var(--color-accent-green)`,
+              }}
             />
           </span>
         )}
@@ -124,7 +124,7 @@ export const StatusIsland: React.FC<{
               {busy ? (
                 <ProgressRing progress={progress} />
               ) : (
-                <span style={{ color: SUCCESS_COLOR }}>
+                <span className="text-accent-green">
                   <PixelIcon name="check" size={18} />
                 </span>
               )}

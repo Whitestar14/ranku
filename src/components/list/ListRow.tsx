@@ -13,7 +13,6 @@ import {
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { PixelText } from "@/components/pixel/PixelText";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
-import { UrlInputModal } from "@/components/ui/UrlInputModal";
 import { PosterImage, PosterMenuButton } from "@/components/poster/PosterArt";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
@@ -21,6 +20,7 @@ import type { CellData } from "@/types";
 import { dropTint, selectActiveBoard } from "@/core/board";
 import { aspectToCss, ratioValue } from "@/utils/ui";
 import { useTile } from "@tile/useTile";
+import { CellOverlays } from "@tile/CellOverlays";
 import { TileSelectionRing } from "@tile/TileSelectionRing";
 import { ScorePopover } from "@/components/list/ScorePopover";
 import {
@@ -53,9 +53,9 @@ export const ListRow = React.memo(function ListRow({
     item: data,
     isRow: true,
     draggableWhenEmpty: true,
-    /* useSortable already registers this row's droppable; a second one breaks the drop. */
-    ownDroppable: true,
-    dropId: data?.id || `cell-${index}`,
+    /* useSortable registers this row as both its draggable and its droppable, so
+       the id a drop reports is this one — the hook keys its landing pulse on it. */
+    cellId: data?.id || `cell-${index}`,
     /* The panel is drawn at this ratio, so the crop overlay opens on the same
        frame the row shows. */
     aspectRatio: board?.aspectRatio ?? "3:4",
@@ -77,12 +77,30 @@ export const ListRow = React.memo(function ListRow({
     isDragging,
     isOver,
   } = useSortable({
-    /* A sortable row is both its own draggable and droppable, so this id is
-       also the id a drop reports — the hook keys its landing pulse on it. */
-    id: tile.dropId,
+    id: tile.cellId,
     data: tile.dragData,
     disabled: tile.dragDisabled,
   });
+
+  /* A mouse drag that begins on the row's name is a text selection, not a
+     reorder: rows are dragged by their grip, their artwork or empty space. */
+  const dragListeners = React.useMemo(() => {
+    const activate = listeners?.onPointerDown as
+      | ((event: React.PointerEvent) => void)
+      | undefined;
+    return {
+      ...listeners,
+      onPointerDown: (event: React.PointerEvent) => {
+        if (
+          event.pointerType === "mouse" &&
+          (event.target as HTMLElement).closest("[data-row-text]")
+        ) {
+          return;
+        }
+        activate?.(event);
+      },
+    };
+  }, [listeners]);
 
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState(data?.textLabel || "");
@@ -204,7 +222,7 @@ export const ListRow = React.memo(function ListRow({
     <div
       ref={setRowRefs}
       {...attributes}
-      {...listeners}
+      {...dragListeners}
       style={
         {
           transform: isDragging ? undefined : CSS.Transform.toString(transform),
@@ -228,8 +246,8 @@ export const ListRow = React.memo(function ListRow({
       }${isRated ? `, scored ${rating} out of 10` : ""}`}
       onClick={(e) => {
         tile.activate(e);
-        /* Row names are content, not a decoration: they are always shown. */
-        selectRowTitle();
+        const selection = window.getSelection();
+        if (!selection || selection.isCollapsed) selectRowTitle();
       }}
       onContextMenu={openRowMenu}
       onDoubleClick={tile.handleDoubleClick}
@@ -296,7 +314,10 @@ export const ListRow = React.memo(function ListRow({
           board.showNumbers ? "pl-0.5" : "pl-3.5"
         }`}
       >
-        <div className="flex min-w-0 flex-1 flex-col justify-center">
+        <div
+          data-row-text
+          className="flex min-w-0 flex-1 flex-col justify-center"
+        >
           {isEditingTitle ? (
             /* The name keeps its box while it is edited and the field is laid
                  over it, so the row does not jump when the editor opens. */
@@ -356,13 +377,21 @@ export const ListRow = React.memo(function ListRow({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
+                const selection = window.getSelection();
+                if (
+                  selection &&
+                  !selection.isCollapsed &&
+                  titleButtonRef.current?.contains(selection.anchorNode)
+                ) {
+                  return;
+                }
                 setDraftTitle(data.textLabel || "");
                 setIsEditingTitle(true);
               }}
               onDoubleClick={(e) => e.stopPropagation()}
               onPointerDown={(e) => e.stopPropagation()}
               aria-label={`Edit title for row ${index + 1}`}
-              className="w-full bg-transparent text-left text-callout font-semibold
+              className="w-full selectable bg-transparent text-left text-callout font-semibold
                            leading-snug text-(--board-ink) transition-colors hover:text-primary"
               style={{
                 display: "-webkit-box",
@@ -540,20 +569,7 @@ export const ListRow = React.memo(function ListRow({
         />
       )}
 
-      <input
-        ref={tile.fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={tile.handleFileChange}
-      />
-
-      <PopoverMenu
-        isOpen={tile.isMenuOpen}
-        onClose={tile.closeMenu}
-        actions={tile.actions}
-        triggerPoint={tile.anchor}
-      />
+      <CellOverlays tile={tile} />
 
       <PopoverMenu
         isOpen={isRowMenuOpen}
@@ -587,12 +603,6 @@ export const ListRow = React.memo(function ListRow({
             onClick: deleteRow,
           },
         ]}
-      />
-
-      <UrlInputModal
-        isOpen={tile.isUrlModalOpen}
-        onClose={tile.closeUrlModal}
-        onSubmit={tile.submitUrl}
       />
     </div>
   );

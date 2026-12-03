@@ -8,17 +8,15 @@ import { ShortcutsSheet } from "@/components/ShortcutsSheet";
 import { ProjectsModal } from "@/components/ProjectsModal";
 import { CropOverlay } from "@/components/CropOverlay";
 import { ImageInfoHost } from "@app/ImageInfoHost";
+import { ImportChoiceModal } from "@/components/ImportChoiceModal";
 import { useModalState } from "@/state/modalState";
+import { useToast } from "@/context/ToastContext";
+import { isUntouchedWorkspace } from "@/utils/storeUtils";
 import { useStore } from "@/store/useStore";
 import type { Rank } from "@/types";
 import type { useAppController } from "@/hooks/useAppController";
 import type { ImageFormat } from "@/utils/imageUtils";
 
-/*
- * Every app-level dialog lives behind one component, so `App` composes screens
- * instead of wiring eight sheets. Each host keeps its own subscription, so
- * opening a dialog still re-renders only that host.
- */
 export const ExportModalHost: React.FC<{
   onExportImage: (
     format: ImageFormat,
@@ -70,6 +68,35 @@ export const AboutModalHost: React.FC = () => {
   return <AboutModal isOpen={isOpen} onClose={close} />;
 };
 
+export const ImportChoiceModalHost: React.FC = () => {
+  const pending = useModalState((s) => s.pendingImport);
+  const setPending = useModalState((s) => s.setPendingImport);
+  const isUntouched = useStore(isUntouchedWorkspace);
+  const addToast = useToast();
+
+  const apply = (mode: "merge" | "overwrite") => {
+    const imported = pending
+      ? useStore.getState().importState(pending, mode)
+      : false;
+    setPending(null);
+    addToast(
+      imported ? "success" : "error",
+      imported
+        ? "Data restored successfully!"
+        : "No projects in that backup could be read.",
+    );
+  };
+
+  return (
+    <ImportChoiceModal
+      isOpen={!!pending}
+      isUntouchedWorkspace={isUntouched}
+      onClose={() => setPending(null)}
+      onSelect={apply}
+    />
+  );
+};
+
 export const AppModals: React.FC<{
   app: ReturnType<typeof useAppController>;
   ranks: Rank[];
@@ -81,6 +108,7 @@ export const AppModals: React.FC<{
       onCopyImage={app.copyImage}
     />
     <ConfirmModalHost />
+    <ImportChoiceModalHost />
     <SettingsModal />
     <AboutModalHost />
 

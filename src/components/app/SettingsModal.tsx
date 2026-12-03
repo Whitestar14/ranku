@@ -27,11 +27,9 @@ import {
   exportStateToRanku,
 } from "@/utils/storage";
 import { decodeRanku } from "@/utils/rankuFile";
-import { isUntouchedWorkspace } from "@/utils/storeUtils";
 import { SettingRow } from "@/components/ui/SettingCard";
 import { SettingsSection } from "@/components/ui/SettingsSection";
 import { KeyCaps } from "@/components/ui/KeyCap";
-import { ImportChoiceModal } from "@/components/ImportChoiceModal";
 import { useToast } from "@/context/ToastContext";
 import { runActivity } from "@/state/activityState";
 import { useCanHover } from "@/hooks/useCanHover";
@@ -115,12 +113,8 @@ export const SettingsDockPanel: React.FC<{
   const systemReduce = useSystemReduceTransparency();
   const glassEnabled = resolveGlassEnabled(glassEffects, systemReduce);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isChoiceModalOpen, setIsChoiceModalOpen] = React.useState(false);
-  const [pendingState, setPendingState] = React.useState<GlobalState | null>(
-    null,
-  );
   const addToast = useToast();
-  const isUntouched = useStore(isUntouchedWorkspace);
+  const setPendingImport = useModalState((s) => s.setPendingImport);
 
   /* ---------- Data actions ---------- */
 
@@ -153,8 +147,7 @@ export const SettingsDockPanel: React.FC<{
         );
         return;
       }
-      setPendingState(json as GlobalState);
-      setIsChoiceModalOpen(true);
+      setPendingImport(json as GlobalState);
     } else {
       addToast("error", "Invalid backup. Choose a Ranku backup file.");
     }
@@ -318,27 +311,6 @@ export const SettingsDockPanel: React.FC<{
           if (e.target.files && e.target.files[0]) {
             void handleImportBackup(e.target.files[0]);
             e.target.value = "";
-          }
-        }}
-      />
-
-      <ImportChoiceModal
-        isOpen={isChoiceModalOpen}
-        isUntouchedWorkspace={isUntouched}
-        onClose={() => setIsChoiceModalOpen(false)}
-        onSelect={(mode) => {
-          if (pendingState) {
-            const imported = useStore
-              .getState()
-              .importState(pendingState, mode);
-            setIsChoiceModalOpen(false);
-            setPendingState(null);
-            addToast(
-              imported ? "success" : "error",
-              imported
-                ? "Data restored successfully!"
-                : "No projects in that backup could be read.",
-            );
           }
         }}
       />

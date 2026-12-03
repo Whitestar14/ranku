@@ -59,7 +59,7 @@
   }
 
   .drop-land {
-    animation: drop-land 460ms var(--ease-emphasized) forwards;
+    animation: drop-land 380ms var(--ease-standard) forwards;
   }
 
   .dock-drop-hot {

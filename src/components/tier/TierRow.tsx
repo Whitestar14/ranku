@@ -1,6 +1,6 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { motion } from "motion/react";
-import { useDraggable, useDroppable } from "@dnd-kit/core";
+import { useDraggable } from "@dnd-kit/core";
 import {
   GripVertical,
   MoreHorizontal,
@@ -70,14 +70,8 @@ export const TierRow = React.memo(function TierRow({
   const [draftLabel, setDraftLabel] = useState(row.label);
   const [draftColor, setDraftColor] = useState(row.color);
 
-  const labelRef = useRef<HTMLButtonElement>(null);
   const textColor = getContrastColor(row.color);
   const isPlacing = useStore((s) => s.placement !== null);
-
-  const { setNodeRef: setDroppableRef, isOver } = useDroppable({
-    id: `tier-row-drop-${row.id}`,
-    data: { type: "tier-row", index },
-  });
 
   const {
     setNodeRef: setDraggableRef,
@@ -94,16 +88,6 @@ export const TierRow = React.memo(function TierRow({
       textColor,
     },
   });
-
-  const setLabelRefs = useCallback(
-    (node: HTMLButtonElement | null) => {
-      (labelRef as React.MutableRefObject<HTMLButtonElement | null>).current =
-        node;
-      setDroppableRef(node);
-      setDraggableRef(node);
-    },
-    [setDroppableRef, setDraggableRef],
-  );
 
   const openMenu = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
@@ -140,8 +124,9 @@ export const TierRow = React.memo(function TierRow({
       }
     >
       <button
-        ref={setLabelRefs}
+        ref={setDraggableRef}
         type="button"
+        data-tier-label={row.id}
         {...attributes}
         {...listeners}
         onClick={(e) => {
@@ -179,14 +164,6 @@ export const TierRow = React.memo(function TierRow({
           opacity: isDragging ? 0.4 : 1,
         }}
       >
-        {isOver && (
-          <span
-            aria-hidden
-            className="absolute inset-0 pointer-events-none"
-            style={{ boxShadow: "inset 0 0 0 2px var(--color-primary)" }}
-          />
-        )}
-
         <span
           aria-hidden
           data-export-hide=""

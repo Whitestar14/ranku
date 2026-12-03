@@ -25,7 +25,7 @@ export interface AppState
 
 const initialDefaultState = createDefaultState();
 
-type HistoryState = Pick<GlobalState, "activeRankId" | "ranks" | "inbox">;
+type HistoryState = Pick<GlobalState, "ranks" | "inbox">;
 
 const sameHistory = (
   past?: Partial<HistoryState>,
@@ -33,7 +33,6 @@ const sameHistory = (
 ) =>
   !!past &&
   !!current &&
-  past.activeRankId === current.activeRankId &&
   past.ranks === current.ranks &&
   past.inbox?.collections === current.inbox?.collections;
 
@@ -52,7 +51,7 @@ export const flushHistory = () => {
 };
 
 /** Drops both the committed and the still-queued history entry. */
-const resetHistory = () => {
+export const resetHistory = () => {
   pendingHistory = null;
   useStore.temporal.getState().clear();
 };
@@ -127,7 +126,6 @@ export const useStore = create<AppState>()(
     ),
     {
       partialize: (state) => ({
-        activeRankId: state.activeRankId,
         ranks: state.ranks,
         inbox: state.inbox,
       }),
@@ -182,6 +180,7 @@ export const stepHistory = (direction: "undo" | "redo"): boolean => {
   if (!available.length) return false;
   const before = boardSources();
   const viewing = useStore.getState().inbox.activeCollectionId;
+  const viewingProject = useStore.getState().activeRankId;
 
   if (direction === "undo") temporal.undo();
   else temporal.redo();
@@ -191,10 +190,17 @@ export const stepHistory = (direction: "undo" | "redo"): boolean => {
   const nextViewing = state.inbox.collections.some((c) => c.id === viewing)
     ? viewing
     : (state.inbox.collections[0]?.id ?? "");
-  if (nextViewing !== state.inbox.activeCollectionId) {
+  const nextProject = state.ranks[viewingProject]
+    ? viewingProject
+    : resolveActiveRankId(state.ranks, state.activeRankId);
+  if (
+    nextViewing !== state.inbox.activeCollectionId ||
+    nextProject !== state.activeRankId
+  ) {
     temporal.pause();
     useStore.setState((draft) => {
       draft.inbox.activeCollectionId = nextViewing;
+      draft.activeRankId = nextProject;
     });
     temporal.resume();
   }

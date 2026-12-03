@@ -1,5 +1,5 @@
 import { StateCreator } from "zustand";
-import { AppState } from "../useStore";
+import { AppState, resetHistory } from "../useStore";
 import {
   boardItems,
   checkAndRescueImages,
@@ -217,6 +217,7 @@ export const createGlobalSlice: StateCreator<
         }
       });
     });
+    if (imported) resetHistory();
     return imported;
   },
 

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useDroppable } from "@dnd-kit/core";
 import type { CellData } from "@/types";
 import { usePanZoom } from "@/hooks/usePanZoom";
 import { useCellInteraction } from "@/hooks/useCellInteraction";
@@ -14,10 +13,10 @@ import {
 } from "@/components/ui/imageActions";
 import { readFileAsDataURL } from "@/utils/imageFile";
 import { useToast } from "@/context/ToastContext";
-import { DRAG_TYPE, DROP_TYPE } from "@/constants/drag";
+import { DRAG_TYPE } from "@/constants/drag";
 import { openImageInfo } from "@/state/imageInfoState";
 
-/** How a board tile, list row, or tier item routes a change. */
+/** How a grid tile, list row, or tier item routes a change. */
 export interface TileAdapter {
   index: number;
   item: CellData | undefined;
@@ -26,8 +25,7 @@ export interface TileAdapter {
   rowId?: string;
   isRow?: boolean;
   draggableWhenEmpty?: boolean;
-  dropId?: string;
-  ownDroppable?: boolean;
+  cellId?: string;
   update: (patch: Partial<CellData>) => void;
   setImage: (src: string) => void;
   importFromUrl?: (url: string) => void;
@@ -52,7 +50,6 @@ export function useTile(adapter: TileAdapter) {
     rowId,
     isRow,
     draggableWhenEmpty,
-    ownDroppable,
     update,
     setImage,
     importFromUrl,
@@ -96,15 +93,22 @@ export function useTile(adapter: TileAdapter) {
   /* A selected tile is being adjusted, so its artwork can be dragged to pan.
      The wheel stays with the page, and the placement is written back once the
      gesture settles so a move carries it and a reload keeps it. */
-  const { imageStyle, canPan, didPan, handlePointerDown, handlePointerMove, handlePointerUp, handlePointerCancel } =
-    usePanZoom(parsePlacement(item), panRef, {
-      interactive: isSelected && hasImage,
-      wheel: false,
-      onCommit: ({ zoom, posX, posY }) =>
-        update({
-          crop: { zoom, x: Math.round(posX), y: Math.round(posY) },
-        }),
-    });
+  const {
+    imageStyle,
+    canPan,
+    didPan,
+    handlePointerDown,
+    handlePointerMove,
+    handlePointerUp,
+    handlePointerCancel,
+  } = usePanZoom(parsePlacement(item), panRef, {
+    interactive: isSelected && hasImage,
+    wheel: false,
+    onCommit: ({ zoom, posX, posY }) =>
+      update({
+        crop: { zoom, x: Math.round(posX), y: Math.round(posY) },
+      }),
+  });
 
   const openCrop = useCallback(() => {
     if (!item?.imageSrc) return;
@@ -122,26 +126,16 @@ export function useTile(adapter: TileAdapter) {
     });
   }, [item, aspectRatio, update, openCropSession]);
 
-  const dropId =
-    adapter.dropId ??
-    (rowId ? `tier-drop-${rowId}-${index}` : `cell-drop-${item?.id ?? index}`);
+  const cellId =
+    adapter.cellId ??
+    (rowId
+      ? `tier-drop-${rowId}-${item?.id ?? index}`
+      : `cell-drop-${item?.id ?? index}`);
+  const dropPulse = useDropPulse(cellId);
 
-  const { isOver, setNodeRef: setDroppableRef } = useDroppable({
-    id: dropId,
-    data: rowId
-      ? { type: DROP_TYPE.TIER_CELL, rowId, index }
-      : { type: DROP_TYPE.CELL, index },
-    disabled: ownDroppable,
-  });
-  const dropPulse = useDropPulse(dropId);
-
-  const setNodeRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      (tileRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
-      setDroppableRef(node);
-    },
-    [setDroppableRef],
-  );
+  const setNodeRef = useCallback((node: HTMLDivElement | null) => {
+    (tileRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+  }, []);
 
   const dragId = rowId
     ? `tier-drag-${rowId}-${item?.id}`
@@ -239,7 +233,9 @@ export function useTile(adapter: TileAdapter) {
   /** Enter and Space mean "open this tile's menu" on every board surface. */
   const openMenuFromKeyboard = useCallback(() => {
     const rect = tileRef.current?.getBoundingClientRect();
-    setAnchor(rect ? { x: rect.left + rect.width / 2, y: rect.top + 12 } : null);
+    setAnchor(
+      rect ? { x: rect.left + rect.width / 2, y: rect.top + 12 } : null,
+    );
     setIsMenuOpen(true);
   }, []);
 
@@ -364,13 +360,12 @@ export function useTile(adapter: TileAdapter) {
   return {
     setNodeRef,
     imageRef,
-    dropId,
+    cellId,
     hasImage,
     canPan,
     panHandlers,
 
     isSelected,
-    isOver,
     isFileDragOver,
     isDraggingAny: useIsDragging(),
     dropPulse,

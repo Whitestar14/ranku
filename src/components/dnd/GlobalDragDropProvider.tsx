@@ -14,6 +14,7 @@ import {
   useSensors,
   DragStartEvent,
   DragEndEvent,
+  DragMoveEvent,
   pointerWithin,
   useDndContext,
   type CollisionDetection,
@@ -24,6 +25,7 @@ import { useDragState, DragKind } from "@/state/dragState";
 import { DRAG_TYPE, DROP_TYPE } from "@/constants/drag";
 import { selectActiveRank } from "@/store/selectors";
 import { requestDockExpand } from "@/utils/inboxDrag";
+import { cellAtPoint, useCellDrop } from "@/state/cellDropState";
 import { AppImage } from "@/components/app/AppImage";
 
 const PREVIEW_MAX = 124;
@@ -299,6 +301,8 @@ interface OverPayload {
   type: string;
   index?: number;
   rowId?: string;
+  /** The surface answers for all of its positions; the cache names which one. */
+  cells?: boolean;
 }
 
 interface DropContext {
@@ -462,6 +466,8 @@ const dockFirstCollision: CollisionDetection = (args) => {
 export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
+  const dragOrigin = useRef<{ x: number; y: number } | null>(null);
+
   const mouseSensor = useSensor(MouseSensor, {
     activationConstraint: { distance: 4 },
   });
@@ -488,6 +494,19 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
         id: event.active.id as string,
       });
     }
+
+    dragOrigin.current = pointerOf(event.activatorEvent as Event | null);
+  }, []);
+
+  /* A board surface is one droppable, so the position under the pointer is
+     resolved from the geometry cached at drag start rather than from a droppable
+     per position. */
+  const handleDragMove = useCallback((event: DragMoveEvent) => {
+    const origin = dragOrigin.current;
+    const hit = origin
+      ? cellAtPoint(origin.x + event.delta.x, origin.y + event.delta.y)
+      : null;
+    useCellDrop.getState().setOver(hit ? hit.index : null);
   }, []);
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
@@ -495,17 +514,34 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
     useDragState.getState().endDrag();
 
     const { active, over, delta } = event;
-    if (!over) return;
+    const origin = dragOrigin.current;
+    const activePayload = active.data.current as ActivePayload | undefined;
+    const overPayload = over?.data.current as OverPayload | undefined;
+
+    /* Read before the cache is dropped, so a landing pulse still lands. */
+    const droppedCell =
+      origin && overPayload?.cells
+        ? cellAtPoint(origin.x + delta.x, origin.y + delta.y)
+        : null;
+    dragOrigin.current = null;
+    useCellDrop.getState().release();
+
+    if (!over || !overPayload) return;
 
     if (Math.hypot(delta.x, delta.y) < 8) return;
 
-    const activePayload = active.data.current as ActivePayload | undefined;
-    const overPayload = over.data.current as OverPayload | undefined;
-    const handler = findDropHandler(activePayload?.type, overPayload?.type);
-    if (!activePayload || !overPayload || !handler) return;
+    /* A surface answers with whatever its geometry found there, so the handlers
+       keep seeing a plain `index` — and a tier label reports itself as a row. */
+    const overTarget: OverPayload = overPayload.cells
+      ? { ...overPayload, ...droppedCell?.cell.target }
+      : overPayload;
+    const handler = findDropHandler(activePayload?.type, overTarget.type);
+    if (!activePayload || !handler) return;
 
     if (!handler.silent) {
-      useDragState.getState().setLastDrop(String(over.id));
+      useDragState
+        .getState()
+        .setLastDrop(droppedCell?.cell.pulseId ?? String(over.id));
     }
 
     if (
@@ -517,7 +553,7 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
 
     handler.run({
       active: activePayload,
-      over: overPayload,
+      over: overTarget,
       store: useStore.getState(),
     });
   }, []);
@@ -525,6 +561,8 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
   const handleDragCancel = useCallback(() => {
     useStore.getState().setIsDraggingFromDock(false);
     useDragState.getState().endDrag();
+    dragOrigin.current = null;
+    useCellDrop.getState().release();
   }, []);
 
   return (
@@ -532,6 +570,7 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
       sensors={sensors}
       collisionDetection={dockFirstCollision}
       onDragStart={handleDragStart}
+      onDragMove={handleDragMove}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >

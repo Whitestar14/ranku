@@ -4,20 +4,19 @@ import { PixelText } from "@/components/pixel/PixelText";
 import { useStore } from "@/store/useStore";
 import type { CellData } from "@/types";
 import { DEFAULT_ASPECT, aspectToCss } from "@/utils/ui";
-import { UrlInputModal } from "@/components/ui/UrlInputModal";
-import { PopoverMenu } from "@/components/ui/PopoverMenu";
 import {
   PosterDropFeedback,
   PosterImage,
   PosterMenuButton,
 } from "@/components/poster/PosterArt";
+import { CellOverlays } from "@tile/CellOverlays";
 import type { PosterInteraction } from "@/components/poster/PosterArt";
-import { TileEmptyState } from "./TileEmptyState";
-import { useTile } from "./useTile";
+import { GridEmptyCell } from "./GridEmptyCell";
+import { useTile } from "@tile/useTile";
 import type { BoardStyle } from "@/core/board";
 import { TileCaption } from "@tile/TileCaption";
 
-interface TilePosterProps {
+interface GridTilePosterProps {
   src: string;
   hasImage: boolean;
   imageStyle: PosterInteraction["imageStyle"];
@@ -40,12 +39,7 @@ interface TilePosterProps {
   onCommitCaption: (text: string) => void;
 }
 
-/**
- * The artwork layer. Boundary crossings only flip `isOver`/`dropPulse`, which
- * live in the drop feedback above this, so crossing a tile does not repaint
- * its image, caption or rank number.
- */
-const TilePoster = React.memo(function TilePoster({
+const GridTilePoster = React.memo(function GridTilePoster({
   src,
   hasImage,
   imageStyle,
@@ -66,7 +60,7 @@ const TilePoster = React.memo(function TilePoster({
   onOpenMenu,
   onPlace,
   onCommitCaption,
-}: TilePosterProps) {
+}: GridTilePosterProps) {
   return (
     <div
       className="relative w-full h-full overflow-hidden squircle"
@@ -76,7 +70,7 @@ const TilePoster = React.memo(function TilePoster({
         tile={{ hasImage, imageRef, panHandlers, canPan, imageStyle }}
         src={src}
         fallback={
-          <TileEmptyState
+          <GridEmptyCell
             index={index}
             isDraggingAny={isDraggingAny}
             isPlacementTarget={isPlacing}
@@ -110,7 +104,7 @@ const TilePoster = React.memo(function TilePoster({
   );
 });
 
-interface TileProps {
+interface GridTileProps {
   index: number;
   cell: CellData;
   cols: number;
@@ -122,7 +116,7 @@ interface TileProps {
   onFocusTile: (index: number) => void;
 }
 
-export const Tile = React.memo(function Tile({
+export const GridTile = React.memo(function GridTile({
   index,
   cell,
   cols,
@@ -132,13 +126,14 @@ export const Tile = React.memo(function Tile({
   title,
   isPlacing,
   onFocusTile,
-}: TileProps) {
+}: GridTileProps) {
   const handleUpdateCell = useStore((s) => s.handleUpdateCell);
   const handleItemTransfer = useStore((s) => s.handleItemTransfer);
 
   const tile = useTile({
     index,
     item: cell,
+    cellId: `cell-drop-${cell.id}`,
     aspectRatio: board?.aspectRatio ?? DEFAULT_ASPECT,
     update: (patch) => handleUpdateCell(index, patch),
     setImage: (src) => handleUpdateCell(index, { imageSrc: src }),
@@ -165,7 +160,6 @@ export const Tile = React.memo(function Tile({
     disabled: tile.dragDisabled,
   });
 
-  /* Destructured so the ref callback stays stable; a new one re-attaches each render. */
   const { setNodeRef: setTileNodeRef } = tile;
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => {
@@ -208,7 +202,7 @@ export const Tile = React.memo(function Tile({
           : `Position ${index + 1}, empty`
       }
       data-cell-index={index}
-      className={`tile item-enter group/tile relative select-none outline-none [container-type:inline-size] ${
+      className={`tile item-enter group/tile relative select-none outline-none @container ${
         tile.hasImage ? "touch-none" : ""
       } ${isDragging ? "z-30 opacity-25" : "z-0"}`}
       style={
@@ -233,7 +227,7 @@ export const Tile = React.memo(function Tile({
       onDragLeave={tile.handleFileDragLeave}
       onDrop={tile.handleFileDrop}
     >
-      <TilePoster
+      <GridTilePoster
         src={cell.imageSrc ?? ""}
         hasImage={tile.hasImage}
         imageStyle={tile.imageStyle}
@@ -258,30 +252,7 @@ export const Tile = React.memo(function Tile({
 
       <PosterDropFeedback tile={tile} radius={board.imageRadius} />
 
-      <input
-        ref={tile.fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={tile.handleFileChange}
-      />
-
-      {tile.isMenuOpen && (
-        <PopoverMenu
-          isOpen
-          onClose={tile.closeMenu}
-          actions={tile.actions}
-          triggerPoint={tile.anchor}
-        />
-      )}
-
-      {tile.isUrlModalOpen && (
-        <UrlInputModal
-          isOpen
-          onClose={tile.closeUrlModal}
-          onSubmit={tile.submitUrl}
-        />
-      )}
+      <CellOverlays tile={tile} />
     </div>
   );
 });

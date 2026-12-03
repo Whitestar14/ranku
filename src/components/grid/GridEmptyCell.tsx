@@ -1,17 +1,17 @@
 import React from "react";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 
-interface TileEmptyStateProps {
+interface GridEmptyCellProps {
   index: number;
-  /** True while any card is in flight, which pre-highlights every empty tile. */
+  /** True while any card is in flight, which pre-highlights every empty cell. */
   isDraggingAny: boolean;
   /** An image is being placed; this tap belongs to the cell, not the add menu. */
   isPlacementTarget?: boolean;
   onOpen: (e: React.MouseEvent) => void;
 }
 
-/** The "Add" affordance that fills an empty position. */
-export const TileEmptyState: React.FC<TileEmptyStateProps> = ({
+/** The "Add" affordance that fills an empty grid position. */
+export const GridEmptyCell: React.FC<GridEmptyCellProps> = ({
   index,
   isDraggingAny,
   isPlacementTarget = false,

@@ -1,10 +1,20 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useDroppable } from "@dnd-kit/core";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/store/useStore";
 import { selectCells } from "@/store/selectors";
-import { Tile } from "@tile/Tile";
+import { GridTile } from "./GridTile";
 import { DEFAULT_CELL_WIDTH, selectActiveBoard } from "@/core/board";
-import { BoardAddButton } from "@/components/ui/BoardAddButton";
+import { DROP_TYPE } from "@/constants/drag";
+import { useIsDragging } from "@/state/dragState";
+import { BOARD_DROP_ZONE, useCellDrop } from "@/state/cellDropState";
+import { CellDropOverlay } from "@tile/CellDropOverlay";
 
 export const GridView = React.memo(function GridView() {
   const board = useStore(useShallow(selectActiveBoard));
@@ -13,11 +23,6 @@ export const GridView = React.memo(function GridView() {
     const rank = s.ranks[s.activeRankId];
     return rank && rank.type === "ranking" ? rank.grid.cols : 3;
   });
-  const rows = useStore((s) => {
-    const rank = s.ranks[s.activeRankId];
-    return rank && rank.type === "ranking" ? rank.grid.rows : 1;
-  });
-  const handleGridChange = useStore((s) => s.handleGridChange);
   const title = useStore((s) => s.ranks[s.activeRankId]?.title ?? "");
   const isPlacing = useStore((s) => s.placement !== null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -25,13 +30,39 @@ export const GridView = React.memo(function GridView() {
 
   const count = cells.length;
   const gap = board?.gap ?? 0;
+  const seamless = !!board?.isSeamless;
 
-  const addColumn = useCallback(
-    () => handleGridChange({ rows, cols: cols + 1 }),
-    [handleGridChange, rows, cols],
+  /*
+   * One droppable for the whole board.
+   */
+  const { setNodeRef: setDropNodeRef } = useDroppable({
+    id: BOARD_DROP_ZONE.grid,
+    data: { type: DROP_TYPE.CELL, cells: true },
+  });
+  const setContainerRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      containerRef.current = node;
+      setDropNodeRef(node);
+    },
+    [setDropNodeRef],
   );
 
-  const seamless = !!board?.isSeamless;
+  const isDragging = useIsDragging();
+  const cacheCells = useCellDrop((s) => s.cacheCells);
+  const releaseCells = useCellDrop((s) => s.release);
+
+  useLayoutEffect(() => {
+    if (!isDragging) return;
+    cacheCells(
+      containerRef.current,
+      cells.map((cell, index) => ({
+        selector: `[data-cell-index="${index}"]`,
+        target: { index },
+        pulseId: `cell-drop-${cell.id}`,
+      })),
+    );
+    return releaseCells;
+  }, [isDragging, cells, cacheCells, releaseCells]);
 
   const boardStyle = useMemo<React.CSSProperties>(() => {
     const tile = board?.cellWidth ?? DEFAULT_CELL_WIDTH;
@@ -89,14 +120,14 @@ export const GridView = React.memo(function GridView() {
   return (
     <div className="flex w-full items-center justify-center gap-2">
       <div
-        ref={containerRef}
+        ref={setContainerRef}
         role="grid"
         data-export-board=""
         aria-label={`${title} ranking board`}
         aria-rowcount={Math.ceil(count / cols)}
         aria-colcount={cols}
         onKeyDown={handleKeyDown}
-        className="grid w-full mx-auto"
+        className="grid relative w-full mx-auto"
         style={{
           ...boardStyle,
           borderRadius: seamless ? board.boardRadius : undefined,
@@ -104,7 +135,7 @@ export const GridView = React.memo(function GridView() {
         }}
       >
         {cells.map((cell, index) => (
-          <Tile
+          <GridTile
             key={cell.id}
             cell={cell}
             index={index}
@@ -117,10 +148,8 @@ export const GridView = React.memo(function GridView() {
             onFocusTile={setFocusIndex}
           />
         ))}
-      </div>
 
-      <div className="hidden shrink-0 md:block">
-        <BoardAddButton label="Add column" onClick={addColumn} />
+        <CellDropOverlay radius={board.imageRadius} />
       </div>
     </div>
   );
