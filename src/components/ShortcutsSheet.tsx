@@ -49,6 +49,7 @@ export const ShortcutsSheet: React.FC<{
   onClose: () => void;
 }> = ({ isOpen, onClose }) => (
   <Modal
+    modalKey="shortcuts"
     isOpen={isOpen}
     onClose={onClose}
     title="Shortcuts"

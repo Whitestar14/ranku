@@ -7,7 +7,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/store/useStore";
 import { selectCells } from "@/store/selectors";
 import { ListRow } from "@list/ListRow";
-import { selectActiveBoard } from "@/board";
+import { selectActiveBoard } from "@/core/board";
 
 export const ListView = React.memo(function ListView() {
   const board = useStore(useShallow(selectActiveBoard));

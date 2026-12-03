@@ -6,9 +6,9 @@ import { projectTypeMeta } from "@/constants/projectTypes";
 import { BoardBackgroundModal } from "@app/BoardBackgroundModal";
 import { resizeTiers } from "@/utils/tierRows";
 import { BoardSettings } from "@/components/settings/SettingsPanel";
-import type { SettingsContext } from "@/board/boardSettings";
+import type { SettingsContext } from "@/core/board/boardSettings";
 import { motion as motionPreset } from "@/lib/motion";
-import { selectActiveBoard } from "@/board";
+import { selectActiveBoard } from "@/core/board";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import {
   useProjectDeletion,

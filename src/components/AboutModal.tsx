@@ -12,6 +12,7 @@ interface AboutModalProps {
 
 export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
   <Modal
+    modalKey="about"
     isOpen={isOpen}
     onClose={onClose}
     className="max-w-75"

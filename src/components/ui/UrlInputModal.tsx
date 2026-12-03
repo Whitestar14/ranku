@@ -40,6 +40,7 @@ export const UrlInputModal: React.FC<UrlInputModalProps> = ({
 
   return (
     <Modal
+      modalKey="url-input"
       isOpen={isOpen}
       onClose={onClose}
       variant="action"

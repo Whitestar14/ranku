@@ -11,10 +11,104 @@ import {
   PosterImage,
   PosterMenuButton,
 } from "@/components/poster/PosterArt";
+import type { PosterInteraction } from "@/components/poster/PosterArt";
 import { TileEmptyState } from "./TileEmptyState";
 import { useTile } from "./useTile";
-import type { BoardStyle } from "@/board";
+import type { BoardStyle } from "@/core/board";
 import { TileCaption } from "@tile/TileCaption";
+
+interface TilePosterProps {
+  src: string;
+  hasImage: boolean;
+  imageStyle: PosterInteraction["imageStyle"];
+  imageRef: PosterInteraction["imageRef"];
+  panHandlers: PosterInteraction["panHandlers"];
+  canPan: boolean;
+  index: number;
+  showNumbers: boolean;
+  showLabels: boolean;
+  caption: string;
+  align: BoardStyle["labelAlign"];
+  captionScale: number;
+  radius: number;
+  shadow: string;
+  isDraggingAny: boolean;
+  isPlacing: boolean;
+  isMenuOpen: boolean;
+  onOpenMenu: PosterInteraction["openMenu"];
+  onPlace: PosterInteraction["place"];
+  onCommitCaption: (text: string) => void;
+}
+
+/**
+ * The artwork layer. Boundary crossings only flip `isOver`/`dropPulse`, which
+ * live in the drop feedback above this, so crossing a tile does not repaint
+ * its image, caption or rank number.
+ */
+const TilePoster = React.memo(function TilePoster({
+  src,
+  hasImage,
+  imageStyle,
+  imageRef,
+  panHandlers,
+  canPan,
+  index,
+  showNumbers,
+  showLabels,
+  caption,
+  align,
+  captionScale,
+  radius,
+  shadow,
+  isDraggingAny,
+  isPlacing,
+  isMenuOpen,
+  onOpenMenu,
+  onPlace,
+  onCommitCaption,
+}: TilePosterProps) {
+  return (
+    <div
+      className="relative w-full h-full overflow-hidden squircle"
+      style={{ borderRadius: radius, boxShadow: shadow }}
+    >
+      <PosterImage
+        tile={{ hasImage, imageRef, panHandlers, canPan, imageStyle }}
+        src={src}
+        fallback={
+          <TileEmptyState
+            index={index}
+            isDraggingAny={isDraggingAny}
+            isPlacementTarget={isPlacing}
+            onOpen={isPlacing ? onPlace : onOpenMenu}
+          />
+        }
+      />
+
+      {hasImage && showNumbers && (
+        <span aria-hidden className="tile-rank">
+          <PixelText text={String(index + 1)} height={22} />
+        </span>
+      )}
+
+      {hasImage && showLabels && (
+        <TileCaption
+          text={caption}
+          align={align}
+          scale={captionScale}
+          onCommit={onCommitCaption}
+        />
+      )}
+
+      {hasImage && (
+        <PosterMenuButton
+          tile={{ isMenuOpen, openMenu: onOpenMenu }}
+          label="Tile actions"
+        />
+      )}
+    </div>
+  );
+});
 
 interface TileProps {
   index: number;
@@ -81,6 +175,11 @@ export const Tile = React.memo(function Tile({
     [setTileNodeRef, setDragNodeRef],
   );
 
+  const commitCaption = useCallback(
+    (textLabel: string) => handleUpdateCell(index, { textLabel }),
+    [handleUpdateCell, index],
+  );
+
   if (!cell) return null;
 
   const caption = cell.textLabel ?? cell.meta?.title ?? "";
@@ -134,45 +233,30 @@ export const Tile = React.memo(function Tile({
       onDragLeave={tile.handleFileDragLeave}
       onDrop={tile.handleFileDrop}
     >
-      <div
-        className="relative w-full h-full overflow-hidden squircle"
-        style={{
-          borderRadius: board.imageRadius,
-          boxShadow: resting,
-        }}
-      >
-        <PosterImage
-          tile={tile}
-          src={cell.imageSrc ?? ""}
-          fallback={
-            <TileEmptyState
-              index={index}
-              isDraggingAny={tile.isDraggingAny}
-              isPlacementTarget={isPlacing}
-              onOpen={isPlacing ? tile.place : tile.openMenu}
-            />
-          }
-        />
+      <TilePoster
+        src={cell.imageSrc ?? ""}
+        hasImage={tile.hasImage}
+        imageStyle={tile.imageStyle}
+        imageRef={tile.imageRef}
+        panHandlers={tile.panHandlers}
+        canPan={tile.canPan}
+        index={index}
+        showNumbers={board.showNumbers}
+        showLabels={board.showTileLabels}
+        caption={caption}
+        align={board.labelAlign}
+        captionScale={board.captionScale}
+        radius={board.imageRadius}
+        shadow={resting}
+        isDraggingAny={tile.isDraggingAny}
+        isPlacing={isPlacing}
+        isMenuOpen={tile.isMenuOpen}
+        onOpenMenu={tile.openMenu}
+        onPlace={tile.place}
+        onCommitCaption={commitCaption}
+      />
 
-        {tile.hasImage && board.showNumbers && (
-          <span aria-hidden className="tile-rank">
-            <PixelText text={String(index + 1)} height={22} />
-          </span>
-        )}
-
-        {tile.hasImage && board.showTileLabels && (
-          <TileCaption
-            text={caption}
-            align={board.labelAlign}
-            scale={board.captionScale}
-            onCommit={(textLabel) => handleUpdateCell(index, { textLabel })}
-          />
-        )}
-
-        {tile.hasImage && <PosterMenuButton tile={tile} label="Tile actions" />}
-
-        <PosterDropFeedback tile={tile} radius={board.imageRadius} />
-      </div>
+      <PosterDropFeedback tile={tile} radius={board.imageRadius} />
 
       <input
         ref={tile.fileInputRef}
@@ -182,18 +266,22 @@ export const Tile = React.memo(function Tile({
         onChange={tile.handleFileChange}
       />
 
-      <PopoverMenu
-        isOpen={tile.isMenuOpen}
-        onClose={tile.closeMenu}
-        actions={tile.actions}
-        triggerPoint={tile.anchor}
-      />
+      {tile.isMenuOpen && (
+        <PopoverMenu
+          isOpen
+          onClose={tile.closeMenu}
+          actions={tile.actions}
+          triggerPoint={tile.anchor}
+        />
+      )}
 
-      <UrlInputModal
-        isOpen={tile.isUrlModalOpen}
-        onClose={tile.closeUrlModal}
-        onSubmit={tile.submitUrl}
-      />
+      {tile.isUrlModalOpen && (
+        <UrlInputModal
+          isOpen
+          onClose={tile.closeUrlModal}
+          onSubmit={tile.submitUrl}
+        />
+      )}
     </div>
   );
 });

@@ -12,6 +12,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
+      "@components": path.resolve(import.meta.dirname, "./src/components"),
       "@app": path.resolve(import.meta.dirname, "./src/components/app"),
       "@grid": path.resolve(import.meta.dirname, "./src/components/grid"),
       "@list": path.resolve(import.meta.dirname, "./src/components/list"),

@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore, stepHistory } from "@/store/useStore";
 import { useShortcutState } from "@/state/shortcutState";
-import { useModalState } from "@/state/modalState";
-import { handOffModal } from "@/state/modalHandoff";
 import { useToast } from "@/context/ToastContext";
 import {
   CELL_WIDTH_MAX,
   CELL_WIDTH_MIN,
   DEFAULT_CELL_WIDTH,
-} from "@/board";
+} from "@/core/board";
 import { useImageTransferActions } from "@/hooks/useImageTransferActions";
 
 /** How far one press of ⌘+ / ⌘− moves the tile size. The range it clamps to is
@@ -62,16 +60,8 @@ export function useAppShortcuts(options: ShortcutOptions) {
       if (mod && (e.key === "/" || e.key === "?")) {
         e.preventDefault();
         const shortcuts = useShortcutState.getState();
-        if (shortcuts.isOpen) {
-          shortcuts.close();
-          return;
-        }
-        const modals = useModalState.getState();
-        if (modals.isSettingsOpen) {
-          handOffModal(modals.closeSettings, shortcuts.open, modals.openSettings);
-          return;
-        }
-        shortcuts.open();
+        if (shortcuts.isOpen) shortcuts.close();
+        else shortcuts.open();
         return;
       }
       if (mod && key === "b") {

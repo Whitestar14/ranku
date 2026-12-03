@@ -68,6 +68,22 @@ export const PIXEL_TRACKING = 1;
 /** The glyph grid's height in bitmap units. */
 export const PIXEL_ROWS = 7;
 
+/** Lit cells of one glyph, for loaders that animate pixel by pixel. */
+export const pixelCells = (
+  char: string,
+): { cols: number; rows: number; cells: Array<[number, number]> } => {
+  const glyph = GLYPHS[char.toUpperCase()];
+  if (!glyph) return { cols: 0, rows: PIXEL_ROWS, cells: [] };
+
+  const cells: Array<[number, number]> = [];
+  glyph.forEach((row, y) => {
+    [...row].forEach((mark, x) => {
+      if (mark === "#") cells.push([x, y]);
+    });
+  });
+  return { cols: glyph[0].length, rows: glyph.length, cells };
+};
+
 export const hasPixelGlyph = (char: string) => char in GLYPHS;
 
 /** True when every character in `text` can be drawn as bitmap. */

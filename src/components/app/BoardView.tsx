@@ -6,7 +6,7 @@ import { TierListView } from "@tiers/TierListView";
 import { PixelWordmark } from "@/components/app/PixelWordmark";
 import { BoardAddButton } from "@/components/ui/BoardAddButton";
 import { useStore } from "@/store/useStore";
-import { resolveBoardStyle } from "@/board";
+import { resolveBoardStyle } from "@/core/board";
 import type { Rank } from "@/types";
 import { motion as motionPreset } from "@/lib/motion";
 

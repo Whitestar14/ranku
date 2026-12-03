@@ -7,7 +7,8 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { BoardView, BoardWatermark } from "@app/BoardView";
 import { BoardTitle } from "@app/BoardTitle";
 import { AppModals } from "@app/AppModals";
-import { SHEET_WIDTH } from "@/board";
+import { HolidayTrim } from "@app/HolidayTrim";
+import { SHEET_WIDTH } from "@/core/board";
 import { boardPalette } from "@/theme/palette";
 import { useStore } from "@/store/useStore";
 
@@ -84,13 +85,14 @@ const AppContent: React.FC = () => {
         <>
           {/* `app-viewport` is 100vh (& 100dvh fallback) so the boards clamp to the available width */}
           <div className="app-viewport flex flex-col overflow-hidden">
+            <HolidayTrim />
+
             <AppControls
               projectName={activeRank.title}
               isScrolled={isScrolled}
               onOpenProjects={openProjects}
               onToggleSidebar={app.toggleSidebar}
               onOpenExport={app.openExport}
-              onOpenSettings={app.openSettings}
               isSidebarOpen={app.isSidebarOpen}
               onCreateProject={app.createProjectLikeCurrent}
             />

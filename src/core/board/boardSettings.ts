@@ -23,7 +23,7 @@ import type {
 } from "@/types";
 import type { BoardPatch } from "@/store/slices/rankSlice";
 
-import type { Board } from "@/board";
+import type { Board } from "@/core/board";
 import {
   CAPTION_SCALE_MAX,
   CAPTION_SCALE_MIN,
@@ -35,8 +35,8 @@ import {
   LIST_ROW_HEIGHT_MIN,
   TIER_ROW_HEIGHT_MAX,
   TIER_ROW_HEIGHT_MIN,
-} from "@/board";
-import { BackgroundField } from "../components/settings/BackgroundField";
+} from "@/core/board";
+import { BackgroundField } from "@components/settings/BackgroundField";
 
 export interface SettingsContext {
   projectType: ProjectType;
@@ -113,8 +113,6 @@ export const PROJECT_FIELDS = {
     "captionScale",
   ],
 } as const satisfies { [T in ProjectType]: readonly FieldsOf<T>[] };
-
-const PROJECT_TYPES = Object.keys(PROJECT_FIELDS) as ProjectType[];
 
 /** True when `type` owns `field` at all. */
 export const typeAccepts = (type: ProjectType, field: RankField): boolean =>

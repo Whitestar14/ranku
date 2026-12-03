@@ -12,7 +12,7 @@ import {
   type SettingGroup,
   type SettingItem,
   type SettingsContext,
-} from "@/board/boardSettings";
+} from "@/core/board/boardSettings";
 
 /* One accent for every settings icon: the rail is a control surface, not a
    legend, and a rainbow of tints made the groups harder to scan. */

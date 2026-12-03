@@ -14,14 +14,11 @@ import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { PixelText } from "@/components/pixel/PixelText";
 import { PopoverMenu } from "@/components/ui/PopoverMenu";
 import { UrlInputModal } from "@/components/ui/UrlInputModal";
-import {
-  PosterImage,
-  PosterMenuButton,
-} from "@/components/poster/PosterArt";
+import { PosterImage, PosterMenuButton } from "@/components/poster/PosterArt";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import type { CellData } from "@/types";
-import { dropTint, selectActiveBoard } from "@/board";
+import { dropTint, selectActiveBoard } from "@/core/board";
 import { aspectToCss, ratioValue } from "@/utils/ui";
 import { useTile } from "@tile/useTile";
 import { TileSelectionRing } from "@tile/TileSelectionRing";
@@ -300,79 +297,23 @@ export const ListRow = React.memo(function ListRow({
         }`}
       >
         <div className="flex min-w-0 flex-1 flex-col justify-center">
-            {isEditingTitle ? (
-              /* The name keeps its box while it is edited and the field is laid
+          {isEditingTitle ? (
+            /* The name keeps its box while it is edited and the field is laid
                  over it, so the row does not jump when the editor opens. */
-              <div className="relative w-full min-w-0">
-                <span
-                  aria-hidden
-                  className="block w-full text-left text-callout font-semibold
+            <div className="relative w-full min-w-0">
+              <span
+                aria-hidden
+                className="block w-full text-left text-callout font-semibold
                              leading-snug text-(--board-ink)"
-                  style={{
-                    display: "-webkit-box",
-                    WebkitBoxOrient: "vertical",
-                    WebkitLineClamp: titleLines,
-                    overflow: "hidden",
-                    fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
-                    /* It holds the box the field is laid over; nothing of it
-                       shows while the field is open. */
-                    visibility: isEditingTitle ? "hidden" : undefined,
-                  }}
-                >
-                  {data.textLabel || (
-                    <span className="font-medium text-(--board-muted)">
-                      Untitled
-                    </span>
-                  )}
-                </span>
-                <input
-                  type="text"
-                  autoFocus
-                  aria-label={`Title for row ${index + 1}`}
-                  placeholder="Untitled"
-                  value={draftTitle}
-                  onChange={(e) => setDraftTitle(e.target.value)}
-                  onBlur={commitTitle}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") e.currentTarget.blur();
-                    if (e.key === "Escape") {
-                      setDraftTitle(data.textLabel || "");
-                      setIsEditingTitle(false);
-                    }
-                    e.stopPropagation();
-                  }}
-                  onClick={(e) => e.stopPropagation()}
-                  onDoubleClick={(e) => e.stopPropagation()}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  style={{
-                    fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
-                  }}
-                  className="absolute inset-0 w-full border-none bg-transparent p-0
-                             text-callout font-semibold leading-snug text-(--board-ink)
-                             outline-none placeholder:font-medium
-                             placeholder:text-(--board-muted)"
-                />
-              </div>
-            ) : (
-              <button
-                ref={titleButtonRef}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDraftTitle(data.textLabel || "");
-                  setIsEditingTitle(true);
-                }}
-                onDoubleClick={(e) => e.stopPropagation()}
-                onPointerDown={(e) => e.stopPropagation()}
-                aria-label={`Edit title for row ${index + 1}`}
-                className="w-full bg-transparent text-left text-callout font-semibold
-                           leading-snug text-(--board-ink) transition-colors hover:text-primary"
                 style={{
                   display: "-webkit-box",
                   WebkitBoxOrient: "vertical",
                   WebkitLineClamp: titleLines,
                   overflow: "hidden",
                   fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
+                  /* It holds the box the field is laid over; nothing of it
+                       shows while the field is open. */
+                  visibility: isEditingTitle ? "hidden" : undefined,
                 }}
               >
                 {data.textLabel || (
@@ -380,8 +321,64 @@ export const ListRow = React.memo(function ListRow({
                     Untitled
                   </span>
                 )}
-              </button>
-            )}
+              </span>
+              <input
+                type="text"
+                autoFocus
+                aria-label={`Title for row ${index + 1}`}
+                placeholder="Untitled"
+                value={draftTitle}
+                onChange={(e) => setDraftTitle(e.target.value)}
+                onBlur={commitTitle}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                  if (e.key === "Escape") {
+                    setDraftTitle(data.textLabel || "");
+                    setIsEditingTitle(false);
+                  }
+                  e.stopPropagation();
+                }}
+                onClick={(e) => e.stopPropagation()}
+                onDoubleClick={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+                style={{
+                  fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
+                }}
+                className="absolute inset-0 w-full border-none bg-transparent p-0
+                             text-callout font-semibold leading-snug text-(--board-ink)
+                             outline-none placeholder:font-medium
+                             placeholder:text-(--board-muted)"
+              />
+            </div>
+          ) : (
+            <button
+              ref={titleButtonRef}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDraftTitle(data.textLabel || "");
+                setIsEditingTitle(true);
+              }}
+              onDoubleClick={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+              aria-label={`Edit title for row ${index + 1}`}
+              className="w-full bg-transparent text-left text-callout font-semibold
+                           leading-snug text-(--board-ink) transition-colors hover:text-primary"
+              style={{
+                display: "-webkit-box",
+                WebkitBoxOrient: "vertical",
+                WebkitLineClamp: titleLines,
+                overflow: "hidden",
+                fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
+              }}
+            >
+              {data.textLabel || (
+                <span className="font-medium text-(--board-muted)">
+                  Untitled
+                </span>
+              )}
+            </button>
+          )}
         </div>
 
         {board.showScores && (

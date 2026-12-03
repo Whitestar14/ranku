@@ -1,18 +1,29 @@
 import React from "react";
 import type { SearchError } from "@/hooks/useMediaSearch";
-import { PixelSpinner } from "@/components/pixel/PixelSpinner";
+import { PixelWake } from "@/components/pixel/PixelWake";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { Button } from "@ui/Button";
+import { useStore } from "@/store/useStore";
 
 const PANE =
   "h-full min-h-40 flex flex-col items-center justify-center gap-2 px-6 text-center";
 
-export const SearchLoadingPane: React.FC = () => (
-  <div className={`${PANE} text-muted`}>
-    <PixelSpinner cell={5} label="Searching" />
-    <span className="text-footnote">Searching…</span>
-  </div>
-);
+export const SearchLoadingPane: React.FC = () => {
+  const isDark = useStore((s) => s.theme?.isDark ?? true);
+
+  return (
+    <div className={`${PANE} text-muted`}>
+      <PixelWake
+        char="R"
+        cell={8}
+        label="Searching"
+        mono={isDark}
+        className="text-text"
+      />
+      <span className="text-footnote">Searching…</span>
+    </div>
+  );
+};
 
 export const SearchErrorPane: React.FC<{
   error: SearchError;

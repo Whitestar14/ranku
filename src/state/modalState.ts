@@ -20,15 +20,13 @@ interface ModalState {
   isExportOpen: boolean;
   isSettingsOpen: boolean;
   isAboutOpen: boolean;
-  aboutRestore: (() => void) | null;
   confirm: ConfirmRequest;
 
   openExport: () => void;
   closeExport: () => void;
   openSettings: () => void;
   closeSettings: () => void;
-  /** `restore` reopens the modal this one was opened from. */
-  openAbout: (restore?: () => void) => void;
+  openAbout: () => void;
   closeAbout: () => void;
 
   requestConfirm: (
@@ -47,24 +45,18 @@ const emptyConfirm: ConfirmRequest = {
   onConfirm: () => {},
 };
 
-export const useModalState = create<ModalState>((set, get) => ({
+export const useModalState = create<ModalState>((set) => ({
   isExportOpen: false,
   isSettingsOpen: false,
   isAboutOpen: false,
-  aboutRestore: null,
   confirm: emptyConfirm,
 
   openExport: () => set({ isExportOpen: true }),
   closeExport: () => set({ isExportOpen: false }),
   openSettings: () => set({ isSettingsOpen: true }),
   closeSettings: () => set({ isSettingsOpen: false }),
-  openAbout: (restore) =>
-    set({ isAboutOpen: true, aboutRestore: restore ?? null }),
-  closeAbout: () => {
-    const restore = get().aboutRestore;
-    set({ isAboutOpen: false, aboutRestore: null });
-    restore?.();
-  },
+  openAbout: () => set({ isAboutOpen: true }),
+  closeAbout: () => set({ isAboutOpen: false }),
 
   requestConfirm: (title, message, action, toggle) =>
     set({

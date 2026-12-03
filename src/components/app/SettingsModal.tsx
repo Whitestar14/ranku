@@ -3,7 +3,6 @@ import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import { useModalState } from "@/state/modalState";
 import { useShortcutState } from "@/state/shortcutState";
-import { handOffModal } from "@/state/modalHandoff";
 
 import { Modal } from "@/components/ui/Modal";
 import { Toggle } from "@/components/ui/Toggle";
@@ -60,13 +59,13 @@ const ACCENT_OPTIONS: readonly SwatchOption[] = ACCENT_PRESETS.map(
 export const SettingsModal: React.FC = () => {
   const isOpen = useModalState((s) => s.isSettingsOpen);
   const close = useModalState((s) => s.closeSettings);
-  const open = useModalState((s) => s.openSettings);
   const openAbout = useModalState((s) => s.openAbout);
   const openShortcuts = useShortcutState((s) => s.open);
   const requestConfirm = useModalState((s) => s.requestConfirm);
 
   return (
     <Modal
+      modalKey="settings"
       isOpen={isOpen}
       onClose={close}
       title="Settings"
@@ -76,8 +75,8 @@ export const SettingsModal: React.FC = () => {
     >
       <SettingsDockPanel
         requestConfirm={requestConfirm}
-        onOpenAbout={() => handOffModal(close, openAbout, open)}
-        onOpenShortcuts={() => handOffModal(close, openShortcuts, open)}
+        onOpenAbout={openAbout}
+        onOpenShortcuts={openShortcuts}
       />
     </Modal>
   );
@@ -147,8 +146,6 @@ export const SettingsDockPanel: React.FC<{
       typeof (json as GlobalState).version === "number" &&
       (json as GlobalState).ranks
     ) {
-      /* A backup from another schema is not converted: its boards would have
-         to be guessed at, so it is refused with the reason instead. */
       if ((json as GlobalState).version !== SCHEMA_VERSION) {
         addToast(
           "error",
@@ -284,7 +281,6 @@ export const SettingsDockPanel: React.FC<{
               () => {
                 localStorage.removeItem("ranku-state");
                 indexedDB.deleteDatabase("ranku-db");
-                indexedDB.deleteDatabase("keyval-store");
                 window.location.reload();
               },
             );

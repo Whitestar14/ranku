@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { FolderInput, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { Input } from "@ui/Input";
 import { SegmentedControl } from "@ui/SegmentedControl";
 import { PopoverMenu } from "@ui/PopoverMenu";
@@ -14,7 +14,11 @@ import {
 import { useMediaSearch } from "@/hooks/useMediaSearch";
 import type { ImageMeta } from "@/types";
 import { observeResize } from "@/utils/resizeObserver";
-import type { SearchMode, SourcePreference } from "@/core/metadata";
+import type {
+  MediaResult,
+  SearchMode,
+  SourcePreference,
+} from "@/core/metadata";
 
 interface SearchPanelProps {
   query: string;
@@ -22,6 +26,8 @@ interface SearchPanelProps {
   mode: SearchMode;
   onModeChange: (m: SearchMode) => void;
   onAdd: (imageSrc: string, meta: ImageMeta) => void;
+  onRemoveFromLibrary?: (imageSrc: string) => void;
+  onChangeCollection?: (imageSrc: string, meta?: ImageMeta) => void;
   usedImageSrcs: Set<string>;
   autoFocus?: boolean;
   /** Which catalogue to ask first. */
@@ -54,6 +60,8 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
   mode,
   onModeChange,
   onAdd,
+  onRemoveFromLibrary,
+  onChangeCollection,
   usedImageSrcs,
   autoFocus,
   imageSource = "auto",
@@ -69,6 +77,12 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
   } | null>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
+  const [menu, setMenu] = useState<{
+    item: MediaResult;
+    isAdded: boolean;
+    x: number;
+    y: number;
+  } | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -89,6 +103,20 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
 
   const showEmpty = hasSearched && !loading && !error && results.length === 0;
 
+  const openResultMenu = (e: React.MouseEvent, item: MediaResult) => {
+    /* A long press on touch belongs to the drag gesture, as in the stash. */
+    const pointerType = (e.nativeEvent as PointerEvent).pointerType;
+    if (pointerType && pointerType !== "mouse") return;
+    e.preventDefault();
+    e.stopPropagation();
+    setMenu({
+      item,
+      isAdded: usedImageSrcs.has(item.imageUrl),
+      x: e.clientX,
+      y: e.clientY,
+    });
+  };
+
   const openSourceMenu = (e: React.MouseEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
     setSourceAnchor({ x: rect.left + rect.width / 2, y: rect.bottom + 6 });
@@ -97,7 +125,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
 
   return (
     <div className="flex flex-col h-full min-h-0 animate-in fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2 shrink-0">
+      <div className="flex items-center gap-2 mb-2 shrink-0">
         <div className="flex-1 min-w-0">
           <Input
             ref={inputRef}
@@ -138,7 +166,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
           />
         </div>
 
-        <div className="w-full sm:w-[184px] shrink-0">
+        <div className="w-[150px] sm:w-[184px] shrink-0">
           <SegmentedControl
             value={mode}
             onChange={(val) => onModeChange(val as SearchMode)}
@@ -175,12 +203,15 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
               align="start"
             >
               {results.map((item) => (
-                <SearchResultCard
-                  key={item.id}
-                  item={item}
-                  isAdded={usedImageSrcs.has(item.imageUrl)}
-                  onAdd={onAdd}
-                />
+                <div key={item.id} className="shrink-0 p-1.5 pt-1">
+                  <SearchResultCard
+                    item={item}
+                    isAdded={usedImageSrcs.has(item.imageUrl)}
+                    onAdd={onAdd}
+                    onRemove={(src) => onRemoveFromLibrary?.(src)}
+                    onContextMenu={openResultMenu}
+                  />
+                </div>
               ))}
             </ScrollRail>
           ) : showEmpty ? (
@@ -203,6 +234,32 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
           }}
         />
       </div>
+
+      <PopoverMenu
+        isOpen={!!menu}
+        onClose={() => setMenu(null)}
+        ariaLabel="Search result actions"
+        triggerPoint={menu ? { x: menu.x, y: menu.y, anchor: "left" } : null}
+        actions={[
+          {
+            label: "Change Collection…",
+            icon: FolderInput,
+            disabled: !menu?.isAdded,
+            hint: menu?.isAdded ? undefined : "Not in your library yet",
+            onClick: () =>
+              menu && onChangeCollection?.(menu.item.imageUrl),
+          },
+          {
+            label: "Remove from Library",
+            icon: Trash2,
+            variant: "danger",
+            disabled: !menu?.isAdded,
+            separator: true,
+            onClick: () =>
+              menu && onRemoveFromLibrary?.(menu.item.imageUrl),
+          },
+        ]}
+      />
 
       <PopoverMenu
         isOpen={isSourceMenuOpen}

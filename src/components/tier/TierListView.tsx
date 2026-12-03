@@ -5,7 +5,7 @@ import type { TierRow as TierRowData } from "@/types";
 import { useStore } from "@/store/useStore";
 import { selectTiers } from "@/store/selectors";
 import { TierRow } from "@tiers/TierRow";
-import { selectActiveBoard } from "@/board";
+import { selectActiveBoard } from "@/core/board";
 
 export const TierListView = React.memo(function TierListView() {
   const board = useStore(useShallow(selectActiveBoard));

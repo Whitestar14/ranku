@@ -137,3 +137,29 @@
     --tw-enter-translate-y: 0.5rem;
   }
 }
+
+@keyframes pixel-wake {
+  0% {
+    opacity: 0.35;
+  }
+  12% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+/* Stepped, not eased: a pixel either lights or it does not. */
+.pixel-wake {
+  opacity: 0.35;
+  animation: pixel-wake 1.4s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-wake {
+    animation: none;
+    opacity: 1;
+  }
+}

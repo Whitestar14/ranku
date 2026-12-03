@@ -29,6 +29,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
   return (
     <Modal
+      modalKey="confirm"
       isOpen={isOpen}
       onClose={onCancel}
       variant="action"

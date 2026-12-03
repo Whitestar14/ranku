@@ -88,6 +88,7 @@ export const ImageInfoModal: React.FC<ImageInfoModalProps> = ({
 
   return (
     <Modal
+      modalKey="image-info"
       isOpen={isOpen}
       onClose={onClose}
       title="Image Info"

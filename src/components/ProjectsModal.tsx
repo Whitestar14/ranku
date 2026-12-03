@@ -28,6 +28,7 @@ interface ProjectsModalProps {
   onDeleteRanks: (ids: string[]) => void;
   onNewRank: (type: ProjectType) => void;
   onUpdateRank: (id: string, updates: BoardPatch) => void;
+  onOpenSettings?: () => void;
 }
 
 /** The two dates a project has that are worth ordering by. */
@@ -73,6 +74,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
   onDeleteRanks,
   onNewRank,
   onUpdateRank,
+  onOpenSettings,
 }) => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
@@ -170,6 +172,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
 
   return (
     <Modal
+      modalKey="projects"
       isOpen={isOpen}
       onClose={onClose}
       title="Projects"
@@ -197,6 +200,21 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
         ) : undefined
       }
       onDone={onClose}
+      headerLeading={
+        onOpenSettings ? (
+          <Button
+            variant="ghost"
+            size="md"
+            iconOnly
+            expandTap={false}
+            onClick={onOpenSettings}
+            aria-label="Open settings"
+            title="Settings"
+          >
+            <PixelIcon name="settings" size={18} />
+          </Button>
+        ) : undefined
+      }
     >
       <div className="flex-1 overflow-y-auto scrollbar-ios min-h-0 p-4">
         <SectionLabel className="mb-2">New Project</SectionLabel>

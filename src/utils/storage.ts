@@ -33,7 +33,7 @@ import {
   clampCellWidth,
   clampImageGap,
   clampImageRadius,
-} from "@/board";
+} from "@/core/board";
 import { logError } from "@/utils/log";
 import { encodeRanku, rankuFileName } from "@/utils/rankuFile";
 import { saveBlob } from "@/utils/download";

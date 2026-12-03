@@ -99,6 +99,8 @@ export function useLibraryController(
   const [pendingPicker, setPendingPicker] = useState<{
     imageSrc: string;
     meta?: ImageMeta;
+    /** "move" relocates an existing library copy instead of adding one. */
+    mode?: "add" | "move";
   } | null>(null);
 
   const allItems = useMemo(
@@ -318,6 +320,27 @@ export function useLibraryController(
     ],
   );
 
+  /** Drops the library copies of an artwork shown in the search pane. */
+  const removeByImageSrc = useCallback(
+    (imageSrc: string) => {
+      collections
+        .flatMap((c) => c.items)
+        .filter((item) => item.imageSrc === imageSrc)
+        .forEach(handleDeleteItem);
+    },
+    [collections, handleDeleteItem],
+  );
+
+  /** Opens the collection picker for an artwork already in the library. */
+  const openCollectionPicker = useCallback(
+    (imageSrc: string, meta?: ImageMeta) => {
+      setPendingPicker({ imageSrc, meta, mode: "move" });
+      setActiveTab("picker");
+      setIsExpanded(true);
+    },
+    [],
+  );
+
   const ingestFiles = useCallback(
     (files: FileList) => {
       const list = Array.from(files);
@@ -519,6 +542,23 @@ export function useLibraryController(
     (colId: string) => {
       if (!pendingPicker) return;
       const { imageSrc, meta } = pendingPicker;
+
+      if (pendingPicker.mode === "move") {
+        const ids = collections
+          .flatMap((c) => c.items)
+          .filter((item) => item.imageSrc === imageSrc)
+          .map((item) => item.id);
+        if (ids.length) moveItemsToCollection(ids, colId);
+        handleUpdateLastTarget(colId);
+        setPendingPicker(null);
+        setActiveTab("search");
+        addToast(
+          "success",
+          `Moved to ${collections.find((c) => c.id === colId)?.name ?? "collection"}`,
+        );
+        return;
+      }
+
       const added = handleAddToCollection(imageSrc, colId, meta);
       handleUpdateLastTarget(colId);
       setPendingPicker(null);
@@ -528,6 +568,8 @@ export function useLibraryController(
     },
     [
       pendingPicker,
+      collections,
+      moveItemsToCollection,
       handleAddToCollection,
       handleUpdateLastTarget,
       toastAddedToCollection,
@@ -604,6 +646,8 @@ export function useLibraryController(
     handleBulkDelete,
     handleSmartAdd,
     handleDeleteItem,
+    removeByImageSrc,
+    openCollectionPicker,
     handleRecall,
     handleDrop,
     handleDragEnter,

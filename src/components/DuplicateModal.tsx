@@ -20,6 +20,7 @@ export const DuplicateModal: React.FC<DuplicateModalProps> = ({
 
   return (
     <Modal
+      modalKey="duplicate"
       isOpen={isOpen}
       onClose={onCancel}
       variant="action"

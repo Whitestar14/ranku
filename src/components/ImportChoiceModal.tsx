@@ -16,6 +16,7 @@ export const ImportChoiceModal: React.FC<ImportChoiceModalProps> = ({
   isUntouchedWorkspace = false,
 }) => (
   <Modal
+    modalKey="import-choice"
     isOpen={isOpen}
     onClose={onClose}
     variant="action"

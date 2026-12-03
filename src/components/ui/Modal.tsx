@@ -1,10 +1,11 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils";
 import { X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useOverlayStack } from "@/context/OverlayContext";
+import { useIsTopModal, useModalStack } from "@/state/modalStack";
 import { Button } from "./Button";
 
 export interface ModalProps {
@@ -27,6 +28,8 @@ export interface ModalProps {
   className?: string;
   contentClassName?: string;
   headerAction?: React.ReactNode;
+  /** A control on the header's left corner, opposite the Done affordance. */
+  headerLeading?: React.ReactNode;
   /**
    * The standard sheet dismissal: a ghost "Done" in the header's right corner.
    * Projects, Shortcuts and Settings all end this way, so they say so here
@@ -34,6 +37,11 @@ export interface ModalProps {
    */
   onDone?: () => void;
   showClose?: boolean;
+  /**
+   * Identity on the app's modal stack. A modal opened while another is open
+   * sits above it, and the one below returns when it closes.
+   */
+  modalKey?: string;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -49,9 +57,24 @@ export const Modal: React.FC<ModalProps> = ({
   className,
   contentClassName,
   headerAction,
+  headerLeading,
   onDone,
   showClose = false,
+  modalKey,
 }) => {
+  const instanceKey = useId();
+  const stackKey = modalKey ?? instanceKey;
+  const pushModal = useModalStack((s) => s.push);
+  const removeModal = useModalStack((s) => s.remove);
+  const isTop = useIsTopModal(stackKey);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    pushModal(stackKey);
+    return () => removeModal(stackKey);
+  }, [isOpen, stackKey, pushModal, removeModal]);
+
+  const visible = isOpen && isTop;
   const headerSlot =
     headerAction ??
     (onDone ? (
@@ -68,7 +91,7 @@ export const Modal: React.FC<ModalProps> = ({
   const panelRef = useRef<HTMLDivElement>(null);
   const overlayId = useRef(Symbol("modal"));
   const overlay = useOverlayStack();
-  useFocusTrap(panelRef, isOpen, { autoFocus: false });
+  useFocusTrap(panelRef, visible, { autoFocus: false });
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -104,7 +127,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return createPortal(
     <AnimatePresence>
-      {isOpen && (
+      {visible && (
         /* The direct child of AnimatePresence must be the motion element;
            otherwise the shell unmounts immediately and the panel's exit never
            gets a frame to run. */
@@ -176,6 +199,11 @@ export const Modal: React.FC<ModalProps> = ({
                   {headerSlot && (
                     <div className="absolute right-3 top-2.5 flex items-center">
                       {headerSlot}
+                    </div>
+                  )}
+                  {headerLeading && (
+                    <div className="absolute left-2 top-2 flex items-center">
+                      {headerLeading}
                     </div>
                   )}
                   {showClose && (

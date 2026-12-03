@@ -5,7 +5,7 @@ import {
   itemApplies,
   type SettingItem,
   type SettingsContext,
-} from "@/board/boardSettings";
+} from "@/core/board/boardSettings";
 import type { ProjectType } from "@/types";
 
 const flatten = (items: SettingItem[]): SettingItem[] =>

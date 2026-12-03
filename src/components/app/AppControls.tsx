@@ -13,7 +13,6 @@ interface AppControlsProps {
   onOpenProjects: () => void;
   onToggleSidebar: () => void;
   onOpenExport: () => void;
-  onOpenSettings: () => void;
   isSidebarOpen: boolean;
   onCreateProject: () => void;
   isScrolled?: boolean;
@@ -24,7 +23,6 @@ export const AppControls = React.memo(function AppControls({
   onOpenProjects,
   onToggleSidebar,
   onOpenExport,
-  onOpenSettings,
   isSidebarOpen,
   onCreateProject,
   isScrolled = false,
@@ -111,17 +109,6 @@ export const AppControls = React.memo(function AppControls({
         </div>
 
         <div className="flex items-center justify-end gap-1 min-w-0">
-          <Button
-            variant="ghost"
-            size="md"
-            iconOnly
-            expandTap={false}
-            onClick={onOpenSettings}
-            aria-label="Open settings"
-            title="Settings"
-          >
-            <PixelIcon name="settings" size={18} />
-          </Button>
           <Button
             variant="ghost"
             size="md"

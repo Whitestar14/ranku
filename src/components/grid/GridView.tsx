@@ -3,7 +3,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/store/useStore";
 import { selectCells } from "@/store/selectors";
 import { Tile } from "@tile/Tile";
-import { DEFAULT_CELL_WIDTH, selectActiveBoard } from "@/board";
+import { DEFAULT_CELL_WIDTH, selectActiveBoard } from "@/core/board";
 import { BoardAddButton } from "@/components/ui/BoardAddButton";
 
 export const GridView = React.memo(function GridView() {

@@ -1,9 +1,11 @@
 import React from "react";
 import { RotateCcw, X } from "lucide-react";
 import { useDraggable } from "@dnd-kit/core";
+import { useIsDragging } from "@/state/dragState";
 import type { InboxItem } from "@/types";
 import { AppImage } from "@/components/app/AppImage";
 import { cn } from "@/utils";
+import { MEDIA_CARD, MEDIA_CARD_HOVER } from "./mediaCard";
 
 export interface LibraryItemCardProps {
   item: InboxItem;
@@ -32,6 +34,7 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
     onDeleteItem,
     onRecall,
   }) => {
+    const draggingAny = useIsDragging();
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
       id: `inbox-item-${item.id}`,
       data: {
@@ -51,8 +54,8 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
         onClick={(e) => onItemClick(e, item.id)}
         onContextMenu={(e) => onContextMenu(e, item)}
         className={cn(
-          "relative group shrink-0 w-28 h-40 rounded-tile overflow-hidden",
-          "cursor-grab active:cursor-grabbing transition-transform duration-150 ease-out",
+          MEDIA_CARD,
+          "transition-transform duration-150 ease-out",
           isPlacing
             ? "ring-3 ring-primary opacity-50"
             : isSelected
@@ -60,9 +63,15 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
               : isDragging
                 ? "ring-3 ring-accent-green opacity-50 scale-95"
                 : isUsed
-                  ? "ring-3 ring-transparent opacity-55 hover:opacity-85"
-                  : "ring-3 ring-transparent hover:ring-primary/60 hover:scale-102",
+                  ? "ring-3 ring-transparent opacity-55"
+                  : "ring-3 ring-transparent",
           isDragging && !isSelected && !isPlacing && "opacity-50 scale-95",
+          /* Siblings keep still while anything is being dragged over them. */
+          !draggingAny &&
+            !isDragging &&
+            !isSelected &&
+            !isPlacing &&
+            (isUsed ? "hover:opacity-85" : MEDIA_CARD_HOVER),
         )}
       >
         <AppImage

@@ -14,7 +14,7 @@ import {
   DEFAULT_TIER_ROW_HEIGHT,
   LIST_ROW_HEIGHT_MAX,
   TIER_ROW_HEIGHT_MAX,
-} from "@/board";
+} from "@/core/board";
 
 const asGrid = (rank: Rank) => rank as GridBoard;
 

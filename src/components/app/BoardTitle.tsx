@@ -1,7 +1,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Edit2 } from "lucide-react";
-import { resolveBoardStyle } from "@/board";
+import { resolveBoardStyle } from "@/core/board";
 import type { Rank } from "@/types";
 import type { useAppController } from "@/hooks/useAppController";
 

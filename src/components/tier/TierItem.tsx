@@ -8,7 +8,7 @@ import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
 import { widthForHeight } from "@/utils/ui";
 import { useTile } from "@tile/useTile";
-import { DEFAULT_TIER_ROW_HEIGHT, selectActiveBoard } from "@/board";
+import { DEFAULT_TIER_ROW_HEIGHT, selectActiveBoard } from "@/core/board";
 import {
   PosterDropFeedback,
   PosterImage,
@@ -127,8 +127,6 @@ export const TierItem = React.memo(function TierItem({
             }
           />
         )}
-
-
       </div>
 
       <PopoverMenu

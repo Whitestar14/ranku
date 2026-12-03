@@ -25,7 +25,7 @@ import {
   DEFAULT_TIER_SPACING,
   tierGapFor,
   type TierSpacing,
-} from "@/board";
+} from "@/core/board";
 import { TIER_COLORS, normalizeTierColor } from "@/constants/tierColors";
 import { getContrastColor } from "@/theme/palette";
 import { layoutMotion } from "@/lib/motion";
@@ -274,6 +274,7 @@ export const TierRow = React.memo(function TierRow({
       />
 
       <Modal
+        modalKey="tier-editor"
         isOpen={isEditorOpen}
         onClose={() => setIsEditorOpen(false)}
         title="Edit Tier"

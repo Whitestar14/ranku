@@ -96,6 +96,7 @@ export const AppModals: React.FC<{
       onDeleteRanks={onDeleteRanks}
       onNewRank={app.handleNewRank}
       onUpdateRank={app.updateRankById}
+      onOpenSettings={app.openSettings}
     />
 
     <DuplicateModalHost />

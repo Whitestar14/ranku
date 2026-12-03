@@ -38,6 +38,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 }) => {
   return (
     <Modal
+      modalKey="export"
       isOpen={isOpen}
       onClose={onClose}
       title="Export Project"
