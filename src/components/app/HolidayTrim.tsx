@@ -308,7 +308,7 @@ const Snowfall: React.FC<{ active: boolean }> = ({ active }) => {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-[260px]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[500] h-[260px]"
       style={{ opacity: active ? 1 : 0, transition: "opacity .6s steps(4)" }}
     >
       <canvas
@@ -490,7 +490,6 @@ const Bulb: React.FC<{
 /* -------------------------------------------------------------------------- */
 
 interface HolidayTrimProps {
-  /** pass theme.isDark so the wire stays readable on light boards */
   isDark?: boolean;
 }
 
@@ -638,132 +637,130 @@ export const HolidayTrim: React.FC<HolidayTrimProps> = ({ isDark = true }) => {
         : 0;
 
   return (
-    <MotionConfig reducedMotion="user">
-      <>
-        <style>{CSS}</style>
+    <>
+      <style>{CSS}</style>
 
-        <Snowfall active={isOn} />
+      <Snowfall active={isOn} />
 
-        {/* zero-height anchor under the app bar, clipped on top so the strand retracts behind it */}
-        <div
-          className="pointer-events-none fixed inset-x-0 top-14 z-[55] h-0"
-          style={{ clipPath: "inset(0 0 -400px 0)" }}
-        >
-          <AnimatePresence>
-            {isOn && (
-              <motion.div
-                key="garland"
-                variants={garlandV}
-                initial="hidden"
-                animate="shown"
-                exit="gone"
-                className="absolute inset-x-0 top-0"
+      {/* zero-height anchor under the app bar, clipped on top so the strand retracts behind it */}
+      <div
+        className="pointer-events-none fixed inset-x-0 top-14 z-[100] h-0"
+        style={{ clipPath: "inset(0 0 -400px 0)" }}
+      >
+        <AnimatePresence>
+          {isOn && (
+            <motion.div
+              key="garland"
+              variants={garlandV}
+              initial="hidden"
+              animate="shown"
+              exit="gone"
+              className="absolute inset-x-0 top-0"
+            >
+              <svg
+                aria-hidden
+                width={width}
+                height={SAG + U + 4}
+                shapeRendering="crispEdges"
+                className="absolute left-0 top-0 overflow-visible"
               >
-                <svg
-                  aria-hidden
-                  width={width}
-                  height={SAG + U + 4}
-                  shapeRendering="crispEdges"
-                  className="absolute left-0 top-0 overflow-visible"
-                >
-                  <path d={wireD} fill={wire} />
-                  <path d={pinD} fill={pinColor} />
-                  <path d={pinHiD} fill={pinHi} />
-                </svg>
+                <path d={wireD} fill={wire} />
+                <path d={pinD} fill={pinColor} />
+                <path d={pinHiD} fill={pinHi} />
+              </svg>
 
-                {bulbs.map((b) => (
-                  <Bulb
-                    key={b.i}
-                    spec={b}
-                    level={levelFor(b.i)}
-                    delay={delayFor(b.i)}
-                    wire={wire}
-                    onPress={turnOff}
+              {bulbs.map((b) => (
+                <Bulb
+                  key={b.i}
+                  spec={b}
+                  level={levelFor(b.i)}
+                  delay={delayFor(b.i)}
+                  wire={wire}
+                  onPress={turnOff}
+                />
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {!isOn && (
+            <motion.div
+              key="lone"
+              className="absolute top-0 -translate-x-1/2"
+              style={{ left: Math.min(loneX ?? width - 28, width - 16) }}
+            >
+              <motion.div
+                initial={{ y: -40 }}
+                animate={{
+                  y: [-40, 6, -2, 0],
+                  transition: {
+                    delay: 0.55,
+                    duration: 0.6,
+                    times: [0, 0.6, 0.8, 1],
+                    ease: stepEase(6),
+                  },
+                }}
+                exit={{
+                  y: -30,
+                  transition: { duration: 0.2, ease: stepEase(3) },
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={turnOn}
+                  aria-label="Turn the holiday lights back on"
+                  title="Turn the holiday lights back on"
+                  className="pointer-events-auto flex flex-col items-center px-2 pb-2 outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                >
+                  {/* pinned to the bar's edge like the strand was */}
+                  <span
+                    aria-hidden
+                    className="block"
+                    style={{
+                      width: 4,
+                      height: 4,
+                      background: pinColor,
+                      marginTop: -2,
+                    }}
                   />
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <AnimatePresence>
-            {!isOn && (
-              <motion.div
-                key="lone"
-                className="absolute top-0 -translate-x-1/2"
-                style={{ left: Math.min(loneX ?? width - 28, width - 16) }}
-              >
-                <motion.div
-                  initial={{ y: -40 }}
-                  animate={{
-                    y: [-40, 6, -2, 0],
-                    transition: {
-                      delay: 0.55,
-                      duration: 0.6,
-                      times: [0, 0.6, 0.8, 1],
-                      ease: stepEase(6),
-                    },
-                  }}
-                  exit={{
-                    y: -30,
-                    transition: { duration: 0.2, ease: stepEase(3) },
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={turnOn}
-                    aria-label="Turn the holiday lights back on"
-                    title="Turn the holiday lights back on"
-                    className="pointer-events-auto flex flex-col items-center px-2 pb-2 outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                  <span
+                    aria-hidden
+                    className="block"
+                    style={{ width: U, height: 10, background: wire }}
+                  />
+                  <motion.span
+                    whileHover={{
+                      x: [0, 4, -4, 2, 0],
+                      transition: { duration: 0.5, ease: stepEase(2) },
+                    }}
+                    whileTap={{ y: U }}
+                    className="block"
                   >
-                    {/* pinned to the bar's edge like the strand was */}
                     <span
-                      aria-hidden
-                      className="block"
-                      style={{
-                        width: 4,
-                        height: 4,
-                        background: pinColor,
-                        marginTop: -2,
-                      }}
-                    />
-                    <span
-                      aria-hidden
-                      className="block"
-                      style={{ width: U, height: 10, background: wire }}
-                    />
-                    <motion.span
-                      whileHover={{
-                        x: [0, 4, -4, 2, 0],
-                        transition: { duration: 0.5, ease: stepEase(2) },
-                      }}
-                      whileTap={{ y: U }}
-                      className="block"
+                      className="hl-sway block"
+                      style={
+                        {
+                          "--hl-amp": 2,
+                          "--hl-dur": "3.6s",
+                          "--hl-delay": "-1s",
+                        } as React.CSSProperties
+                      }
                     >
-                      <span
-                        className="hl-sway block"
-                        style={
-                          {
-                            "--hl-amp": 2,
-                            "--hl-dur": "3.6s",
-                            "--hl-delay": "-1s",
-                          } as React.CSSProperties
-                        }
-                      >
-                        <BulbBody
-                          color={LONE_COLOR}
-                          level={loneFlare ? "flare" : "off"}
-                          delay={0}
-                          seed={3}
-                        />
-                      </span>
-                    </motion.span>
-                  </button>
-                </motion.div>
+                      <BulbBody
+                        color={LONE_COLOR}
+                        level={loneFlare ? "flare" : "off"}
+                        delay={0}
+                        seed={3}
+                      />
+                    </span>
+                  </motion.span>
+                </button>
               </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </>
-    </MotionConfig>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
   );
 };
