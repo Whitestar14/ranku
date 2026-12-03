@@ -4,6 +4,7 @@ import React, {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -14,7 +15,6 @@ import {
   useSensors,
   DragStartEvent,
   DragEndEvent,
-  DragMoveEvent,
   pointerWithin,
   useDndContext,
   type CollisionDetection,
@@ -48,7 +48,6 @@ function previewSize(ratio?: string, width?: number, fallbackRatio = "3:4") {
   };
 }
 
-/** Ink and shade a board publishes as custom properties on its sheet. */
 const BOARD_TOKENS = [
   "--board-ink",
   "--board-muted",
@@ -58,7 +57,7 @@ const BOARD_TOKENS = [
   "--board-chip",
 ] as const;
 
-/** The board sheet is the ancestor that carries the palette inline. */
+/** The board sheet is the ancestor carrying the palette inline. */
 const boardSheetOf = (node: HTMLElement): HTMLElement | null => {
   let current = node.parentElement;
   while (current) {
@@ -275,7 +274,7 @@ const DragPreview: React.FC = () => {
     <div
       ref={ref}
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-[9999] opacity-0 will-change-transform"
+      className="pointer-events-none fixed left-0 top-0 z-9999 opacity-0 will-change-transform"
     >
       <div className={isRow ? "" : "-translate-x-1/2 -translate-y-1/2"}>
         <CustomDragOverlay />
@@ -452,8 +451,7 @@ const findDropHandler = (from?: string, to?: string): DropHandler | null =>
     ? (DROP_HANDLERS.find((h) => h.from === from && h.to === to) ?? null)
     : null;
 
-/** The dock is the topmost surface: while it is under the pointer, nothing
- *  behind it may answer a drop. */
+/** Prevent images above the dock surface from dropping onto a board */
 const dockFirstCollision: CollisionDetection = (args) => {
   const collisions = pointerWithin(args);
   const dock = collisions.find(
@@ -463,10 +461,38 @@ const dockFirstCollision: CollisionDetection = (args) => {
   return dock ? [dock] : collisions;
 };
 
-export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
+export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const dragOrigin = useRef<{ x: number; y: number } | null>(null);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const dragPoint = useRef<{ x: number; y: number } | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const resolveOver = useCallback(() => {
+    const point = dragPoint.current;
+    const hit = point ? cellAtPoint(point.x, point.y) : null;
+    useCellDrop.getState().setOver(hit ? hit.index : null);
+  }, []);
+
+  useEffect(() => {
+    if (!isDragging) return;
+    const onPointerMove = (event: PointerEvent) => {
+      dragPoint.current = { x: event.clientX, y: event.clientY };
+      resolveOver();
+    };
+    window.addEventListener("pointermove", onPointerMove, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("scroll", resolveOver, {
+      capture: true,
+      passive: true,
+    });
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("scroll", resolveOver, true);
+    };
+  }, [isDragging, resolveOver]);
 
   const mouseSensor = useSensor(MouseSensor, {
     activationConstraint: { distance: 4 },
@@ -495,40 +521,40 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
       });
     }
 
-    dragOrigin.current = pointerOf(event.activatorEvent as Event | null);
-  }, []);
-
-  /* A board surface is one droppable, so the position under the pointer is
-     resolved from the geometry cached at drag start rather than from a droppable
-     per position. */
-  const handleDragMove = useCallback((event: DragMoveEvent) => {
-    const origin = dragOrigin.current;
-    const hit = origin
-      ? cellAtPoint(origin.x + event.delta.x, origin.y + event.delta.y)
-      : null;
-    useCellDrop.getState().setOver(hit ? hit.index : null);
+    const start = pointerOf(event.activatorEvent as Event | null);
+    dragStart.current = start;
+    dragPoint.current = start;
+    setIsDragging(true);
   }, []);
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
     useStore.getState().setIsDraggingFromDock(false);
     useDragState.getState().endDrag();
+    setIsDragging(false);
 
-    const { active, over, delta } = event;
-    const origin = dragOrigin.current;
+    const { active, over } = event;
+    const start = dragStart.current;
+    const point = dragPoint.current ?? start;
     const activePayload = active.data.current as ActivePayload | undefined;
     const overPayload = over?.data.current as OverPayload | undefined;
 
     /* Read before the cache is dropped, so a landing pulse still lands. */
     const droppedCell =
-      origin && overPayload?.cells
-        ? cellAtPoint(origin.x + delta.x, origin.y + delta.y)
-        : null;
-    dragOrigin.current = null;
+      point && overPayload?.cells ? cellAtPoint(point.x, point.y) : null;
+    dragStart.current = null;
+    dragPoint.current = null;
     useCellDrop.getState().release();
 
     if (!over || !overPayload) return;
 
-    if (Math.hypot(delta.x, delta.y) < 8) return;
+    /* A press that never really moved is a click, not a drop. Measured from the
+       pointer rather than from `delta`, which scrolling inflates. */
+    if (
+      !start ||
+      !point ||
+      Math.hypot(point.x - start.x, point.y - start.y) < 8
+    )
+      return;
 
     /* A surface answers with whatever its geometry found there, so the handlers
        keep seeing a plain `index` — and a tier label reports itself as a row. */
@@ -561,7 +587,9 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
   const handleDragCancel = useCallback(() => {
     useStore.getState().setIsDraggingFromDock(false);
     useDragState.getState().endDrag();
-    dragOrigin.current = null;
+    setIsDragging(false);
+    dragStart.current = null;
+    dragPoint.current = null;
     useCellDrop.getState().release();
   }, []);
 
@@ -570,7 +598,6 @@ export const GlobalDragDropProvider: React.FC<{ children: ReactNode }> = ({
       sensors={sensors}
       collisionDetection={dockFirstCollision}
       onDragStart={handleDragStart}
-      onDragMove={handleDragMove}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
