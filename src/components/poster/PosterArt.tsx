@@ -33,7 +33,7 @@ export const PosterImage: React.FC<{
       ref={tile.imageRef}
       {...tile.panHandlers}
       className={`absolute inset-0 ${
-        tile.canPan ? "cursor-grab active:cursor-grabbing" : ""
+        tile.panHandlers ? "cursor-grab active:cursor-grabbing" : ""
       }`}
     >
       <AppImage

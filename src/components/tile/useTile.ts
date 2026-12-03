@@ -175,10 +175,8 @@ export function useTile(adapter: TileAdapter) {
     ],
   );
 
-  /* While a selected artwork is pannable, dragging it adjusts the crop instead
-     of moving the tile. Selection then does the moving, as it always has. */
-  const dragDisabled =
-    (!hasImage && !draggableWhenEmpty) || (isSelected && canPan);
+  const panArmed = isSelected && canPan;
+  const dragDisabled = (!hasImage && !draggableWhenEmpty) || panArmed;
 
   const wasSelected = useRef(isSelected);
   useEffect(() => {
@@ -338,8 +336,8 @@ export function useTile(adapter: TileAdapter) {
     [importFromUrl, setImage, clearInteraction],
   );
 
-  /* Spread onto the image frame: only a selected artwork accepts a pan. */
-  const panHandlers = isSelected
+  /* only a selected + zoomed image can be panned. */
+  const panHandlers = panArmed
     ? {
         onPointerDown: handlePointerDown,
         onPointerMove: handlePointerMove,

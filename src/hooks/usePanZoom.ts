@@ -345,9 +345,10 @@ export function usePanZoom(
     zoom: placement.zoom,
     posX: placement.posX,
     posY: placement.posY,
-    /** True while the artwork has room to move, so a drag means "pan". */
-    canPan: !!panRange && (panRange.x > 0 || panRange.y > 0),
-    /** Read by the click handler: a pan must not also select or deselect. */
+    canPan:
+      !!panRange &&
+      placement.zoom > zoomFloor + 0.001 &&
+      (panRange.x > 0 || panRange.y > 0),
     didPan,
     imageStyle,
     handlePointerDown,
