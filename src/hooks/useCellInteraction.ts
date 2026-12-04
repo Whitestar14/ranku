@@ -1,5 +1,6 @@
 import { useCallback, useRef } from "react";
 import { useStore } from "@/store/useStore";
+import { useBoardInteractionState } from "@/state/interactionState";
 
 export interface CellInteractionConfig {
   type: "cell" | "tier-item";
@@ -13,7 +14,7 @@ export interface CellInteractionConfig {
  */
 export function useCellInteraction(config: CellInteractionConfig) {
   const lastInteractRef = useRef(0);
-  const interactionState = useStore((s) => s.interactionState);
+  const interactionState = useBoardInteractionState((s) => s.interactionState);
 
   const isSelected =
     config.type === "cell"
@@ -24,10 +25,11 @@ export function useCellInteraction(config: CellInteractionConfig) {
 
   /** Drop the image that is explicitly being placed onto this surface. */
   const place = useCallback(() => {
-    const store = useStore.getState();
-    const image = store.placement;
+    const ui = useBoardInteractionState.getState();
+    const image = ui.placement;
     if (!image) return;
 
+    const store = useStore.getState();
     if (config.type === "cell") {
       store.handleItemTransfer(
         {
@@ -48,8 +50,8 @@ export function useCellInteraction(config: CellInteractionConfig) {
       );
     }
 
-    store.setPlacement(null);
-    store.setInteractionState(null);
+    ui.setPlacement(null);
+    ui.setInteractionState(null);
   }, [config.type, config.index, config.rowId]);
 
   const handleInteraction = useCallback(
@@ -68,19 +70,21 @@ export function useCellInteraction(config: CellInteractionConfig) {
       if (now - lastInteractRef.current < 200) return;
       lastInteractRef.current = now;
 
-      const store = useStore.getState();
-      if (store.placement) {
+      const ui = useBoardInteractionState.getState();
+      if (ui.placement) {
         place();
         return;
       }
-      const current = store.interactionState;
+
+      const store = useStore.getState();
+      const current = ui.interactionState;
 
       if (config.type === "cell") {
         if (current?.type === "cell") {
           if (current.index !== config.index) {
             store.handleSwapCells(current.index, config.index);
           }
-          store.setInteractionState(null);
+          ui.setInteractionState(null);
           return;
         }
         if (current?.type === "tier-item") {
@@ -88,10 +92,10 @@ export function useCellInteraction(config: CellInteractionConfig) {
             { type: "tier", rowId: current.rowId, itemId: current.itemId },
             { type: "cell", index: config.index },
           );
-          store.setInteractionState(null);
+          ui.setInteractionState(null);
           return;
         }
-        store.setInteractionState({ type: "cell", index: config.index });
+        ui.setInteractionState({ type: "cell", index: config.index });
         return;
       }
 
@@ -108,7 +112,7 @@ export function useCellInteraction(config: CellInteractionConfig) {
             },
           );
         }
-        store.setInteractionState(null);
+        ui.setInteractionState(null);
         return;
       }
 
@@ -117,12 +121,12 @@ export function useCellInteraction(config: CellInteractionConfig) {
           { type: "cell", index: current.index },
           { type: "tier", rowId: config.rowId, targetIndex: config.index },
         );
-        store.setInteractionState(null);
+        ui.setInteractionState(null);
         return;
       }
 
       if (config.itemId !== undefined) {
-        store.setInteractionState({
+        ui.setInteractionState({
           type: "tier-item",
           rowId: config.rowId,
           itemId: config.itemId,
@@ -133,7 +137,7 @@ export function useCellInteraction(config: CellInteractionConfig) {
   );
 
   const clearInteraction = useCallback(() => {
-    useStore.getState().setInteractionState(null);
+    useBoardInteractionState.getState().setInteractionState(null);
   }, []);
 
   return { isSelected, handleInteraction, clearInteraction, place };

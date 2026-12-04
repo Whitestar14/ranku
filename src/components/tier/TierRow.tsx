@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { TierRow as TierRowData } from "@/types";
 import { useStore } from "@/store/useStore";
+import { useBoardInteractionState } from "@/state/interactionState";
 import { PopoverMenu } from "@ui/PopoverMenu";
 import { Modal } from "@ui/Modal";
 import { Input } from "@ui/Input";
@@ -71,7 +72,7 @@ export const TierRow = React.memo(function TierRow({
   const [draftColor, setDraftColor] = useState(row.color);
 
   const textColor = getContrastColor(row.color);
-  const isPlacing = useStore((s) => s.placement !== null);
+  const isPlacing = useBoardInteractionState((s) => s.placement !== null);
 
   const {
     setNodeRef: setDraggableRef,
@@ -130,10 +131,10 @@ export const TierRow = React.memo(function TierRow({
         onClick={(e) => {
           e.stopPropagation();
           if (isPlacing) {
-            const store = useStore.getState();
-            const image = store.placement;
+            const ui = useBoardInteractionState.getState();
+            const image = ui.placement;
             if (image) {
-              store.handleItemTransfer(
+              useStore.getState().handleItemTransfer(
                 {
                   type: "inbox",
                   collectionId: image.collectionId,
@@ -141,7 +142,7 @@ export const TierRow = React.memo(function TierRow({
                 },
                 { type: "tier", rowId: row.id, targetIndex: -1 },
               );
-              store.setPlacement(null);
+              ui.setPlacement(null);
             }
             return;
           }

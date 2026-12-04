@@ -26,6 +26,7 @@ export interface InboxSlice {
   deleteCollection: (id: string) => void;
   renameCollection: (id: string, name: string) => void;
   removeInboxItem: (id: string) => void;
+  removeInboxItems: (ids: string[]) => void;
   moveItemsToCollection: (itemIds: string[], targetColId: string) => void;
 }
 
@@ -105,6 +106,14 @@ export const createInboxSlice: StateCreator<
     set((state) => {
       state.inbox.collections.forEach((col) => {
         col.items = col.items.filter((i) => i.id !== id);
+      });
+    }),
+  removeInboxItems: (ids) =>
+    set((state) => {
+      if (ids.length === 0) return;
+      const doomed = new Set(ids);
+      state.inbox.collections.forEach((col) => {
+        col.items = col.items.filter((i) => !doomed.has(i.id));
       });
     }),
   moveItemsToCollection: (itemIds, targetColId) =>

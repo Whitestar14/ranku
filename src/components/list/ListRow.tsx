@@ -155,13 +155,7 @@ export const ListRow = React.memo(function ListRow({
   );
 
   const deleteRow = useCallback(() => {
-    const { ranks, activeRankId, handleReorderCells, handleListLength } =
-      useStore.getState();
-    const rank = ranks[activeRankId];
-    /* A list is its rows: the last one stays, or the board has nowhere to be. */
-    if (!rank || rank.type !== "list" || rank.cells.length <= 1) return;
-    handleReorderCells(index, rank.cells.length - 1);
-    handleListLength(rank.cells.length - 1);
+    useStore.getState().handleRemoveCell(index);
   }, [index]);
 
   /** Adds an empty row directly under this one, so the new position is where

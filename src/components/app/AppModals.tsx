@@ -18,6 +18,7 @@ import type { useAppController } from "@/hooks/useAppController";
 import type { ImageFormat } from "@/utils/imageUtils";
 
 import { useImageInfoState } from "@/state/imageInfoState";
+import { useDuplicateModalState } from "@/state/duplicateModalState";
 
 export const ExportModalHost: React.FC<{
   onExportImage: (
@@ -100,17 +101,16 @@ export const ImportChoiceModalHost: React.FC = () => {
 };
 
 export const DuplicateModalHost: React.FC = () => {
-  const config = useStore((s) => s.duplicateModalConfig);
-  const onConfirm = useStore((s) => s.handleDuplicateConfirm);
-  const setConfig = useStore((s) => s.setDuplicateModalConfig);
+  const isOpen = useDuplicateModalState((s) => s.isOpen);
+  const imageSrc = useDuplicateModalState((s) => s.imageSrc);
+  const onConfirm = useDuplicateModalState((s) => s.confirm);
+  const close = useDuplicateModalState((s) => s.close);
   return (
     <DuplicateModal
-      isOpen={config.isOpen}
-      imageSrc={config.imageSrc}
+      isOpen={isOpen}
+      imageSrc={imageSrc}
       onConfirm={onConfirm}
-      onCancel={() =>
-        setConfig({ isOpen: false, imageSrc: null, actionToExecute: null })
-      }
+      onCancel={close}
     />
   );
 };

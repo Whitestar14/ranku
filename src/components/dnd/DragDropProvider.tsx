@@ -24,7 +24,8 @@ import type { ImageMeta } from "@/types";
 import { useDragState, DragKind } from "@/state/dragState";
 import { DRAG_TYPE, DROP_TYPE } from "@/constants/drag";
 import { selectActiveRank } from "@/store/selectors";
-import { requestDockExpand } from "@/utils/inboxDrag";
+import { useBoardInteractionState } from "@/state/interactionState";
+import { useDockState } from "@/state/dockState";
 import { cellAtPoint, useCellDrop } from "@/state/cellDropState";
 import { AppImage } from "@/components/app/AppImage";
 
@@ -507,7 +508,7 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
       activeType === DRAG_TYPE.INBOX_ITEM ||
       activeType === DRAG_TYPE.SEARCH_ITEM
     ) {
-      useStore.getState().setIsDraggingFromDock(true);
+      useBoardInteractionState.getState().setIsDraggingFromDock(true);
     }
 
     // Publish to the ephemeral drag store so grid tiles and tier rows can
@@ -527,7 +528,7 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
   }, []);
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
-    useStore.getState().setIsDraggingFromDock(false);
+    useBoardInteractionState.getState().setIsDraggingFromDock(false);
     useDragState.getState().endDrag();
     setIsDragging(false);
 
@@ -573,7 +574,7 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
       activePayload.type === DRAG_TYPE.INBOX_ITEM ||
       activePayload.type === DRAG_TYPE.SEARCH_ITEM
     ) {
-      requestDockExpand();
+      useDockState.getState().expandDock(320);
     }
 
     handler.run({
@@ -584,7 +585,7 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
   }, []);
 
   const handleDragCancel = useCallback(() => {
-    useStore.getState().setIsDraggingFromDock(false);
+    useBoardInteractionState.getState().setIsDraggingFromDock(false);
     useDragState.getState().endDrag();
     setIsDragging(false);
     dragStart.current = null;

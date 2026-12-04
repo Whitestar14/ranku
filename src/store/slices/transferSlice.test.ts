@@ -351,4 +351,101 @@ describe("board shaping", () => {
     useStore.getState().handleListLength(3);
     expect(cellBoard().cells).toHaveLength(3);
   });
+
+  it("removes a single list row atomically and keeps the last row", () => {
+    resetStore("list");
+    setCell(0, { textLabel: "First" });
+    setCell(1, { textLabel: "Second" });
+    setCell(2, { textLabel: "Third" });
+
+    useStore.getState().handleRemoveCell(1);
+    expect(cellBoard().cells).toHaveLength(4);
+    expect(cellBoard().cells[0].textLabel).toBe("First");
+    expect(cellBoard().cells[1].textLabel).toBe("Third");
+
+    useStore.getState().handleListLength(1);
+    useStore.getState().handleRemoveCell(0);
+    expect(cellBoard().cells).toHaveLength(1);
+  });
+
+  it("ignores foreign-board fields when patching a rank", () => {
+    const rank = resetStore("tierlist") as TierBoard;
+    useStore.getState().updateActiveRank({
+      title: "Renamed",
+      // `cellWidth` belongs to grid boards, not tier lists.
+      cellWidth: 280,
+    });
+
+    const updated = useStore.getState().ranks[rank.id] as unknown as Record<
+      string,
+      unknown
+    >;
+    expect(updated.title).toBe("Renamed");
+    expect("cellWidth" in updated).toBe(false);
+  });
+});
+
+describe("atomic transfers and duplicate handling", () => {
+  beforeEach(() => {
+    resetStore();
+  });
+
+  it("does not file a search result into the inbox if a duplicate prompt is cancelled", async () => {
+    const { useDuplicateModalState } = await import(
+      "@/state/duplicateModalState"
+    );
+    setCell(0, { imageSrc: "https://cdn/dup.jpg" });
+
+    useStore
+      .getState()
+      .handleItemTransfer(
+        { type: "search", imageSrc: "https://cdn/dup.jpg", meta: searchMeta },
+        { type: "cell", index: 1 },
+      );
+
+    expect(useDuplicateModalState.getState().isOpen).toBe(true);
+    expect(inboxItems()).toHaveLength(0);
+
+    useDuplicateModalState.getState().close();
+    expect(inboxItems()).toHaveLength(0);
+    expect(cellBoard().cells[1].imageSrc).toBeNull();
+  });
+
+  it("reorders a tier item earlier in the same row accurately", () => {
+    resetStore("tierlist");
+    const rowId = tierBoard().tiers[0].id;
+    ["a.jpg", "b.jpg", "c.jpg"].forEach((name) => {
+      useStore
+        .getState()
+        .handleItemTransfer(
+          { type: "search", imageSrc: `https://cdn/${name}` },
+          { type: "tier", rowId, targetIndex: -1 },
+        );
+    });
+
+    const items = tierBoard().tiers[0].items;
+    useStore
+      .getState()
+      .handleItemTransfer(
+        { type: "tier", rowId, itemId: items[2].id },
+        { type: "tier", rowId, targetIndex: 0 },
+      );
+
+    expect(tierBoard().tiers[0].items.map((i) => i.imageSrc)).toEqual([
+      "https://cdn/c.jpg",
+      "https://cdn/a.jpg",
+      "https://cdn/b.jpg",
+    ]);
+  });
+
+  it("removes multiple inbox items in one update", () => {
+    useStore.getState().handleInboxUpload("https://cdn/1.jpg");
+    useStore.getState().handleInboxUpload("https://cdn/2.jpg");
+    useStore.getState().handleInboxUpload("https://cdn/3.jpg");
+
+    const [third, second] = inboxItems();
+    useStore.getState().removeInboxItems([third.id, second.id]);
+
+    expect(inboxItems().map((i) => i.imageSrc)).toEqual(["https://cdn/1.jpg"]);
+  });
 });

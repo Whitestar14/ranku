@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { CellData } from "@/types";
 import { usePanZoom } from "@/hooks/usePanZoom";
 import { useCellInteraction } from "@/hooks/useCellInteraction";
@@ -6,15 +6,10 @@ import { useCellMediaUpload } from "@/hooks/useCellMediaUpload";
 import { useDropPulse, useIsDragging } from "@/state/dragState";
 import { useCropState } from "@/state/cropState";
 import { useImageTransferActions } from "@/hooks/useImageTransferActions";
-import type { PopoverAction } from "@/components/ui/PopoverMenu";
-import {
-  emptyImageActions,
-  filledImageActions,
-} from "@/components/ui/imageActions";
-import { readFileAsDataURL } from "@/utils/imageFile";
-import { useToast } from "@/context/ToastContext";
 import { DRAG_TYPE } from "@/constants/drag";
 import { openImageInfo } from "@/state/imageInfoState";
+import { useTileMenu } from "./useTileMenu";
+import { useTileFileDrop } from "./useTileFileDrop";
 
 /** How a grid tile, list row, or tier item routes a change. */
 export interface TileAdapter {
@@ -57,7 +52,6 @@ export function useTile(adapter: TileAdapter) {
     filename,
   } = adapter;
 
-  const addToast = useToast();
   const { copyImage, downloadImage } = useImageTransferActions();
   const openCropSession = useCropState((state) => state.open);
   const tileRef = useRef<HTMLDivElement>(null);
@@ -68,10 +62,6 @@ export function useTile(adapter: TileAdapter) {
     setImageNode(node);
   }, []);
   const panRef = useMemo(() => ({ current: imageNode }), [imageNode]);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
-  const [isUrlModalOpen, setIsUrlModalOpen] = useState(false);
-  const [isFileDragOver, setIsFileDragOver] = useState(false);
 
   const { isSelected, handleInteraction, clearInteraction, place } =
     useCellInteraction({
@@ -178,65 +168,6 @@ export function useTile(adapter: TileAdapter) {
   const panArmed = isSelected && canPan;
   const dragDisabled = (!hasImage && !draggableWhenEmpty) || panArmed;
 
-  const wasSelected = useRef(isSelected);
-  useEffect(() => {
-    const previously = wasSelected.current;
-    wasSelected.current = isSelected;
-    if (previously && !isSelected) setIsMenuOpen(false);
-  }, [isSelected]);
-
-  /* A long press is how a drag begins on touch. dnd-kit consumes the pointer,
-     but the browser still fires `contextmenu` when the finger lingers, so the
-     last pointer type decides whether that event means anything. */
-  const lastPointerType = useRef("mouse");
-  useEffect(() => {
-    const node = tileRef.current;
-    if (!node) return;
-    const track = (e: PointerEvent) => {
-      lastPointerType.current = e.pointerType || "mouse";
-    };
-    node.addEventListener("pointerdown", track, {
-      capture: true,
-      passive: true,
-    });
-    return () =>
-      node.removeEventListener("pointerdown", track, { capture: true });
-  }, []);
-
-  const openMenu = useCallback(
-    (e: React.MouseEvent, anchorTo?: HTMLElement | null) => {
-      e.stopPropagation();
-      if (e.type === "contextmenu") {
-        e.preventDefault();
-        if (e.button !== 2 || lastPointerType.current === "touch") return;
-      }
-      e.preventDefault();
-      if (anchorTo) {
-        const rect = anchorTo.getBoundingClientRect();
-        setAnchor({ x: rect.left + rect.width / 2, y: rect.bottom + 4 });
-      } else if (e.clientX || e.clientY) {
-        setAnchor({ x: e.clientX, y: e.clientY });
-      } else {
-        const rect = tileRef.current?.getBoundingClientRect();
-        if (rect)
-          setAnchor({ x: rect.left + rect.width / 2, y: rect.top + 12 });
-      }
-      setIsMenuOpen(true);
-    },
-    [],
-  );
-
-  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
-
-  /** Enter and Space mean "open this tile's menu" on every board surface. */
-  const openMenuFromKeyboard = useCallback(() => {
-    const rect = tileRef.current?.getBoundingClientRect();
-    setAnchor(
-      rect ? { x: rect.left + rect.width / 2, y: rect.top + 12 } : null,
-    );
-    setIsMenuOpen(true);
-  }, []);
-
   /* A pan ends where the pointer was released, and the click that follows is
      the tail of that gesture rather than a tap. The window is time-based so a
      later tap is never swallowed by a gesture that already finished. */
@@ -281,60 +212,24 @@ export function useTile(adapter: TileAdapter) {
     });
   }, [item?.id, item?.imageSrc, item?.meta]);
 
-  const handleFileDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      setIsFileDragOver(false);
-      const file = e.dataTransfer.files?.[0];
-      if (!file) return;
-      void readFileAsDataURL(file)
-        .then(setImage)
-        .catch(() => addToast("error", "Could not read that image"));
-    },
-    [setImage, addToast],
-  );
+  const fileDrop = useTileFileDrop({
+    setImage,
+    importFromUrl,
+    clearInteraction,
+  });
 
-  const handleFileDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsFileDragOver(true);
-  }, []);
-
-  const handleFileDragLeave = useCallback(() => setIsFileDragOver(false), []);
-
-  const actions = useMemo<PopoverAction[]>(
-    () =>
-      hasImage
-        ? filledImageActions({
-            onCropAdjust: openCrop,
-            onDownload: handleDownload,
-            onCopy: handleCopy,
-            onImageInfo: handleImageInfo,
-            onReturnToLibrary: returnToLibrary,
-          })
-        : emptyImageActions({
-            onChooseFile: triggerPicker,
-            onFromUrl: () => setIsUrlModalOpen(true),
-            onSearchOnline: () =>
-              window.dispatchEvent(new CustomEvent("open-inbox-search")),
-          }),
-    [
-      hasImage,
-      openCrop,
-      triggerPicker,
-      handleDownload,
-      handleCopy,
-      handleImageInfo,
-      returnToLibrary,
-    ],
-  );
-
-  const submitUrl = useCallback(
-    (url: string) => {
-      (importFromUrl ?? setImage)(url);
-      clearInteraction();
-    },
-    [importFromUrl, setImage, clearInteraction],
-  );
+  const menu = useTileMenu({
+    tileRef,
+    hasImage,
+    isSelected,
+    onCropAdjust: openCrop,
+    onDownload: handleDownload,
+    onCopy: handleCopy,
+    onImageInfo: handleImageInfo,
+    onReturnToLibrary: returnToLibrary,
+    onChooseFile: triggerPicker,
+    onFromUrl: fileDrop.openUrlModal,
+  });
 
   /* only a selected + zoomed image can be panned. */
   const panHandlers = panArmed
@@ -364,7 +259,7 @@ export function useTile(adapter: TileAdapter) {
     panHandlers,
 
     isSelected,
-    isFileDragOver,
+    isFileDragOver: fileDrop.isFileDragOver,
     isDraggingAny: useIsDragging(),
     dropPulse,
 
@@ -374,27 +269,27 @@ export function useTile(adapter: TileAdapter) {
 
     imageStyle,
 
-    isMenuOpen,
-    anchor,
-    openMenu,
-    openMenuFromKeyboard,
-    closeMenu,
-    actions,
+    isMenuOpen: menu.isMenuOpen,
+    anchor: menu.anchor,
+    openMenu: menu.openMenu,
+    openMenuFromKeyboard: menu.openMenuFromKeyboard,
+    closeMenu: menu.closeMenu,
+    actions: menu.actions,
 
     fileInputRef,
     triggerPicker,
     handleFileChange,
 
-    isUrlModalOpen,
-    closeUrlModal: () => setIsUrlModalOpen(false),
-    submitUrl,
+    isUrlModalOpen: fileDrop.isUrlModalOpen,
+    closeUrlModal: fileDrop.closeUrlModal,
+    submitUrl: fileDrop.submitUrl,
 
     activate,
     place,
     handleDoubleClick,
-    handleFileDrop,
-    handleFileDragOver,
-    handleFileDragLeave,
+    handleFileDrop: fileDrop.handleFileDrop,
+    handleFileDragOver: fileDrop.handleFileDragOver,
+    handleFileDragLeave: fileDrop.handleFileDragLeave,
     clearInteraction,
   };
 }

@@ -3,6 +3,7 @@ import { useDraggable } from "@dnd-kit/core";
 import { CellData } from "@/types";
 import { useCellInteraction } from "@/hooks/useCellInteraction";
 import { useStore } from "@/store/useStore";
+import { useBoardInteractionState } from "@/state/interactionState";
 import { useShallow } from "zustand/react/shallow";
 import { widthForHeight } from "@/utils/ui";
 import { useTile } from "@tile/useTile";
@@ -136,7 +137,7 @@ export const TierRail: React.FC<{
   children: React.ReactNode;
   justify?: "left" | "center" | "right";
 }> = ({ rowId, height, gap, children, justify }) => {
-  const isPlacing = useStore((s) => s.placement !== null);
+  const isPlacing = useBoardInteractionState((s) => s.placement !== null);
 
   const { handleInteraction } = useCellInteraction({
     type: "tier-item",

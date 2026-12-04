@@ -13,6 +13,7 @@ import { GridTile } from "./GridTile";
 import { DEFAULT_CELL_WIDTH, selectActiveBoard } from "@/core/board";
 import { DROP_TYPE } from "@/constants/drag";
 import { useIsDragging } from "@/state/dragState";
+import { useBoardInteractionState } from "@/state/interactionState";
 import { BOARD_DROP_ZONE, useCellDrop } from "@/state/cellDropState";
 import { CellDropOverlay } from "@tile/CellDropOverlay";
 
@@ -24,7 +25,7 @@ export const GridView = React.memo(function GridView() {
     return rank && rank.type === "ranking" ? rank.grid.cols : 3;
   });
   const title = useStore((s) => s.ranks[s.activeRankId]?.title ?? "");
-  const isPlacing = useStore((s) => s.placement !== null);
+  const isPlacing = useBoardInteractionState((s) => s.placement !== null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [focusIndex, setFocusIndex] = useState(0);
 

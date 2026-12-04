@@ -36,33 +36,11 @@ const sameHistory = (
   past.ranks === current.ranks &&
   past.inbox?.collections === current.inbox?.collections;
 
-type HistoryCommit = (past: HistoryState, current: HistoryState) => void;
+/** Kept as a no-op for callers/tests; store mutations now commit atomically. */
+export const flushHistory = () => {};
 
-let commitHistory: HistoryCommit | null = null;
-let pendingHistory: { past: HistoryState; current: HistoryState } | null = null;
-let flushQueued = false;
-
-/** Batches multi-write gestures into one undo entry. */
-export const flushHistory = () => {
-  if (!pendingHistory) return;
-  const { past, current } = pendingHistory;
-  pendingHistory = null;
-  commitHistory?.(past, current);
-};
-
-/** Drops both the committed and the still-queued history entry. */
 export const resetHistory = () => {
-  pendingHistory = null;
   useStore.temporal.getState().clear();
-};
-
-const queueHistoryFlush = () => {
-  if (flushQueued) return;
-  flushQueued = true;
-  queueMicrotask(() => {
-    flushQueued = false;
-    flushHistory();
-  });
 };
 
 export const useStore = create<AppState>()(
@@ -112,14 +90,6 @@ export const useStore = create<AppState>()(
           merged.rankHistory = Array.isArray(merged.rankHistory)
             ? merged.rankHistory.filter((id: string) => !!merged.ranks[id])
             : [];
-          merged.isDraggingFromDock = false;
-          merged.interactionState = null;
-          merged.placement = null;
-          merged.duplicateModalConfig = {
-            isOpen: false,
-            imageSrc: null,
-            actionToExecute: null,
-          };
           return merged;
         },
       },
@@ -131,17 +101,6 @@ export const useStore = create<AppState>()(
       }),
       equality: sameHistory,
       limit: 25,
-      handleSet: (handleSet) => (pastState, _replace, currentState) => {
-        const past = pastState as HistoryState;
-        const current = currentState as HistoryState;
-        commitHistory = (p) => handleSet(p as AppState);
-        if (pendingHistory) {
-          pendingHistory.current = current;
-        } else {
-          pendingHistory = { past, current };
-        }
-        queueHistoryFlush();
-      },
     },
   ),
 );
@@ -173,7 +132,6 @@ const rescueVanished = (before: Set<string>) => {
 };
 
 export const stepHistory = (direction: "undo" | "redo"): boolean => {
-  flushHistory();
   const temporal = useStore.temporal.getState();
   const available =
     direction === "undo" ? temporal.pastStates : temporal.futureStates;
@@ -208,7 +166,6 @@ export const stepHistory = (direction: "undo" | "redo"): boolean => {
 };
 
 export const forgetCollectionInHistory = (collectionId: string) => {
-  flushHistory();
   const temporal = useStore.temporal.getState();
   const scrub = (snapshot: HistoryState): HistoryState =>
     snapshot.inbox

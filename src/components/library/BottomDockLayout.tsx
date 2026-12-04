@@ -1,5 +1,6 @@
 import React from "react";
 import { useStore } from "@/store/useStore";
+import { useDockState } from "@/state/dockState";
 import { DockCollapsedBar } from "./dock/DockCollapsedBar";
 import { DockExpandedContent } from "./dock/DockExpandedContent";
 import { useDockDropZone } from "./dock/useDockDropZone";
@@ -22,7 +23,7 @@ export const BottomDockLayout: React.FC<{
     (s) => s.preferences.autoCloseDockOnDragDesktop ?? false,
   );
 
-  const { setActiveTab, setIsExpanded } = dock;
+  const searchFocusSeq = useDockState((s) => s.searchFocusSeq);
   const [autoFocusSearch, setAutoFocusSearch] = React.useState(false);
   const isExternalDrag = useExternalDragZone();
 
@@ -36,23 +37,18 @@ export const BottomDockLayout: React.FC<{
   const focusResetTimer = React.useRef<number | undefined>(undefined);
 
   React.useEffect(() => {
-    const handleOpenSearch = () => {
-      setActiveTab("search");
-      setIsExpanded(true);
-      setAutoFocusSearch(true);
-      // Brief timeout to let focus happen, then reset so it can be re-triggered.
-      window.clearTimeout(focusResetTimer.current);
-      focusResetTimer.current = window.setTimeout(
-        () => setAutoFocusSearch(false),
-        500,
-      );
-    };
-    window.addEventListener("open-inbox-search", handleOpenSearch);
+    if (searchFocusSeq === 0) return;
+    setAutoFocusSearch(true);
+    // Brief timeout to let focus happen, then reset so it can be re-triggered.
+    window.clearTimeout(focusResetTimer.current);
+    focusResetTimer.current = window.setTimeout(
+      () => setAutoFocusSearch(false),
+      500,
+    );
     return () => {
-      window.removeEventListener("open-inbox-search", handleOpenSearch);
       window.clearTimeout(focusResetTimer.current);
     };
-  }, [setActiveTab, setIsExpanded]);
+  }, [searchFocusSeq]);
 
   const open = dock.isExpanded;
 

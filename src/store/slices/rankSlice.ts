@@ -8,6 +8,7 @@ import type {
   ImageMeta,
   ListBoard,
   ProjectType,
+  Rank,
   TierBoard,
   TierRow,
   VisualToggleKey,
@@ -24,6 +25,7 @@ import {
 import { createBlankRank, createRankLike } from "@/utils/storage";
 import { localMeta } from "@/utils/imageMeta";
 import { DEFAULT_TIER_COLORS } from "@/utils/tierColors";
+import { PATCHABLE_FIELDS } from "@/core/board/boardFields";
 
 /** A patch any board may receive; each board applies the fields it owns. */
 export type BoardPatch = Partial<Omit<GridBoard, "id" | "type">> &
@@ -39,6 +41,8 @@ export interface RankSlice {
   handleListLength: (length: number) => void;
   /** Inserts one blank row directly after `index` in a ranked List. */
   handleInsertCellBelow: (index: number) => void;
+  /** Removes the row at `index` in a ranked List (no-op on the last row). */
+  handleRemoveCell: (index: number) => void;
   /** Inserts one blank tier directly after `index` in a tier list. */
   handleInsertTierBelow: (index: number) => void;
 
@@ -86,19 +90,11 @@ export const createRankSlice: StateCreator<
 > = (set, get) => ({
   updateActiveRank: (updates) =>
     set((state) => {
-      const current = state.ranks[state.activeRankId];
-      if (current) {
-        Object.assign(current as object, updates);
-        current.updatedAt = Date.now();
-      }
+      applyBoardPatch(state.ranks[state.activeRankId], updates);
     }),
   updateRankById: (id, updates) =>
     set((state) => {
-      const current = state.ranks[id];
-      if (current) {
-        Object.assign(current as object, updates);
-        current.updatedAt = Date.now();
-      }
+      applyBoardPatch(state.ranks[id], updates);
     }),
   handleGridChange: (next) =>
     set((state) => {
@@ -136,6 +132,15 @@ export const createRankSlice: StateCreator<
       if (!current || current.type !== "list") return;
       const at = Math.min(current.cells.length, Math.max(0, index + 1));
       current.cells.splice(at, 0, createBlankCell());
+      current.updatedAt = Date.now();
+    }),
+  handleRemoveCell: (index) =>
+    set((state) => {
+      const current = state.ranks[state.activeRankId];
+      if (!current || current.type !== "list") return;
+      if (current.cells.length <= 1) return;
+      if (index < 0 || index >= current.cells.length) return;
+      current.cells.splice(index, 1);
       current.updatedAt = Date.now();
     }),
   handleInsertTierBelow: (index) =>
@@ -453,6 +458,21 @@ const applyCellSnapshot = (cell: CellData, snap: CellSnapshot) => {
   if (snap.crop) cell.crop = snap.crop;
   else delete cell.crop;
   setCellMeta(cell, snap.meta);
+};
+
+/** Copies only fields owned by `rank.type`, ignoring undefined or foreign keys. */
+const applyBoardPatch = (rank: Rank | undefined, updates: BoardPatch) => {
+  if (!rank) return;
+  const allowed = PATCHABLE_FIELDS[rank.type];
+  const target = rank as unknown as Record<string, unknown>;
+  let changed = false;
+  for (const [key, value] of Object.entries(updates)) {
+    if (value !== undefined && allowed.has(key)) {
+      target[key] = value;
+      changed = true;
+    }
+  }
+  if (changed) rank.updatedAt = Date.now();
 };
 
 /** Gives a row an id only if it arrived without one, so ids survive a save. */

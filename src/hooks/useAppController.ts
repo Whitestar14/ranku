@@ -6,7 +6,8 @@ import { useAppShortcuts } from "@/hooks/useAppShortcuts";
 import { useShortcutState } from "@/state/shortcutState";
 import { useModalState } from "@/state/modalState";
 import { useAppTheme } from "@/hooks/useAppTheme";
-import { requestDockToggle } from "@/utils/inboxDrag";
+import { useDockState } from "@/state/dockState";
+import { useBoardInteractionState } from "@/state/interactionState";
 import {
   selectActiveRankId,
   selectActiveRank,
@@ -86,10 +87,12 @@ export function useAppController() {
   const activeRankId = useStore(selectActiveRankId);
   const activeRank = useStore(selectActiveRank);
   const ranks = useStore(selectRanks);
-  const interactionState = useStore((s) => s.interactionState);
+  const interactionState = useBoardInteractionState((s) => s.interactionState);
 
   // Actions
-  const setInteractionState = useStore((s) => s.setInteractionState);
+  const setInteractionState = useBoardInteractionState(
+    (s) => s.setInteractionState,
+  );
   const updateActiveRank = useStore((s) => s.updateActiveRank);
   const setActiveRankId = useStore((s) => s.setActiveRankId);
   const handleDeleteRank = useStore((s) => s.handleDeleteRank);
@@ -141,7 +144,7 @@ export function useAppController() {
     setIsEditingTitle,
     onToggleSidebar: toggleSidebar,
     onExport: openExport,
-    onToggleDock: requestDockToggle,
+    onToggleDock: () => useDockState.getState().toggleDock(),
   });
 
   const confirmAction = requestConfirm;

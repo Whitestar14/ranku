@@ -11,17 +11,20 @@ import type {
   AspectRatio,
   BoardBackground,
   BoardCorners,
-  GridBoard,
   GridConfig,
   LabelAlign,
-  ListBoard,
   ProjectType,
-  Rank,
-  TierBoard,
   TierSpacing,
   VisualToggleKey,
 } from "@/types";
 import type { BoardPatch } from "@/store/slices/rankSlice";
+import {
+  PROJECT_FIELDS,
+  typeAccepts,
+  type RankField,
+} from "@/core/board/boardFields";
+
+export { PROJECT_FIELDS, typeAccepts, type RankField };
 
 import type { Board } from "@/core/board";
 import {
@@ -53,70 +56,6 @@ export interface SettingsContext {
   toggle: (key: VisualToggleKey) => void;
   pickBackgroundImage: () => void;
 }
-
-type FieldsOf<T extends ProjectType> = keyof Extract<Rank, { type: T }>;
-
-/** Flattened fields each project declares.. */
-type RankField = keyof GridBoard | keyof ListBoard | keyof TierBoard;
-
-export const PROJECT_FIELDS = {
-  ranking: [
-    "grid",
-    "cells",
-    "cellWidth",
-    "imageRadius",
-    "imageGap",
-    "borderless",
-    "showNumbers",
-    "showTileLabels",
-    "labelAlign",
-    "aspectRatio",
-    "background",
-    "boardCorners",
-    "showTitle",
-    "showDate",
-    "showWatermark",
-    "captionScale",
-  ],
-  list: [
-    "cells",
-    "rowHeight",
-    "imagePadding",
-    "imageRadius",
-    "imageGap",
-    "borderless",
-    "showNumbers",
-    "showScores",
-    "showImages",
-    "showRowTitles",
-    "aspectRatio",
-    "background",
-    "boardCorners",
-    "showTitle",
-    "showDate",
-    "showWatermark",
-    "captionScale",
-  ],
-  tierlist: [
-    "tiers",
-    "rowHeight",
-    "spacing",
-    "justify",
-    "showTileLabels",
-    "labelAlign",
-    "aspectRatio",
-    "background",
-    "boardCorners",
-    "showTitle",
-    "showDate",
-    "showWatermark",
-    "captionScale",
-  ],
-} as const satisfies { [T in ProjectType]: readonly FieldsOf<T>[] };
-
-/** True when `type` owns `field` at all. */
-export const typeAccepts = (type: ProjectType, field: RankField): boolean =>
-  (PROJECT_FIELDS[type] as readonly string[]).includes(field);
 
 export interface SettingControlBase {
   /** The board field this control reads and writes. */

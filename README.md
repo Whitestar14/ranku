@@ -45,6 +45,8 @@ pnpm build
 
 ```bash
 pnpm lint # oxlint for quick iteration
+pnpm typecheck # typecheck
+pnpm format # prettier
 pnpm test # testing
 ```
 

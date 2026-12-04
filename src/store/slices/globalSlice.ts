@@ -1,36 +1,18 @@
 import { StateCreator } from "zustand";
 import { AppState, resetHistory } from "../useStore";
 import {
-  boardItems,
   checkAndRescueImages,
   resolveActiveRankId,
   targetCollectionId,
 } from "@/utils/storeUtils";
-import { GlobalState, InteractionState, Placement, Rank } from "@/types";
+import { GlobalState, Rank } from "@/types";
 import { SCHEMA_VERSION, coerceRank } from "@/utils/storage";
+import { useBoardInteractionState } from "@/state/interactionState";
+import { useDuplicateModalState } from "@/state/duplicateModalState";
 
 export interface GlobalSlice {
   /** Recently active project ids, oldest first. */
   rankHistory: string[];
-  interactionState: InteractionState;
-  /**
-   * True while an item from the dock is in flight.
-   */
-  isDraggingFromDock: boolean;
-  setIsDraggingFromDock: (value: boolean) => void;
-  placement: Placement | null;
-  setPlacement: (placement: Placement | null) => void;
-  duplicateModalConfig: {
-    isOpen: boolean;
-    imageSrc: string | null;
-    actionToExecute: (() => void) | null;
-  };
-  setInteractionState: (state: InteractionState) => void;
-  setDuplicateModalConfig: (
-    config: Partial<AppState["duplicateModalConfig"]>,
-  ) => void;
-  handleDuplicateConfirm: (dontAskAgain: boolean) => void;
-  checkDuplicateAndProceed: (imageSrc: string, action: () => void) => void;
   updateGlobalTheme: (themeUpdates: Partial<GlobalState["theme"]>) => void;
   handleClearAll: () => void;
   /** Restores a backup. False when nothing in it could be read. */
@@ -44,68 +26,8 @@ export const createGlobalSlice: StateCreator<
   [["zustand/immer", never]],
   [],
   GlobalSlice
-> = (set, get) => ({
+> = (set) => ({
   rankHistory: [],
-  interactionState: null,
-  isDraggingFromDock: false,
-  setIsDraggingFromDock: (value) => set({ isDraggingFromDock: value }),
-  placement: null,
-  setPlacement: (placement) =>
-    set({
-      placement,
-      interactionState: placement ? null : get().interactionState,
-    }),
-  duplicateModalConfig: {
-    isOpen: false,
-    imageSrc: null,
-    actionToExecute: null,
-  },
-  setInteractionState: (state) => set({ interactionState: state }),
-  setDuplicateModalConfig: (config) =>
-    set((state: AppState) => {
-      Object.assign(state.duplicateModalConfig, config);
-    }),
-  checkDuplicateAndProceed: (imageSrc, action) => {
-    const state = get();
-    const activeRank = state.ranks[state.activeRankId];
-    if (!activeRank) return;
-
-    if (state.preferences.skipDuplicateWarning) {
-      action();
-      return;
-    }
-
-    const isDuplicate = boardItems(activeRank).some(
-      (item) => item.imageSrc === imageSrc,
-    );
-
-    if (isDuplicate) {
-      set((draft: AppState) => {
-        draft.duplicateModalConfig.isOpen = true;
-        draft.duplicateModalConfig.imageSrc = imageSrc;
-        draft.duplicateModalConfig.actionToExecute = action;
-      });
-    } else {
-      action();
-    }
-  },
-
-  handleDuplicateConfirm: (dontAskAgain) => {
-    const state = get() as AppState;
-    const action = state.duplicateModalConfig.actionToExecute;
-    if (action) {
-      action();
-    }
-
-    set((draft: AppState) => {
-      if (dontAskAgain) {
-        draft.preferences.skipDuplicateWarning = true;
-      }
-      draft.duplicateModalConfig.isOpen = false;
-      draft.duplicateModalConfig.imageSrc = null;
-      draft.duplicateModalConfig.actionToExecute = null;
-    });
-  },
 
   updateGlobalTheme: (themeUpdates) =>
     set((state: AppState) => {
@@ -172,21 +94,14 @@ export const createGlobalSlice: StateCreator<
 
       if (mode === "overwrite") {
         return {
+          ...state,
           ...newState,
           ranks,
           inbox: restoredInbox,
           preferences: { ...state.preferences, ...newState.preferences },
           activeRankId: resolveActiveRankId(ranks, newState.activeRankId),
           rankHistory: [],
-          interactionState: null,
-          placement: null,
-          isDraggingFromDock: false,
-          duplicateModalConfig: {
-            isOpen: false,
-            imageSrc: null,
-            actionToExecute: null,
-          },
-        } as unknown as AppState;
+        } as AppState;
       }
 
       Object.entries(ranks).forEach(([id, rank]) => {
@@ -217,7 +132,13 @@ export const createGlobalSlice: StateCreator<
         }
       });
     });
-    if (imported) resetHistory();
+    if (imported) {
+      if (mode === "overwrite") {
+        useBoardInteractionState.getState().reset();
+        useDuplicateModalState.getState().close();
+      }
+      resetHistory();
+    }
     return imported;
   },
 
