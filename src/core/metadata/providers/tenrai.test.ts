@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { searchTenrai } from "./tenrai";
 
 const respond = (body: unknown, status = 200) =>
-  vi
-    .stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(JSON.stringify(body), { status })),
+  );
 
 const signal = () => new AbortController().signal;
 
@@ -51,8 +53,8 @@ describe("searchTenrai", () => {
     await searchTenrai("berserk", "manga", signal());
     await searchTenrai("mikasa", "characters", signal());
 
-    const [animeUrl, mangaUrl, characterUrl] = fetchMock.mock.calls.map((call) =>
-      new URL(String((call as unknown[])[0])),
+    const [animeUrl, mangaUrl, characterUrl] = fetchMock.mock.calls.map(
+      (call) => new URL(String((call as unknown[])[0])),
     );
     expect(animeUrl.pathname).toBe("/v1/anime");
     expect(animeUrl.searchParams.get("sfw")).toBe("true");

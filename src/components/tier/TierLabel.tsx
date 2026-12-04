@@ -37,10 +37,10 @@ export const TierLabel: React.FC<{
     <div
       ref={boxRef}
       aria-hidden
-      className={`absolute inset-0 grid place-items-center pointer-events-none overflow-hidden ${className}`}
+      className={`pointer-events-none absolute inset-0 grid place-items-center overflow-hidden ${className}`}
     >
       <span
-        className="font-bold text-center"
+        className="text-center font-bold"
         style={{
           color,
           fontSize: fit.fontSize,

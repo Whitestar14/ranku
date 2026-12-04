@@ -55,7 +55,7 @@ export const StashToolbar: React.FC<{ dock: DockController }> = ({ dock }) => {
             transition={motionPreset.control}
             className="flex w-full items-center justify-between gap-2"
           >
-            <span className="flex min-w-0 items-center gap-2 text-footnote font-semibold text-primary">
+            <span className="text-footnote text-primary flex min-w-0 items-center gap-2 font-semibold">
               <CornerDownRight size={15} className="shrink-0" />
               <span className="truncate">Tap a cell or tier to place</span>
             </span>
@@ -78,7 +78,7 @@ export const StashToolbar: React.FC<{ dock: DockController }> = ({ dock }) => {
             className="flex w-full items-center justify-between gap-2"
           >
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="shrink-0 rounded-full bg-primary/12 px-3 py-1.5 text-footnote font-semibold text-primary">
+              <span className="bg-primary/12 text-footnote text-primary shrink-0 rounded-full px-3 py-1.5 font-semibold">
                 {selected.size} selected
               </span>
 
@@ -155,7 +155,7 @@ export const StashToolbar: React.FC<{ dock: DockController }> = ({ dock }) => {
                 className="flex min-w-0 flex-1 items-center rounded-full p-1"
                 style={{ backgroundColor: "var(--color-control-track)" }}
               >
-                <ScrollRail className="flex-1 min-w-0" trailingSpace="pr-6">
+                <ScrollRail className="min-w-0 flex-1" trailingSpace="pr-6">
                   <div className="flex items-center gap-1">
                     {dock.collections.map((col) => (
                       <CollectionChip
@@ -184,8 +184,7 @@ export const StashToolbar: React.FC<{ dock: DockController }> = ({ dock }) => {
                 <button
                   type="button"
                   onClick={dock.addCollection}
-                  className="ml-1 grid h-7 w-7 shrink-0 place-items-center rounded-full
-                             text-muted transition-colors hover:bg-hover hover:text-primary"
+                  className="text-muted hover:bg-hover hover:text-primary ml-1 grid h-7 w-7 shrink-0 place-items-center rounded-full transition-colors"
                   title="New collection"
                   aria-label="New collection"
                 >
@@ -256,7 +255,7 @@ const CollectionChip: React.FC<{
         }}
         aria-label="Collection name"
         onClick={(e) => e.stopPropagation()}
-        className="min-w-fit border-none bg-transparent font-semibold text-text outline-none"
+        className="text-text min-w-fit border-none bg-transparent font-semibold outline-none"
       />
     ) : (
       <>
@@ -282,7 +281,7 @@ const CollectionChip: React.FC<{
                   e.stopPropagation();
                   props.onDelete();
                 }}
-                className="shrink-0 rounded-full p-0.5 text-current/60 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                className="hover:bg-destructive/10 hover:text-destructive shrink-0 rounded-full p-0.5 text-current/60 transition-colors"
                 title="Delete collection"
                 aria-label="Delete collection"
               >

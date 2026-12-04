@@ -37,16 +37,15 @@ export const DuplicateModal: React.FC<DuplicateModalProps> = ({
       }
     >
       {imageSrc && (
-        <div className="w-16 h-20 rounded-control overflow-hidden border border-hairline">
-          <img src={imageSrc} alt="" className="w-full h-full object-cover" />
+        <div className="rounded-control border-hairline h-20 w-16 overflow-hidden border">
+          <img src={imageSrc} alt="" className="h-full w-full object-cover" />
         </div>
       )}
 
       <button
         type="button"
         onClick={() => setDontAsk(!dontAsk)}
-        className="flex w-full items-center justify-between gap-2 rounded-chip px-1 pt-1
-                   text-footnote text-text select-none"
+        className="rounded-chip text-footnote text-text flex w-full items-center justify-between gap-2 px-1 pt-1 select-none"
       >
         <span>Don't ask again</span>
         <Toggle

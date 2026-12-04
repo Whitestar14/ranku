@@ -31,7 +31,10 @@ export async function fetchJson(
   } catch (error) {
     if (external?.aborted) throw error;
     if (controller.signal.aborted) {
-      throw new MetadataError("The service took too long to answer.", "network");
+      throw new MetadataError(
+        "The service took too long to answer.",
+        "network",
+      );
     }
     throw new MetadataError("Could not reach the service.", "network");
   } finally {

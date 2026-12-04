@@ -40,22 +40,22 @@ export const DockCollapsedBar: React.FC<DockCollapsedBarProps> = ({
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       style={{ touchAction: "none" }}
-      className={`absolute left-0 right-0 top-0 flex items-stretch px-2 py-1.5 h-12 gap-1 transition-opacity duration-200 ${
+      className={`absolute top-0 right-0 left-0 flex h-12 items-stretch gap-1 px-2 py-1.5 transition-opacity duration-200 ${
         inert
-          ? "opacity-0 pointer-events-none"
-          : "opacity-100 pointer-events-auto delay-75"
+          ? "pointer-events-none opacity-0"
+          : "pointer-events-auto opacity-100 delay-75"
       }`}
     >
       {isDraggingItem ? (
         <div
           aria-live="polite"
-          className="flex-1 flex items-center justify-center gap-2 text-muted"
+          className="text-muted flex flex-1 items-center justify-center gap-2"
         >
           <span aria-hidden className="flex items-center gap-1">
             {[0, 1, 2].map((i) => (
               <motion.span
                 key={i}
-                className="block w-1 h-1 rounded-full bg-current"
+                className="block h-1 w-1 rounded-full bg-current"
                 animate={{ opacity: [0.25, 1, 0.25] }}
                 transition={{
                   duration: 0.9,
@@ -71,10 +71,10 @@ export const DockCollapsedBar: React.FC<DockCollapsedBarProps> = ({
         <button
           type="button"
           aria-label="Open Library"
-          className="flex-1 min-w-0 flex items-center justify-center gap-2 text-subheadline font-medium text-text hover:bg-hover transition-colors duration-150 rounded-control"
+          className="text-subheadline text-text hover:bg-hover rounded-control flex min-w-0 flex-1 items-center justify-center gap-2 font-medium transition-colors duration-150"
           onClick={onOpenLibrary}
         >
-          <span className="truncate tracking-wide text-headline">Library</span>
+          <span className="text-headline truncate tracking-wide">Library</span>
         </button>
       )}
     </div>

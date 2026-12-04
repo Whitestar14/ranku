@@ -75,7 +75,7 @@ export const BottomDockLayout: React.FC<{
 
   return (
     <div
-      className="fixed z-rail md:px-4 flex justify-center"
+      className="z-rail fixed flex justify-center md:px-4"
       // shift by a distance of the sidebar's railwidth on desktop
       style={{
         left: "var(--dock-inset-left, 0px)",
@@ -86,7 +86,7 @@ export const BottomDockLayout: React.FC<{
       {isExternalDrag && (
         <div
           aria-hidden
-          className="absolute inset-x-0 bottom-0 h-32 z-0"
+          className="absolute inset-x-0 bottom-0 z-0 h-32"
           onDragEnter={dock.handleDragEnter}
           onDragOver={dock.handleDragOver}
           onDragLeave={dock.handleDragLeave}
@@ -96,11 +96,7 @@ export const BottomDockLayout: React.FC<{
 
       <div
         ref={setDockRefs}
-        className={`
-          relative overflow-hidden flex flex-col squircle overscroll-contain
-          ${open ? "material-thick" : "material-thin material-lit drop-shadow-xl drop-shadow-surface-elevated-deep"}
-          ${isDropActive ? "dock-drop-active" : isDockHot ? "dock-drop-hot" : ""}
-        `}
+        className={`squircle relative flex flex-col overflow-hidden overscroll-contain ${open ? "material-thick" : "material-thin material-lit drop-shadow-surface-elevated-deep drop-shadow-xl"} ${isDropActive ? "dock-drop-active" : isDockHot ? "dock-drop-hot" : ""} `}
         style={{
           width: open ? "100%" : "clamp(220px, calc(100vw - 120px), 310px)",
           maxWidth: "768px",

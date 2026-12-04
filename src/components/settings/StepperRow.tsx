@@ -39,7 +39,7 @@ export const StepperRow: React.FC<{
     <div className="flex items-center gap-1.5 px-4 py-2.5">
       <label
         htmlFor={id}
-        className="flex-1 min-w-0 truncate text-footnote font-medium text-text"
+        className="text-footnote text-text min-w-0 flex-1 truncate font-medium"
       >
         {label}
       </label>
@@ -157,11 +157,11 @@ const HoldButton: React.FC<{
       className={cn(
         "relative grid h-7 w-7 shrink-0 place-items-center rounded-full",
         "bg-surface-secondary text-text outline-none",
-        "before:absolute before:-inset-2 before:content-[''] before:rounded-full",
+        "before:absolute before:-inset-2 before:rounded-full before:content-['']",
         "transition-colors duration-150",
         "hover:bg-hover active:bg-surface-secondary",
         "focus-visible:focus-ring",
-        "disabled:opacity-40 disabled:cursor-not-allowed",
+        "disabled:cursor-not-allowed disabled:opacity-40",
         "disabled:hover:bg-surface-secondary",
       )}
     >

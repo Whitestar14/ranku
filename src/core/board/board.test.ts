@@ -25,12 +25,12 @@ describe("resolveBoardStyle", () => {
   });
 
   it("treats either a gap or a radius as a card layout", () => {
-    expect(resolveBoardStyle(makeGrid({ imageRadius: 12, imageGap: 0 })).isCard).toBe(
-      true,
-    );
-    expect(resolveBoardStyle(makeGrid({ imageRadius: 0, imageGap: 6 })).isCard).toBe(
-      true,
-    );
+    expect(
+      resolveBoardStyle(makeGrid({ imageRadius: 12, imageGap: 0 })).isCard,
+    ).toBe(true);
+    expect(
+      resolveBoardStyle(makeGrid({ imageRadius: 0, imageGap: 6 })).isCard,
+    ).toBe(true);
   });
 
   it("resolves the same object for an unchanged project", () => {
@@ -119,7 +119,9 @@ describe("per-board fields", () => {
     expect(resolveBoardStyle({ ...base, imagePadding: true }).imageInset).toBe(
       LIST_IMAGE_PADDING,
     );
-    expect(resolveBoardStyle({ ...base, imagePadding: false }).imageInset).toBe(0);
+    expect(resolveBoardStyle({ ...base, imagePadding: false }).imageInset).toBe(
+      0,
+    );
   });
 
   it("reports a grid as having no list columns", () => {

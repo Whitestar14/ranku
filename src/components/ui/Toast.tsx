@@ -30,7 +30,7 @@ export const ToastContainer: React.FC<ToastProps> = ({ toasts, onRemove }) => (
   <div
     aria-live="polite"
     aria-atomic="false"
-    className="fixed inset-x-0 z-toast flex flex-col items-center gap-1.5 px-4 pointer-events-none"
+    className="z-toast pointer-events-none fixed inset-x-0 flex flex-col items-center gap-1.5 px-4"
     style={{ top: "calc(4rem + env(safe-area-inset-top, 0px))" }}
   >
     <AnimatePresence mode="popLayout" initial={false}>
@@ -75,12 +75,11 @@ const Toast: React.FC<{
       onMouseLeave={startTimer}
       onFocusCapture={pauseTimer}
       onBlurCapture={startTimer}
-      className="pointer-events-auto flex max-w-[min(92vw,30rem)] items-center gap-2.5
-                 pl-2 pr-3.5 py-2 material-thick squircle rounded-full"
+      className="material-thick squircle pointer-events-auto flex max-w-[min(92vw,30rem)] items-center gap-2.5 rounded-full py-2 pr-3.5 pl-2"
     >
       <span
         aria-hidden
-        className="grid place-items-center w-[26px] h-[26px] shrink-0 rounded-full"
+        className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full"
         style={{
           color: tone.color,
           backgroundColor: `color-mix(in srgb, ${tone.color} 15%, transparent)`,
@@ -89,7 +88,7 @@ const Toast: React.FC<{
         <PixelIcon name={tone.icon} size={18} />
       </span>
 
-      <span className="min-w-0 text-footnote font-medium text-text leading-snug">
+      <span className="text-footnote text-text min-w-0 leading-snug font-medium">
         {toast.message}
       </span>
 
@@ -100,9 +99,7 @@ const Toast: React.FC<{
             toast.action?.();
             dismiss();
           }}
-          className="shrink-0 ml-0.5 px-2 h-7 rounded-full text-footnote font-semibold
-                     text-primary hover:bg-hover active:opacity-70
-                     transition-colors duration-150"
+          className="text-footnote text-primary hover:bg-hover ml-0.5 h-7 shrink-0 rounded-full px-2 font-semibold transition-colors duration-150 active:opacity-70"
         >
           {toast.actionLabel}
         </button>

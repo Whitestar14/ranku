@@ -8,9 +8,9 @@ export const DockHeader: React.FC<{
   /** Trailing controls, e.g. the Library's Stash/Search switch. */
   children?: React.ReactNode;
 }> = ({ title, onCollapse, children }) => (
-  <div className="h-12 flex items-center justify-between gap-3 pl-5 pr-1 sm:pr-2 select-none shrink-0 border-b border-hairline">
+  <div className="border-hairline flex h-12 shrink-0 items-center justify-between gap-3 border-b pr-1 pl-5 select-none sm:pr-2">
     <div
-      className="flex flex-1 items-center gap-4 min-w-0 cursor-pointer"
+      className="flex min-w-0 flex-1 cursor-pointer items-center gap-4"
       onClick={onCollapse}
     >
       <span className="min-w-0 flex-1 overflow-hidden" title={title}>
@@ -25,7 +25,7 @@ export const DockHeader: React.FC<{
         e.stopPropagation();
         onCollapse();
       }}
-      className="flex justify-center items-center text-muted hover:text-text transition-colors p-1.5 rounded-full hover:bg-hover shrink-0"
+      className="text-muted hover:text-text hover:bg-hover flex shrink-0 items-center justify-center rounded-full p-1.5 transition-colors"
       title="Collapse dock"
       aria-label="Collapse dock"
     >

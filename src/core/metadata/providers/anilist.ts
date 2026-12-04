@@ -118,7 +118,7 @@ function toCharacter(character: AniListCharacter): MediaResult[] {
 export async function searchAniList(
   query: string,
   mode: SearchMode,
-  signal: AbortSignal
+  signal: AbortSignal,
 ): Promise<MediaResult[]> {
   const init: RequestInit = {
     method: "POST",
@@ -131,10 +131,7 @@ export async function searchAniList(
     }),
   };
 
-  const payload = (await fetchJson(
-    ANILIST_ENDPOINT,
-    init,
-  )) as AniListPayload;
+  const payload = (await fetchJson(ANILIST_ENDPOINT, init)) as AniListPayload;
   if (payload.errors?.length) {
     throw new MetadataError(payload.errors[0].message);
   }

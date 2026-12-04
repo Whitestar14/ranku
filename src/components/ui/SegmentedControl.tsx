@@ -53,21 +53,21 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       role="radiogroup"
-      className={`relative flex items-center p-[2px] squircle ${shape} ${className}`}
+      className={`squircle relative flex items-center p-[2px] ${shape} ${className}`}
       style={{ backgroundColor: "var(--color-control-track)" }}
     >
       {/* Fill mode can measure its own width, so one pill serves every segment. */}
       {!hug && (
         <motion.span
           aria-hidden
-          className={`absolute inset-y-[2px] left-[2px] pointer-events-none z-0 ${shape}`}
+          className={`pointer-events-none absolute inset-y-[2px] left-[2px] z-0 ${shape}`}
           style={{ width: `calc((100% - 4px) / ${options.length})` }}
           initial={false}
           animate={{ x: `${activeIndex * 100}%` }}
           transition={motionPreset.control}
         >
           <span
-            className="block w-full h-full"
+            className="block h-full w-full"
             style={{
               ...pillStyle,
               backgroundColor: "var(--color-control-thumb)",
@@ -101,17 +101,11 @@ export function SegmentedControl<T extends string>({
             /* `px-2` in fill mode rather than `px-3`: five segments in a 20rem
                rail left so little room that a large system font size truncated
                every label to an ellipsis ("9:16" rendered as "9..."). */
-            className={`
-              relative z-10 flex items-center justify-center gap-1.5
-              py-1.5 text-footnote transition-colors duration-150
-              outline-none focus-visible:focus-ring ${shape}
-              ${hug ? "px-3" : "flex-1 min-w-0 px-2"}
-              ${
-                isActive
-                  ? "font-semibold text-text"
-                  : "font-medium text-muted hover:text-text"
-              }
-            `}
+            className={`text-footnote focus-visible:focus-ring relative z-10 flex items-center justify-center gap-1.5 py-1.5 transition-colors duration-150 outline-none ${shape} ${hug ? "px-3" : "min-w-0 flex-1 px-2"} ${
+              isActive
+                ? "text-text font-semibold"
+                : "text-muted hover:text-text font-medium"
+            } `}
           >
             {/* Hug mode cannot pre-measure, so the pill lives in the segment
                 that is active and motion animates it across. */}
@@ -119,7 +113,7 @@ export function SegmentedControl<T extends string>({
               <motion.span
                 aria-hidden
                 layoutId={pillId}
-                className={`absolute inset-0 pointer-events-none ${shape}`}
+                className={`pointer-events-none absolute inset-0 ${shape}`}
                 style={{
                   ...pillStyle,
                   backgroundColor: "var(--color-control-thumb)",
@@ -128,7 +122,7 @@ export function SegmentedControl<T extends string>({
               />
             )}
             {option.icon && (
-              <span className="relative shrink-0 flex items-center">
+              <span className="relative flex shrink-0 items-center">
                 {option.icon}
               </span>
             )}

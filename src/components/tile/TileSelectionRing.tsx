@@ -13,9 +13,7 @@ export const TileSelectionRing: React.FC<{
     className="pointer-events-none absolute inset-0 z-20"
     style={{
       borderRadius: radius || undefined,
-      boxShadow: `inset 0 0 0 ${
-        isOver ? 2.5 : 2
-      }px var(--color-primary)`,
+      boxShadow: `inset 0 0 0 ${isOver ? 2.5 : 2}px var(--color-primary)`,
     }}
   />
 );

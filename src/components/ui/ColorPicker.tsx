@@ -373,9 +373,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
             zIndex: 160,
             transformOrigin: coords?.above ? "bottom center" : "top center",
           }}
-          className="w-[248px] max-h-[calc(100dvh-20px)] overflow-y-auto scrollbar-ios
-                     p-3.5 material-thick squircle rounded-card
-                     flex flex-col gap-3 select-none"
+          className="scrollbar-ios material-thick squircle rounded-card flex max-h-[calc(100dvh-20px)] w-[248px] flex-col gap-3 overflow-y-auto p-3.5 select-none"
         >
           <div
             ref={svRef}
@@ -405,8 +403,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                 v: clamp01(hsv.v + delta[1]),
               });
             }}
-            className="relative h-[132px] rounded-chip touch-none cursor-crosshair overflow-hidden
-                       outline-none focus-visible:focus-ring"
+            className="rounded-chip focus-visible:focus-ring relative h-[132px] cursor-crosshair touch-none overflow-hidden outline-none"
             style={{
               backgroundColor: hueColor,
               backgroundImage:
@@ -415,7 +412,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
           >
             <span
               aria-hidden
-              className="absolute w-4 h-4 rounded-full border-2 border-white pointer-events-none"
+              className="pointer-events-none absolute h-4 w-4 rounded-full border-2 border-white"
               style={{
                 left: `calc(${hsv.s * 100}% - 8px)`,
                 top: `calc(${(1 - hsv.v) * 100}% - 8px)`,
@@ -454,12 +451,11 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                   v: hsv.v,
                 });
               }}
-              className="relative w-11 h-11 shrink-0 rounded-full touch-none cursor-crosshair
-                         outline-none focus-visible:focus-ring"
+              className="focus-visible:focus-ring relative h-11 w-11 shrink-0 cursor-crosshair touch-none rounded-full outline-none"
             >
               <span
                 aria-hidden
-                className="absolute inset-0 rounded-full pointer-events-none"
+                className="pointer-events-none absolute inset-0 rounded-full"
                 style={{
                   backgroundImage:
                     "conic-gradient(from 0deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)",
@@ -471,8 +467,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
               />
               <span
                 aria-hidden
-                className="absolute left-1/2 top-1/2 w-[18px] h-[18px] -ml-[9px] -mt-[9px]
-                           rounded-full pointer-events-none"
+                className="pointer-events-none absolute top-1/2 left-1/2 -mt-[9px] -ml-[9px] h-[18px] w-[18px] rounded-full"
                 style={{
                   backgroundColor: hex,
                   boxShadow:
@@ -481,8 +476,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
               />
               <span
                 aria-hidden
-                className="absolute left-1/2 top-1/2 w-[7px] h-[7px] -ml-[3.5px] -mt-[3.5px]
-                           rounded-full bg-white pointer-events-none"
+                className="pointer-events-none absolute top-1/2 left-1/2 -mt-[3.5px] -ml-[3.5px] h-[7px] w-[7px] rounded-full bg-white"
                 style={{
                   transform: `rotate(${hsv.h}deg) translateY(-19px)`,
                   boxShadow: "0 0 0 1.5px rgba(0,0,0,0.4)",
@@ -525,7 +519,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                     aria-label={`Use ${preset}`}
                     aria-pressed={active}
                     onClick={() => commit(hexToHsv(preset))}
-                    className="w-6 h-6 rounded-full transition-transform duration-100 active:scale-90"
+                    className="h-6 w-6 rounded-full transition-transform duration-100 active:scale-90"
                     style={{
                       backgroundColor: preset,
                       boxShadow: active
@@ -554,15 +548,15 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
         aria-label={`${label}: ${value}`}
         title={`${label}: ${value}`}
         className={cn(
-          "relative block shrink-0 rounded-chip p-0 transition-transform duration-150",
-          "active:scale-95 outline-none focus-visible:focus-ring",
+          "rounded-chip relative block shrink-0 p-0 transition-transform duration-150",
+          "focus-visible:focus-ring outline-none active:scale-95",
           "disabled:opacity-40 disabled:active:scale-100",
           className,
         )}
       >
         {trigger ?? (
           <span
-            className="block w-7 h-7 rounded-chip"
+            className="rounded-chip block h-7 w-7"
             style={{
               backgroundColor: normalizedValue,
               boxShadow: "inset 0 0 0 0.5px var(--material-hairline)",

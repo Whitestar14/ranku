@@ -130,11 +130,11 @@ export const SettingsModal: React.FC = () => {
       isOpen={isOpen}
       onClose={close}
       title="Settings"
-      className="max-w-110 h-[min(76dvh,620px)]"
+      className="h-[min(76dvh,620px)] max-w-110"
       contentClassName="p-0 flex-1 min-h-0 flex flex-col"
       onDone={close}
     >
-      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar overscroll-contain p-4 flex flex-col gap-6">
+      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4">
         <SettingsSection title="Appearance">
           <SettingRow
             as="div"
@@ -157,7 +157,7 @@ export const SettingsModal: React.FC = () => {
 
           <div className="flex flex-col gap-3 px-4 py-3.5">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-footnote font-semibold text-text">
+              <span className="text-footnote text-text font-semibold">
                 Accent Colour
               </span>
               <span className="text-caption-1 text-muted">

@@ -44,10 +44,8 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
           onContextMenu={(e) => onContextMenu(e, item)}
           className={cn(
             MEDIA_CARD,
-            "transition-[transform,opacity] duration-150 ease-out ring-3 ring-transparent",
-            isDragging
-              ? MEDIA_CARD_DRAGGING
-              : !draggingAny && MEDIA_CARD_HOVER,
+            "ring-3 ring-transparent transition-[transform,opacity] duration-150 ease-out",
+            isDragging ? MEDIA_CARD_DRAGGING : !draggingAny && MEDIA_CARD_HOVER,
           )}
         >
           <AppImage
@@ -56,7 +54,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
             loading="lazy"
             decoding="async"
             className={cn(
-              "w-full h-full object-cover pointer-events-none bg-surface-secondary",
+              "bg-surface-secondary pointer-events-none h-full w-full object-cover",
               isAdded && "opacity-55 grayscale",
             )}
           />
@@ -75,7 +73,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
               else onAdd(item.imageUrl, meta);
             }}
             className={cn(
-              "group/badge absolute top-1.5 right-1.5 z-10 grid place-items-center size-6",
+              "group/badge absolute top-1.5 right-1.5 z-10 grid size-6 place-items-center",
               "rounded-tile touch-target transition-[transform,background-color,color] duration-150 active:scale-95",
               isAdded
                 ? "bg-accent-green text-on-accent hover:bg-destructive hover:text-white"
@@ -101,7 +99,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
           </button>
         </div>
 
-        <span className="h-[2.1em] px-0.5 text-caption-1 leading-tight text-muted line-clamp-2">
+        <span className="text-caption-1 text-muted line-clamp-2 h-[2.1em] px-0.5 leading-tight">
           {item.title}
         </span>
       </div>

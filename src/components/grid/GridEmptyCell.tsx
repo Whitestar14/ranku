@@ -26,13 +26,9 @@ export const GridEmptyCell: React.FC<GridEmptyCellProps> = ({
         : `Add image to position ${index + 1}`
     }
     onClick={onOpen}
-    className={`absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-1.5
-               card-veil transition-colors duration-150
-               ${
-                 isPlacementTarget
-                   ? "text-primary bg-primary/10"
-                   : "cursor-pointer"
-               }`}
+    className={`card-veil absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-1.5 transition-colors duration-150 ${
+      isPlacementTarget ? "text-primary bg-primary/10" : "cursor-pointer"
+    }`}
     style={
       isPlacementTarget
         ? undefined
@@ -40,11 +36,9 @@ export const GridEmptyCell: React.FC<GridEmptyCellProps> = ({
     }
   >
     <span
-      className={`flex items-center justify-center rounded-full media-scrim
-                  w-[19cqi] h-[19cqi] min-w-8 min-h-8 max-w-14 max-h-14
-                  transition-transform duration-200 ease-spring ${
-                    isDraggingAny ? "scale-110" : "group-hover/tile:scale-105"
-                  }`}
+      className={`media-scrim ease-spring flex h-[19cqi] max-h-14 min-h-8 w-[19cqi] max-w-14 min-w-8 items-center justify-center rounded-full transition-transform duration-200 ${
+        isDraggingAny ? "scale-110" : "group-hover/tile:scale-105"
+      }`}
       style={
         isDraggingAny
           ? {
@@ -55,7 +49,7 @@ export const GridEmptyCell: React.FC<GridEmptyCellProps> = ({
           : undefined
       }
     >
-      <PixelIcon name="plus" size={18} className="w-[46%] h-[46%]" />
+      <PixelIcon name="plus" size={18} className="h-[46%] w-[46%]" />
     </span>
     <span className="text-caption-1 font-medium opacity-80 transition-opacity duration-150 group-hover/tile:opacity-100">
       {isPlacementTarget ? "Place" : "Add"}

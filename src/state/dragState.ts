@@ -30,7 +30,7 @@ export const useDragState = create<DragState>((set) => ({
     set((s) =>
       s.activeDrag && s.activeDrag.overTarget !== over
         ? { activeDrag: { ...s.activeDrag, overTarget: over } }
-        : s
+        : s,
     ),
   setLastDrop: (id) =>
     set((s) => ({ lastDrop: { id, seq: (s.lastDrop?.seq ?? 0) + 1 } })),

@@ -17,10 +17,7 @@ export const KeyCap: React.FC<{ children: React.ReactNode }> = ({
       : null;
 
   return (
-    <kbd
-      className="inline-grid place-items-center min-w-6 h-6 px-1.5 rounded-hairline
-                 material-thin text-caption-1 font-medium text-text font-mono"
-    >
+    <kbd className="rounded-hairline material-thin text-caption-1 text-text inline-grid h-6 min-w-6 place-items-center px-1.5 font-mono font-medium">
       {glyph ? <PixelText text={glyph} height={14} /> : children}
     </kbd>
   );

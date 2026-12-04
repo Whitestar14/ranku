@@ -47,7 +47,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       contentClassName="flex flex-col gap-4"
       footerFlush
       footer={
-        <div className="flex flex-col gap-2 px-4 pb-4 pt-1">
+        <div className="flex flex-col gap-2 px-4 pt-1 pb-4">
           <Button
             fullWidth
             size="lg"

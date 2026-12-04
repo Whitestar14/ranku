@@ -26,7 +26,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
 
       <div
         aria-hidden
-        className="absolute inset-x-0 top-0 h-36 pointer-events-none opacity-[0.05]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-36 opacity-[0.05]"
         style={{
           backgroundImage:
             "repeating-conic-gradient(var(--color-text) 0% 25%, transparent 0% 50%)",
@@ -43,11 +43,11 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
           <PixelWordmark height={21} className="text-text" />
         </span>
 
-        <span aria-hidden className="flex items-center gap-1 mt-4">
+        <span aria-hidden className="mt-4 flex items-center gap-1">
           {BRAND_PALETTE.map((color, i) => (
             <span
               key={i}
-              className="block w-1 h-1 rounded-[1px]"
+              className="block h-1 w-1 rounded-[1px]"
               style={{ backgroundColor: color }}
             />
           ))}
@@ -75,7 +75,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
                 <span className="sr-only"> (opens in a new tab)</span>
               </>
             }
-            className="min-h-11.5 flex justify-center items-center py-0"
+            className="flex min-h-11.5 items-center justify-center py-0"
           />
           <SettingRow
             as="div"
@@ -100,18 +100,16 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
         </SettingButtonGroup>
       </div>
 
-      <p className="relative px-7 pb-6 text-caption-1 text-muted/70 text-center leading-relaxed">
+      <p className="text-caption-1 text-muted/70 relative px-7 pb-6 text-center leading-relaxed">
         The easiest and sleekest way to make 3×3s, tier grids and beautiful
         anime posters.
       </p>
 
-      <div className="relative border-t border-hairline">
+      <div className="border-hairline relative border-t">
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-3.5 text-body font-semibold text-primary
-                     hover:bg-hover active:bg-black/5 dark:active:bg-white/5
-                     transition-colors duration-150"
+          className="text-body text-primary hover:bg-hover w-full py-3.5 font-semibold transition-colors duration-150 active:bg-black/5 dark:active:bg-white/5"
         >
           Done
         </button>

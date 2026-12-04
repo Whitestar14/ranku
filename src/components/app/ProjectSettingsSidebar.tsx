@@ -164,8 +164,8 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
 
       <div
         aria-hidden={!isOpen || undefined}
-        className={`fixed inset-0 bg-overlay z-rail-panel md:hidden transition-opacity duration-200 ${
-          isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        className={`bg-overlay z-rail-panel fixed inset-0 transition-opacity duration-200 md:hidden ${
+          isOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={onClose}
       />
@@ -175,17 +175,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
         tabIndex={-1}
         inert={!isOpen || undefined}
         aria-label="Project settings"
-        className={`
-          shrink-0 overflow-hidden
-          z-rail-panel
-          fixed top-14 bottom-0 left-0
-          md:relative md:top-auto md:bottom-auto md:left-auto
-          rounded-r-panel md:rounded-none
-          ${rail.animateWidth ? "transition-[width,opacity] duration-240 ease-emphasized" : "transition-none"}
-          outline-none
-          ${isOpen ? "rail-elevation" : ""}
-          ${rail.isResizing ? "select-none" : ""}
-        `}
+        className={`z-rail-panel rounded-r-panel fixed top-14 bottom-0 left-0 shrink-0 overflow-hidden md:relative md:top-auto md:bottom-auto md:left-auto md:rounded-none ${rail.animateWidth ? "ease-emphasized transition-[width,opacity] duration-240" : "transition-none"} outline-none ${isOpen ? "rail-elevation" : ""} ${rail.isResizing ? "select-none" : ""} `}
         style={{
           width: isOpen ? `min(${rail.railWidth}px, 86vw)` : "0rem",
           opacity: isOpen ? 1 : 0,
@@ -199,7 +189,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
             : undefined,
         }}
       >
-        <div className="w-full h-full flex flex-col">
+        <div className="flex h-full w-full flex-col">
           <ProjectHeader
             title={project.title}
             label={meta.longLabel}
@@ -218,7 +208,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
           />
 
           <motion.div
-            className="flex-1 overflow-y-auto scrollbar-ios overflow-x-hidden overscroll-contain"
+            className="scrollbar-ios flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
             initial={false}
             animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
             transition={motionPreset.sheet}

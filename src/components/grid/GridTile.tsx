@@ -63,7 +63,7 @@ const GridTilePoster = React.memo(function GridTilePoster({
 }: GridTilePosterProps) {
   return (
     <div
-      className="relative w-full h-full overflow-hidden squircle"
+      className="squircle relative h-full w-full overflow-hidden"
       style={{ borderRadius: radius, boxShadow: shadow }}
     >
       <PosterImage
@@ -202,7 +202,7 @@ export const GridTile = React.memo(function GridTile({
           : `Position ${index + 1}, empty`
       }
       data-cell-index={index}
-      className={`tile item-enter group/tile relative select-none outline-none @container ${
+      className={`tile item-enter group/tile @container relative outline-none select-none ${
         tile.hasImage ? "touch-none" : ""
       } ${isDragging ? "z-30 opacity-25" : "z-0"}`}
       style={

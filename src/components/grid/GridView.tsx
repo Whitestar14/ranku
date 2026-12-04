@@ -127,7 +127,7 @@ export const GridView = React.memo(function GridView() {
         aria-rowcount={Math.ceil(count / cols)}
         aria-colcount={cols}
         onKeyDown={handleKeyDown}
-        className="grid relative w-full mx-auto"
+        className="relative mx-auto grid w-full"
         style={{
           ...boardStyle,
           borderRadius: seamless ? board.boardRadius : undefined,

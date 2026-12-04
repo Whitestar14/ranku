@@ -20,8 +20,8 @@ export const ListView = React.memo(function ListView() {
   const showsFrame = !board.borderless && !isStacked;
 
   return (
-    <div className="flex flex-col w-full">
-      <div data-export-board="" className="flex flex-col w-full">
+    <div className="flex w-full flex-col">
+      <div data-export-board="" className="flex w-full flex-col">
         <SortableContext
           items={cells.map((c) => c.id)}
           strategy={verticalListSortingStrategy}
@@ -29,7 +29,7 @@ export const ListView = React.memo(function ListView() {
           <div
             className={`flex flex-col ${
               !isStacked && board.boardRadius > 0 ? "overflow-hidden" : ""
-            } ${showsFrame ? "border border-hairline" : ""}`}
+            } ${showsFrame ? "border-hairline border" : ""}`}
             style={{
               gap: rowGap || undefined,
               borderRadius: isStacked ? undefined : board.boardRadius,

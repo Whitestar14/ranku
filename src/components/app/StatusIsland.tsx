@@ -46,15 +46,14 @@ export const StatusIsland: React.FC<{
   return (
     <div className="relative shrink-0">
       <div
-        className={`relative grid place-items-center h-8 w-8 touch-target rounded-full
-                    material-thin transition-colors duration-150 ${
-                      idle ? "text-muted" : "text-text"
-                    }`}
+        className={`touch-target material-thin relative grid h-8 w-8 place-items-center rounded-full transition-colors duration-150 ${
+          idle ? "text-muted" : "text-text"
+        }`}
       >
         {success && !reduceMotion && (
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-full overflow-hidden"
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
           >
             {[0, 1].map((i) => (
               <motion.span
@@ -103,11 +102,7 @@ export const StatusIsland: React.FC<{
               exit={{ opacity: 0 }}
               whileTap={busy ? undefined : { scale: 0.9 }}
               transition={motionPreset.snappy}
-              className="relative z-10 grid h-8 w-8 place-items-center rounded-full
-                         touch-target
-                         text-muted hover:text-text hover:bg-hover
-                         focus-visible:focus-ring active:opacity-70
-                         disabled:cursor-not-allowed disabled:opacity-40"
+              className="touch-target text-muted hover:text-text hover:bg-hover focus-visible:focus-ring relative z-10 grid h-8 w-8 place-items-center rounded-full active:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus size={18} strokeWidth={2} />
             </motion.button>

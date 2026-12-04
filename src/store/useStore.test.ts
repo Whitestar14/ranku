@@ -66,7 +66,9 @@ describe("useStore rehydration", () => {
     await useStore.persist.rehydrate();
 
     /* Reading a save is not an edit: there is nothing to undo afterwards. */
-    expect(Object.keys(useStore.getState().ranks).sort()).toEqual([...ids].sort());
+    expect(Object.keys(useStore.getState().ranks).sort()).toEqual(
+      [...ids].sort(),
+    );
     expect(useStore.temporal.getState().pastStates).toHaveLength(0);
 
     /* One real edit is one undo step. */
@@ -77,6 +79,8 @@ describe("useStore rehydration", () => {
     /* Undoing that edit rewinds the board it touched — never the workspace the
        load brought in. */
     expect(stepHistory("undo")).toBe(true);
-    expect(Object.keys(useStore.getState().ranks).sort()).toEqual([...ids].sort());
+    expect(Object.keys(useStore.getState().ranks).sort()).toEqual(
+      [...ids].sort(),
+    );
   });
 });

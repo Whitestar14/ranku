@@ -25,12 +25,9 @@ export const Slider: React.FC<SliderProps> = ({
 
   const clamp = useCallback(
     (v: number) => Math.max(min, Math.min(max, v)),
-    [min, max]
+    [min, max],
   );
-  const snap = useCallback(
-    (v: number) => Math.round(v / step) * step,
-    [step]
-  );
+  const snap = useCallback((v: number) => Math.round(v / step) * step, [step]);
 
   const safe = clamp(value);
   const pct = max === min ? 0 : ((safe - min) / (max - min)) * 100;
@@ -44,7 +41,7 @@ export const Slider: React.FC<SliderProps> = ({
       const ratio = Math.max(0, Math.min(1, (clientX - left) / width));
       return snap(clamp(min + ratio * (max - min)));
     },
-    [min, max, snap, clamp, safe]
+    [min, max, snap, clamp, safe],
   );
 
   return (
@@ -58,9 +55,9 @@ export const Slider: React.FC<SliderProps> = ({
       tabIndex={0}
       className={cn(
         // 44pt tall hit area; the visible track stays 4pt and stays centred.
-        "relative flex items-center w-full h-11 cursor-pointer select-none touch-none",
-        "outline-none focus-visible:focus-ring rounded-full",
-        className
+        "relative flex h-11 w-full cursor-pointer touch-none items-center select-none",
+        "focus-visible:focus-ring rounded-full outline-none",
+        className,
       )}
       onKeyDown={(e) => {
         const big = step * 10;
@@ -100,11 +97,11 @@ export const Slider: React.FC<SliderProps> = ({
       }}
     >
       <div
-        className="absolute inset-x-0 h-1 rounded-full overflow-hidden"
+        className="absolute inset-x-0 h-1 overflow-hidden rounded-full"
         style={{ backgroundColor: "var(--color-surface-secondary)" }}
       >
         <div
-          className="h-full bg-primary rounded-full"
+          className="bg-primary h-full rounded-full"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -113,7 +110,7 @@ export const Slider: React.FC<SliderProps> = ({
         /* Positioned with `left` but deliberately not transitioned: the thumb
            must track the finger exactly, and animating `left` would drive a
            layout pass per frame. */
-        className="absolute h-[26px] w-[26px] -translate-x-1/2 rounded-full bg-white pointer-events-none"
+        className="pointer-events-none absolute h-[26px] w-[26px] -translate-x-1/2 rounded-full bg-white"
         style={{
           left: `${pct}%`,
           boxShadow:

@@ -39,7 +39,9 @@ describe("searchMetadata", () => {
   it("answers with the chosen catalogue without waiting for the fallback", async () => {
     anilist.mockResolvedValue(hits("anilist"));
 
-    const result = await searchMetadata("naruto", "anime", { prefer: "anilist" });
+    const result = await searchMetadata("naruto", "anime", {
+      prefer: "anilist",
+    });
 
     expect(result.source).toBe("anilist");
     expect(result.degraded).toBe(false);

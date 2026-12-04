@@ -38,9 +38,9 @@ export const ProjectHeader: React.FC<ProjectHeaderProps> = ({
   onDeleteProject,
   canDelete,
 }) => (
-  <div className="flex shrink-0 items-center gap-2 border-b border-hairline bg-rail px-2.5 py-2.5">
+  <div className="border-hairline bg-rail flex shrink-0 items-center gap-2 border-b px-2.5 py-2.5">
     <span
-      className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] squircle"
+      className="squircle grid h-8 w-8 shrink-0 place-items-center rounded-[9px]"
       style={{
         backgroundColor: `color-mix(in srgb, ${tint} 18%, transparent)`,
         color: tint,
@@ -50,12 +50,7 @@ export const ProjectHeader: React.FC<ProjectHeaderProps> = ({
     </span>
 
     <div className="flex min-w-0 flex-1 flex-col">
-      <PixelText
-        text={label}
-        height={7}
-        fit
-        className="block text-muted/75"
-      />
+      <PixelText text={label} height={7} fit className="text-muted/75 block" />
 
       <div className="flex min-w-0 items-center gap-1">
         {isRenaming ? (
@@ -69,15 +64,13 @@ export const ProjectHeader: React.FC<ProjectHeaderProps> = ({
               if (e.key === "Escape") onCancelRename();
             }}
             aria-label="Project name"
-            className="-mx-1.5 h-7 min-w-0 flex-1 rounded-chip bg-transparent px-1.5
-                       text-headline font-semibold text-text outline-none
-                       focus-visible:focus-ring"
+            className="rounded-chip text-headline text-text focus-visible:focus-ring -mx-1.5 h-7 min-w-0 flex-1 bg-transparent px-1.5 font-semibold outline-none"
           />
         ) : (
-          <div className="marquee-host -mx-1.5 flex min-w-0 flex-1 items-center rounded-chip px-1.5">
+          <div className="marquee-host rounded-chip -mx-1.5 flex min-w-0 flex-1 items-center px-1.5">
             <MarqueeText
               text={title}
-              className="min-w-0 flex-1 text-headline font-semibold text-text"
+              className="text-headline text-text min-w-0 flex-1 font-semibold"
             />
           </div>
         )}

@@ -127,7 +127,7 @@ const CustomDragOverlay = () => {
   if (data.type === DRAG_TYPE.TIER_ROW) {
     return (
       <div
-        className="flex items-center justify-center px-5 py-3 material-thick rounded-tile pointer-events-none squircle"
+        className="material-thick rounded-tile squircle pointer-events-none flex items-center justify-center px-5 py-3"
         style={{
           backgroundColor: data.color || "var(--color-surface-elevated)",
           minWidth: 96,
@@ -135,7 +135,7 @@ const CustomDragOverlay = () => {
         }}
       >
         <span
-          className="text-title-2 font-bold truncate"
+          className="text-title-2 truncate font-bold"
           style={{ color: data.textColor || "#fff" }}
         >
           {data.label || ""}
@@ -154,7 +154,7 @@ const CustomDragOverlay = () => {
     const size = previewSize(data.aspectRatio, data.width, rank.aspectRatio);
     return (
       <div
-        className="overflow-hidden pointer-events-none material squircle rounded-tile shadow-(--material-shadow-high)"
+        className="material squircle rounded-tile pointer-events-none overflow-hidden shadow-(--material-shadow-high)"
         style={{
           width: size.width,
           aspectRatio: size.aspectRatio,
@@ -166,7 +166,7 @@ const CustomDragOverlay = () => {
           src={data.imageSrc}
           alt=""
           noPlaceholder
-          className="w-full h-full"
+          className="h-full w-full"
         />
       </div>
     );
@@ -175,7 +175,7 @@ const CustomDragOverlay = () => {
   const size = previewSize(data.aspectRatio, data.width, rank.aspectRatio);
   return (
     <div
-      className="overflow-hidden pointer-events-none material squircle rounded-tile shadow-(--material-shadow-high)"
+      className="material squircle rounded-tile pointer-events-none overflow-hidden shadow-(--material-shadow-high)"
       style={{
         width: size.width,
         aspectRatio: size.aspectRatio,
@@ -187,7 +187,7 @@ const CustomDragOverlay = () => {
         src={data.imageSrc}
         alt=""
         noPlaceholder
-        className="w-full h-full"
+        className="h-full w-full"
       />
     </div>
   );
@@ -209,8 +209,7 @@ const DragPreview: React.FC = () => {
   const { active, activatorEvent } = useDndContext();
   const ref = useRef<HTMLDivElement>(null);
   const activeData = active?.data.current as
-    | { isRow?: boolean; index?: number }
-    | undefined;
+    { isRow?: boolean; index?: number } | undefined;
   const isRow = !!activeData?.isRow;
   const rowIndex = activeData?.index;
 
@@ -274,7 +273,7 @@ const DragPreview: React.FC = () => {
     <div
       ref={ref}
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-9999 opacity-0 will-change-transform"
+      className="pointer-events-none fixed top-0 left-0 z-9999 opacity-0 will-change-transform"
     >
       <div className={isRow ? "" : "-translate-x-1/2 -translate-y-1/2"}>
         <CustomDragOverlay />

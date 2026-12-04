@@ -14,11 +14,11 @@ export const LoadingScreen: React.FC = () => {
     <motion.div
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-background z-9999 grid place-items-center overflow-hidden"
+      className="bg-background fixed inset-0 z-9999 grid place-items-center overflow-hidden"
     >
       <div
         aria-hidden
-        className="absolute inset-0 pointer-events-none opacity-[0.06]"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{
           backgroundImage:
             "repeating-conic-gradient(var(--color-text) 0% 25%, transparent 0% 50%)",

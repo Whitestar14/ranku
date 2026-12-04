@@ -146,7 +146,7 @@ const Sprite: React.FC<{ pal: Pal }> = ({ pal }) => (
     height={SPRITE_H * U}
     viewBox={`0 0 ${SPRITE_W} ${SPRITE_H}`}
     shapeRendering="crispEdges"
-    className="absolute left-0 top-0"
+    className="absolute top-0 left-0"
   >
     {(Object.keys(SPRITE_PATHS) as Key[]).map((k) => (
       <path key={k} d={SPRITE_PATHS[k]} fill={pal[k]} />
@@ -662,7 +662,7 @@ export const HolidayTrim: React.FC<HolidayTrimProps> = ({ isDark = true }) => {
                 width={width}
                 height={SAG + U + 4}
                 shapeRendering="crispEdges"
-                className="absolute left-0 top-0 overflow-visible"
+                className="absolute top-0 left-0 overflow-visible"
               >
                 <path d={wireD} fill={wire} />
                 <path d={pinD} fill={pinColor} />

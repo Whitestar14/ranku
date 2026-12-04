@@ -38,7 +38,7 @@ export const createInboxSlice: StateCreator<
   updateActiveCollection: (updates) =>
     set((state) => {
       const collection = state.inbox.collections.find(
-        (c) => c.id === state.inbox.activeCollectionId
+        (c) => c.id === state.inbox.activeCollectionId,
       );
       if (collection) Object.assign(collection, updates);
     }),
@@ -89,7 +89,9 @@ export const createInboxSlice: StateCreator<
     }),
   deleteCollection: (id) =>
     set((state) => {
-      state.inbox.collections = state.inbox.collections.filter((c) => c.id !== id);
+      state.inbox.collections = state.inbox.collections.filter(
+        (c) => c.id !== id,
+      );
       if (state.inbox.activeCollectionId === id) {
         state.inbox.activeCollectionId = state.inbox.collections[0]?.id || "";
       }
@@ -107,7 +109,9 @@ export const createInboxSlice: StateCreator<
     }),
   moveItemsToCollection: (itemIds, targetColId) =>
     set((state) => {
-      const targetCol = state.inbox.collections.find((c) => c.id === targetColId);
+      const targetCol = state.inbox.collections.find(
+        (c) => c.id === targetColId,
+      );
       if (!targetCol) return;
 
       const itemsToMove: InboxItem[] = [];

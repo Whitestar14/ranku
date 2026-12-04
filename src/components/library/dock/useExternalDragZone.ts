@@ -12,7 +12,7 @@ export function useExternalDragZone() {
   useEffect(() => {
     const isExternal = (e: DragEvent) =>
       Array.from(e.dataTransfer?.types ?? []).some((t) =>
-        EXTERNAL_TYPES.includes(t)
+        EXTERNAL_TYPES.includes(t),
       );
 
     let idle: number | undefined;

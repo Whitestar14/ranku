@@ -57,13 +57,13 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
           MEDIA_CARD,
           "transition-transform duration-150 ease-out",
           isPlacing
-            ? "ring-3 ring-primary opacity-50"
+            ? "ring-primary opacity-50 ring-3"
             : isSelected
-              ? "ring-3 ring-primary scale-95 opacity-100"
+              ? "ring-primary scale-95 opacity-100 ring-3"
               : isDragging
-                ? "ring-3 ring-accent-green opacity-50 scale-95"
+                ? "ring-accent-green scale-95 opacity-50 ring-3"
                 : "ring-3 ring-transparent",
-          isDragging && !isSelected && !isPlacing && "opacity-50 scale-95",
+          isDragging && !isSelected && !isPlacing && "scale-95 opacity-50",
           /* Siblings keep still while anything is being dragged over them. */
           !draggingAny &&
             !isDragging &&
@@ -78,9 +78,9 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
           alt="Item"
           loading="lazy"
           decoding="async"
-          className={`w-full h-full object-cover pointer-events-none bg-surface-secondary ${
+          className={`bg-surface-secondary pointer-events-none h-full w-full object-cover ${
             isUsed
-              ? "grayscale opacity-55 transition-opacity duration-150 group-hover:opacity-80"
+              ? "opacity-55 grayscale transition-opacity duration-150 group-hover:opacity-80"
               : ""
           }`}
         />
@@ -100,7 +100,7 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
               else onDeleteItem(item);
             }}
             className={cn(
-              "absolute top-1.5 right-1.5 grid place-items-center size-6",
+              "absolute top-1.5 right-1.5 grid size-6 place-items-center",
               "material-thin squircle text-text z-10 opacity-60 hover:opacity-100",
               /* `bg-none` drops the material's grain wash so the hover is the
                  accent colour itself, not a tint of it. */

@@ -48,14 +48,11 @@ export class ErrorBoundary extends Component<Props, State> {
     const { isConfirmingReset, error } = this.state;
 
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="w-full max-w-95 flex flex-col items-center">
-          <div
-            className="w-full material-thick squircle rounded-panel
-                       px-6 pt-8 pb-6 flex flex-col items-center text-center"
-          >
+      <div className="bg-background flex min-h-screen items-center justify-center p-6">
+        <div className="flex w-full max-w-95 flex-col items-center">
+          <div className="material-thick squircle rounded-panel flex w-full flex-col items-center px-6 pt-8 pb-6 text-center">
             <span
-              className="grid place-items-center w-14 h-14 rounded-card squircle mb-5 bg-[color-mix(in_srgb,var(--color-destructive)_16%,transparent)]"
+              className="rounded-card squircle mb-5 grid h-14 w-14 place-items-center bg-[color-mix(in_srgb,var(--color-destructive)_16%,transparent)]"
               style={{
                 color: "var(--color-destructive)",
               }}
@@ -63,7 +60,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <PixelIcon name="alert" size={26} />
             </span>
 
-            <h1 className="text-title-2 font-semibold text-text tracking-[-0.02em]">
+            <h1 className="text-title-2 text-text font-semibold tracking-[-0.02em]">
               Something went wrong
             </h1>
             <p className="text-subheadline text-muted mt-2 leading-relaxed">
@@ -74,19 +71,16 @@ export class ErrorBoundary extends Component<Props, State> {
 
             {error?.message && !isConfirmingReset && (
               <details className="mt-4 w-full text-left">
-                <summary className="text-caption-1 text-faint cursor-pointer hover:text-muted transition-colors">
+                <summary className="text-caption-1 text-faint hover:text-muted cursor-pointer transition-colors">
                   Technical details
                 </summary>
-                <pre
-                  className="mt-2 p-3 rounded-control text-caption-2 text-muted bg-surface-secondary
-                             overflow-auto max-h-32 scrollbar-ios"
-                >
+                <pre className="rounded-control text-caption-2 text-muted bg-surface-secondary scrollbar-ios mt-2 max-h-32 overflow-auto p-3">
                   {error.message}
                 </pre>
               </details>
             )}
 
-            <div className="w-full flex flex-col gap-2.5 mt-7">
+            <div className="mt-7 flex w-full flex-col gap-2.5">
               {isConfirmingReset ? (
                 <>
                   <Button
@@ -136,7 +130,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
           </div>
 
-          <div className="mt-6 text-faint">
+          <div className="text-faint mt-6">
             <PixelWordmark height={14} />
           </div>
         </div>

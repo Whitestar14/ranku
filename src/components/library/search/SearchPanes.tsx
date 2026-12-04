@@ -33,10 +33,10 @@ export const SearchErrorPane: React.FC<{
 
   return (
     <div className={PANE} title={error.detail}>
-      <span className="text-subheadline font-semibold text-text">
+      <span className="text-subheadline text-text font-semibold">
         {offline ? "Oops! no connection" : "Search is unavailable"}
       </span>
-      <span className="max-w-65 text-caption-1 text-muted leading-relaxed">
+      <span className="text-caption-1 text-muted max-w-65 leading-relaxed">
         {offline
           ? "You are offline. Reconnect to the internet to use Search."
           : "No answer from the provider. Try again in a moment."}
@@ -54,10 +54,10 @@ export const SearchEmptyPane: React.FC<{
 }> = ({ query, sourceLabel }) => (
   <div className={PANE}>
     <PixelIcon name="search" size={22} className="text-muted opacity-60" />
-    <span className="text-subheadline font-semibold text-text">
+    <span className="text-subheadline text-text font-semibold">
       Nothing found
     </span>
-    <span className="max-w-[260px] text-caption-1 text-muted leading-relaxed">
+    <span className="text-caption-1 text-muted max-w-[260px] leading-relaxed">
       No match for <span className="text-text font-medium">“{query}”</span> on{" "}
       {sourceLabel}.
     </span>
@@ -67,8 +67,8 @@ export const SearchEmptyPane: React.FC<{
 export const SearchIdlePane: React.FC = () => (
   <div className={`${PANE} text-muted select-none`}>
     <PixelIcon name="image" size={26} className="opacity-25" />
-    <span className="text-footnote font-medium text-text">Find a poster</span>
-    <span className="max-w-[240px] text-caption-1 leading-relaxed">
+    <span className="text-footnote text-text font-medium">Find a poster</span>
+    <span className="text-caption-1 max-w-[240px] leading-relaxed">
       Search any anime, manga or a character, then tap a result to add it to
       your collection.
     </span>

@@ -141,7 +141,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {isLoading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          icon && <span className="shrink-0 flex items-center">{icon}</span>
+          icon && <span className="flex shrink-0 items-center">{icon}</span>
         )}
         {children}
       </Pressable>

@@ -52,15 +52,12 @@ export const PixelInput = React.forwardRef<HTMLInputElement, PixelInputProps>(
 
     return (
       <span
-        className={`relative flex items-center rounded-chip bg-surface-secondary
-                    border border-transparent focus-within:border-border
-                    transition-colors duration-150 ${className}`}
+        className={`rounded-chip bg-surface-secondary focus-within:border-border relative flex items-center border border-transparent transition-colors duration-150 ${className}`}
         style={{ height: 32 }}
       >
         <span
           aria-hidden
-          className="absolute left-2.5 top-1/2 -translate-y-1/2 flex items-center
-                     pointer-events-none overflow-hidden max-w-[calc(100%-20px)]"
+          className="pointer-events-none absolute top-1/2 left-2.5 flex max-w-[calc(100%-20px)] -translate-y-1/2 items-center overflow-hidden"
           style={{ color: "var(--color-text)" }}
         >
           <PixelText text={value} height={height} />
@@ -99,9 +96,7 @@ export const PixelInput = React.forwardRef<HTMLInputElement, PixelInputProps>(
           autoComplete="off"
           autoCapitalize="characters"
           aria-label={label}
-          className="absolute inset-0 w-full h-full px-2.5 bg-transparent
-                     text-transparent caret-transparent outline-none
-                     selection:bg-primary/25"
+          className="selection:bg-primary/25 absolute inset-0 h-full w-full bg-transparent px-2.5 text-transparent caret-transparent outline-none"
         />
       </span>
     );

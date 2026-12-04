@@ -87,10 +87,12 @@ describe("metadata travels with artwork", () => {
   });
 
   it("keeps catalogue facts when a search result lands on a cell", () => {
-    useStore.getState().handleItemTransfer(
-      { type: "search", imageSrc: "https://cdn/a.jpg", meta: searchMeta },
-      { type: "cell", index: 0 },
-    );
+    useStore
+      .getState()
+      .handleItemTransfer(
+        { type: "search", imageSrc: "https://cdn/a.jpg", meta: searchMeta },
+        { type: "cell", index: 0 },
+      );
 
     expect(cellBoard().cells[0].meta).toEqual(searchMeta);
     expect(inboxItems()[0].meta).toEqual(searchMeta);
@@ -110,10 +112,12 @@ describe("metadata travels with artwork", () => {
       },
     }));
 
-    useStore.getState().handleItemTransfer(
-      { type: "inbox", collectionId: COLLECTION, itemId: item.id },
-      { type: "cell", index: 1 },
-    );
+    useStore
+      .getState()
+      .handleItemTransfer(
+        { type: "inbox", collectionId: COLLECTION, itemId: item.id },
+        { type: "cell", index: 1 },
+      );
 
     expect(cellBoard().cells[1].meta).toEqual({
       provider: "myanimelist",
@@ -129,10 +133,12 @@ describe("metadata travels with artwork", () => {
       crop,
     });
 
-    useStore.getState().handleItemTransfer(
-      { type: "search", imageSrc: "https://cdn/new.jpg" },
-      { type: "cell", index: 0 },
-    );
+    useStore
+      .getState()
+      .handleItemTransfer(
+        { type: "search", imageSrc: "https://cdn/new.jpg" },
+        { type: "cell", index: 0 },
+      );
 
     expect(cellBoard().cells[0].imageSrc).toBe("https://cdn/new.jpg");
     expect(cellBoard().cells[0].meta).toBeUndefined();
@@ -142,10 +148,9 @@ describe("metadata travels with artwork", () => {
   it("carries metadata back to the library when the image leaves the board", () => {
     setCell(2, { imageSrc: "https://cdn/c.jpg", meta: searchMeta });
 
-    useStore.getState().handleItemTransfer(
-      { type: "cell", index: 2 },
-      { type: "inbox" },
-    );
+    useStore
+      .getState()
+      .handleItemTransfer({ type: "cell", index: 2 }, { type: "inbox" });
 
     expect(inboxItems()).toHaveLength(1);
     expect(inboxItems()[0].meta).toEqual(searchMeta);
@@ -156,10 +161,12 @@ describe("metadata travels with artwork", () => {
     resetStore("tierlist");
     const rowId = tierBoard().tiers[0].id;
 
-    useStore.getState().handleItemTransfer(
-      { type: "search", imageSrc: "https://cdn/d.jpg", meta: searchMeta },
-      { type: "tier", rowId, targetIndex: -1 },
-    );
+    useStore
+      .getState()
+      .handleItemTransfer(
+        { type: "search", imageSrc: "https://cdn/d.jpg", meta: searchMeta },
+        { type: "tier", rowId, targetIndex: -1 },
+      );
 
     const row = tierBoard().tiers.find((r) => r.id === rowId);
     expect(row?.items[0].meta).toEqual(searchMeta);
@@ -174,10 +181,12 @@ describe("framing travels with artwork", () => {
   it("moves a crop to the cell the artwork lands in", () => {
     setCell(0, { imageSrc: "https://cdn/a.jpg", crop });
 
-    useStore.getState().handleItemTransfer(
-      { type: "cell", index: 0 },
-      { type: "cell", index: 3 },
-    );
+    useStore
+      .getState()
+      .handleItemTransfer(
+        { type: "cell", index: 0 },
+        { type: "cell", index: 3 },
+      );
 
     expect(cellBoard().cells[3].imageSrc).toBe("https://cdn/a.jpg");
     expect(cellBoard().cells[3].crop).toEqual(crop);
@@ -200,18 +209,22 @@ describe("framing travels with artwork", () => {
     resetStore("tierlist");
     const rowId = tierBoard().tiers[0].id;
 
-    useStore.getState().handleItemTransfer(
-      { type: "search", imageSrc: "https://cdn/e.jpg" },
-      { type: "tier", rowId, targetIndex: -1 },
-    );
+    useStore
+      .getState()
+      .handleItemTransfer(
+        { type: "search", imageSrc: "https://cdn/e.jpg" },
+        { type: "tier", rowId, targetIndex: -1 },
+      );
     const item = tierBoard().tiers[0].items[0];
     useStore.getState().handleUpdateTierItem(rowId, item.id, { crop });
 
     const otherRow = tierBoard().tiers[1].id;
-    useStore.getState().handleItemTransfer(
-      { type: "tier", rowId, itemId: item.id },
-      { type: "tier", rowId: otherRow, targetIndex: -1 },
-    );
+    useStore
+      .getState()
+      .handleItemTransfer(
+        { type: "tier", rowId, itemId: item.id },
+        { type: "tier", rowId: otherRow, targetIndex: -1 },
+      );
 
     const moved = tierBoard().tiers[1].items[0];
     expect(moved.imageSrc).toBe("https://cdn/e.jpg");
@@ -286,10 +299,12 @@ describe("metadata is dropped with the artwork", () => {
   it("keeps metadata on the library copy when a tier item is recalled", () => {
     resetStore("tierlist");
     const rowId = tierBoard().tiers[0].id;
-    useStore.getState().handleItemTransfer(
-      { type: "search", imageSrc: "https://cdn/a.jpg", meta: searchMeta },
-      { type: "tier", rowId, targetIndex: -1 },
-    );
+    useStore
+      .getState()
+      .handleItemTransfer(
+        { type: "search", imageSrc: "https://cdn/a.jpg", meta: searchMeta },
+        { type: "tier", rowId, targetIndex: -1 },
+      );
     /* A search drop also files the poster; empty the library so the recall is
        what has to supply the metadata. */
     useStore.setState((state) => ({

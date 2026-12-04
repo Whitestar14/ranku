@@ -45,8 +45,6 @@ pnpm build
 
 ```bash
 pnpm lint # oxlint for quick iteration
-pnpm lint:esl # eslint
-
 pnpm test # testing
 ```
 

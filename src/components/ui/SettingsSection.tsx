@@ -14,8 +14,12 @@ export const SettingsSection: React.FC<{
       {title}
     </SectionLabel>
     <div
-      className="material-card rounded-card overflow-hidden divide-y divide-hairline"
-      style={raised ? { backgroundColor: "var(--color-surface-elevated)" } : undefined}
+      className="material-card rounded-card divide-hairline divide-y overflow-hidden"
+      style={
+        raised
+          ? { backgroundColor: "var(--color-surface-elevated)" }
+          : undefined
+      }
     >
       {children}
     </div>

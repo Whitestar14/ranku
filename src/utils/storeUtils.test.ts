@@ -209,7 +209,10 @@ const tierRank = (items: string[]): Rank => ({
       id: "tier-s",
       label: "S",
       color: "#000000",
-      items: items.map((imageSrc, index) => ({ id: `item-${index}`, imageSrc })),
+      items: items.map((imageSrc, index) => ({
+        id: `item-${index}`,
+        imageSrc,
+      })),
     },
   ],
 });

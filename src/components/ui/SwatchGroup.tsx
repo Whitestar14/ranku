@@ -102,10 +102,7 @@ export const SwatchGroup: React.FC<{
               onChange(option.value);
             }}
             onKeyDown={(event) => onKeyDown(event, index)}
-            className="relative grid shrink-0 place-items-center rounded-full
-                       transition-transform duration-150
-                       hover:scale-110 active:scale-95
-                       outline-none focus-visible:focus-ring"
+            className="focus-visible:focus-ring relative grid shrink-0 place-items-center rounded-full transition-transform duration-150 outline-none hover:scale-110 active:scale-95"
             style={{
               width: size,
               height: size,

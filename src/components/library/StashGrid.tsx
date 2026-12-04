@@ -93,7 +93,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
   const key = isAllView ? "all" : activeCollectionId;
 
   return (
-    <div className="relative flex-1 min-h-0 flex flex-col group/grid">
+    <div className="group/grid relative flex min-h-0 flex-1 flex-col">
       <input
         type="file"
         ref={dock.fileInputRef}
@@ -120,14 +120,11 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
                 onUploadClick();
               }
             }}
-            className={`m-3 flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center
-                        text-muted text-footnote font-medium select-none border border-dashed
-                        border-hairline rounded-card card-veil p-3 md:m-4 md:p-4 transition-colors
-                        ${
-                          !isAllView
-                            ? "cursor-pointer hover:border-primary hover:bg-hover hover:text-text"
-                            : ""
-                        }`}
+            className={`text-muted text-footnote border-hairline rounded-card card-veil m-3 flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto border border-dashed p-3 font-medium transition-colors select-none md:m-4 md:p-4 ${
+              !isAllView
+                ? "hover:border-primary hover:bg-hover hover:text-text cursor-pointer"
+                : ""
+            }`}
           >
             <EmptyState
               className="flex-1 py-0"
@@ -146,7 +143,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
               }
               action={
                 !isAllView && (
-                  <span className="text-caption-1 font-semibold text-primary/80 group-hover/grid:text-primary">
+                  <span className="text-caption-1 text-primary/80 group-hover/grid:text-primary font-semibold">
                     Tap to upload
                   </span>
                 )
@@ -160,10 +157,10 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="flex-1 min-h-0 flex flex-col"
+            className="flex min-h-0 flex-1 flex-col"
           >
             <ScrollRail
-              className="flex-1 min-h-0"
+              className="min-h-0 flex-1"
               scrollerClassName="h-full"
               align="center"
               contentClassName="px-4"
@@ -173,10 +170,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
                 <button
                   type="button"
                   onClick={onUploadClick}
-                  className="shrink-0 w-28 h-40 text-sm border border-dashed border-hairline rounded-tile
-                             flex flex-col items-center justify-center text-muted
-                             hover:text-primary hover:border-primary card-veil hover:bg-hover
-                             transition-colors group mr-1.5"
+                  className="border-hairline rounded-tile text-muted hover:text-primary hover:border-primary card-veil hover:bg-hover group mr-1.5 flex h-40 w-28 shrink-0 flex-col items-center justify-center border border-dashed text-sm transition-colors"
                 >
                   <span className="mb-3 transition-transform duration-200 group-hover:scale-110">
                     <PixelIcon name="upload" size={27} />
@@ -240,7 +234,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
         actions={[...menuActions, ...moveActions]}
         triggerPoint={menu ? { x: menu.x, y: menu.y, anchor: "left" } : null}
         ariaLabel="Image actions"
-        className={`${MENU_MAX_HEIGHT_CLASS} overflow-y-auto scrollbar-ios`}
+        className={`${MENU_MAX_HEIGHT_CLASS} scrollbar-ios overflow-y-auto`}
       />
     </div>
   );

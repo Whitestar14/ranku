@@ -256,7 +256,7 @@ export const Select: React.FC<SelectProps> = ({
         >
           <ul
             role="presentation"
-            className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scrollbar-ios"
+            className="scrollbar-ios flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
           >
             {options.map((option, i) => {
               const isSelected = value === option.value;
@@ -270,7 +270,7 @@ export const Select: React.FC<SelectProps> = ({
                   onClick={() => choose(option.value)}
                   className={cn(
                     "flex min-h-11 shrink-0 items-center justify-between gap-4",
-                    "rounded-control px-3.5 text-subheadline text-text",
+                    "rounded-control text-subheadline text-text px-3.5",
                     "cursor-pointer transition-colors duration-100",
                     i === activeIndex && "bg-hover",
                   )}
@@ -281,7 +281,7 @@ export const Select: React.FC<SelectProps> = ({
                       size={17}
                       strokeWidth={1.8}
                       aria-hidden
-                      className="shrink-0 text-primary"
+                      className="text-primary shrink-0"
                     />
                   )}
                 </li>
@@ -312,8 +312,7 @@ export const Select: React.FC<SelectProps> = ({
               onTriggerKeyDown(e);
             }
           }}
-          className="flex cursor-pointer items-center justify-center rounded-control
-                     outline-none focus-visible:focus-ring"
+          className="rounded-control focus-visible:focus-ring flex cursor-pointer items-center justify-center outline-none"
         >
           {customTrigger}
         </div>
@@ -327,10 +326,10 @@ export const Select: React.FC<SelectProps> = ({
           onClick={() => (isOpen ? close() : open())}
           onKeyDown={onTriggerKeyDown}
           className={cn(
-            "flex h-10 w-full items-center justify-between gap-2 px-3.5 text-left text-subheadline",
+            "text-subheadline flex h-10 w-full items-center justify-between gap-2 px-3.5 text-left",
             "material-thin squircle rounded-control text-text",
-            "transition-colors duration-150 hover:bg-hover active:opacity-80",
-            "outline-none focus-visible:focus-ring",
+            "hover:bg-hover transition-colors duration-150 active:opacity-80",
+            "focus-visible:focus-ring outline-none",
           )}
         >
           <span
@@ -343,7 +342,7 @@ export const Select: React.FC<SelectProps> = ({
               size={16}
               strokeWidth={2}
               className={cn(
-                "shrink-0 text-muted transition-transform duration-150",
+                "text-muted shrink-0 transition-transform duration-150",
                 isOpen && "rotate-180",
               )}
             />

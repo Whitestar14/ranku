@@ -30,7 +30,8 @@ describe("malThumbnail", () => {
   });
 
   it("leaves a URL it does not recognise alone", () => {
-    const other = "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1.png";
+    const other =
+      "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1.png";
     expect(malThumbnail(other)).toBe(other);
     expect(malThumbnail("data:image/png;base64,AAAA")).toBe(
       "data:image/png;base64,AAAA",

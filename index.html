@@ -1,65 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <!-- SEO & Primary Meta Tags -->
+    <title>Ranku - Rankings and Tier Lists</title>
+    <meta name="title" content="Ranku — Rankings and Tier Lists" />
+    <meta
+      name="description"
+      content="A local-first anime ranking board and tier list editor. Drag, drop, and organize your favorite shows with fluid, responsive animations."
+    />
+    <meta
+      name="keywords"
+      content="ranku, anime ranking, tier list builder, tier lists, anime 3x3s, anime grids, local-first web app, modern tier lists"
+    />
+    <meta name="author" content="Stud.io" />
+    <meta name="robots" content="index, follow" />
 
-  <!-- SEO & Primary Meta Tags -->
-  <title>Ranku - Rankings and Tier Lists</title>
-  <meta name="title" content="Ranku — Rankings and Tier Lists" />
-  <meta name="description"
-    content="A local-first anime ranking board and tier list editor. Drag, drop, and organize your favorite shows with fluid, responsive animations." />
-  <meta name="keywords"
-    content="ranku, anime ranking, tier list builder, tier lists, anime 3x3s, anime grids, local-first web app, modern tier lists" />
-  <meta name="author" content="Stud.io" />
-  <meta name="robots" content="index, follow" />
+    <!-- iOS PWA / Web App Capabilities -->
+    <meta name="application-name" content="Ranku" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Ranku" />
 
-  <!-- iOS PWA / Web App Capabilities -->
-  <meta name="application-name" content="Ranku" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Ranku" />
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tryranku.vercel.app" />
+    <meta property="og:title" content="Ranku - Rankings and Tier Lists" />
+    <meta
+      property="og:description"
+      content="A local-first anime ranking board and tier list editor. Drag, drop, and organize your favorite shows with fluid, responsive animations."
+    />
+    <meta property="og:image" content="/og-image.png" />
 
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://tryranku.vercel.app" />
-  <meta property="og:title" content="Ranku - Rankings and Tier Lists" />
-  <meta property="og:description"
-    content="A local-first anime ranking board and tier list editor. Drag, drop, and organize your favorite shows with fluid, responsive animations." />
-  <meta property="og:image" content="/og-image.png" />
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://tryranku.vercel.app" />
+    <meta property="twitter:title" content="Ranku — Rankings and Tier Lists" />
+    <meta
+      property="twitter:description"
+      content="A local-first anime ranking board and tier list editor. Drag, drop, and organize your favorite shows with fluid, responsive animations."
+    />
+    <meta property="twitter:image" content="/og-image.png" />
 
-  <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="https://tryranku.vercel.app" />
-  <meta property="twitter:title" content="Ranku — Rankings and Tier Lists" />
-  <meta property="twitter:description"
-    content="A local-first anime ranking board and tier list editor. Drag, drop, and organize your favorite shows with fluid, responsive animations." />
-  <meta property="twitter:image" content="/og-image.png" />
+    <meta name="theme-color" content="#000000" />
 
-  <meta name="theme-color" content="#000000" />
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+  </head>
 
-  <!-- Icons -->
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="manifest" href="/site.webmanifest" />
-</head>
-
-<body class="text-text antialiased selection:bg-primary/20 selection:text-primary">
-  <div id="root"></div>
-  <script>
-    try {
-      var savedTheme = localStorage.getItem('theme');
-      document.documentElement.className = savedTheme
-        || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-    } catch (e) {
-      document.documentElement.className = 'dark';
-    }
-  </script>
-  <script type="module" src="/src/index.tsx"></script>
-</body>
-
+  <body
+    class="text-text selection:bg-primary/20 selection:text-primary antialiased"
+  >
+    <div id="root"></div>
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("theme");
+        document.documentElement.className =
+          savedTheme ||
+          (window.matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark");
+      } catch (e) {
+        document.documentElement.className = "dark";
+      }
+    </script>
+    <script type="module" src="/src/index.tsx"></script>
+  </body>
 </html>

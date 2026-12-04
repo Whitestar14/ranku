@@ -82,7 +82,7 @@ export const Modal: React.FC<ModalProps> = ({
         variant="ghostPrimary"
         size="md"
         onClick={onDone}
-        className="px-3 text-body"
+        className="text-body px-3"
       >
         Done
       </Button>
@@ -133,14 +133,14 @@ export const Modal: React.FC<ModalProps> = ({
            gets a frame to run. */
         <motion.div
           key="modal-shell"
-          className="fixed inset-0 z-modal flex items-center justify-center p-4 sm:p-6 overflow-hidden"
+          className="z-modal fixed inset-0 flex items-center justify-center overflow-hidden p-4 sm:p-6"
         >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.12, ease: "linear" }}
-            className="absolute inset-0 bg-overlay"
+            className="bg-overlay absolute inset-0"
             onClick={() => {
               if (overlay.isTop(overlayId.current)) onClose();
             }}
@@ -168,7 +168,7 @@ export const Modal: React.FC<ModalProps> = ({
               ease: [0.22, 1, 0.36, 1],
             }}
             className={cn(
-              "relative w-full max-h-[85dvh] flex flex-col overflow-hidden outline-none",
+              "relative flex max-h-[85dvh] w-full flex-col overflow-hidden outline-none",
               "material-thick squircle rounded-panel",
               isAction ? "max-w-70" : "max-w-100",
               className,
@@ -177,32 +177,32 @@ export const Modal: React.FC<ModalProps> = ({
             {title &&
               (isAction ? (
                 <div className="relative shrink-0 px-3 pt-5 pb-1 text-center">
-                  <h2 className="line-clamp-2 wrap-break-word text-body font-semibold text-text leading-tight">
+                  <h2 className="text-body text-text line-clamp-2 leading-tight font-semibold wrap-break-word">
                     {title}
                   </h2>
                   {description && (
-                    <p className="mt-1 line-clamp-3 wrap-break-word text-footnote text-muted leading-snug">
+                    <p className="text-footnote text-muted mt-1 line-clamp-3 leading-snug wrap-break-word">
                       {description}
                     </p>
                   )}
                 </div>
               ) : (
-                <div className="relative shrink-0 px-12 pb-3 pt-4 text-center border-b border-hairline">
-                  <h2 className="truncate text-headline font-semibold text-text">
+                <div className="border-hairline relative shrink-0 border-b px-12 pt-4 pb-3 text-center">
+                  <h2 className="text-headline text-text truncate font-semibold">
                     {title}
                   </h2>
                   {description && (
-                    <p className="mt-0.5 line-clamp-2 wrap-break-word text-footnote text-muted leading-snug">
+                    <p className="text-footnote text-muted mt-0.5 line-clamp-2 leading-snug wrap-break-word">
                       {description}
                     </p>
                   )}
                   {headerSlot && (
-                    <div className="absolute right-3 top-2.5 flex items-center">
+                    <div className="absolute top-2.5 right-3 flex items-center">
                       {headerSlot}
                     </div>
                   )}
                   {headerLeading && (
-                    <div className="absolute left-2 top-2 flex items-center">
+                    <div className="absolute top-2 left-2 flex items-center">
                       {headerLeading}
                     </div>
                   )}
@@ -211,10 +211,9 @@ export const Modal: React.FC<ModalProps> = ({
                       type="button"
                       onClick={onClose}
                       aria-label="Close"
-                      className="absolute left-2 top-2 flex items-center justify-center w-8 h-8 rounded-full
-                                 text-muted hover:text-text hover:bg-hover transition-colors touch-target"
+                      className="text-muted hover:text-text hover:bg-hover touch-target absolute top-2 left-2 flex h-8 w-8 items-center justify-center rounded-full transition-colors"
                     >
-                      <X className="w-4 h-4" strokeWidth={2.4} />
+                      <X className="h-4 w-4" strokeWidth={2.4} />
                     </button>
                   )}
                 </div>
@@ -224,7 +223,7 @@ export const Modal: React.FC<ModalProps> = ({
               <div
                 className={cn(
                   isAction ? "px-5 pb-4" : "px-5 py-4",
-                  "overflow-y-auto scrollbar-ios",
+                  "scrollbar-ios overflow-y-auto",
                   contentClassName,
                 )}
               >
@@ -236,7 +235,7 @@ export const Modal: React.FC<ModalProps> = ({
               (isAction || footerFlush ? (
                 <div className="shrink-0 pt-3">{footer}</div>
               ) : (
-                <div className="shrink-0 border-t border-hairline px-4 py-3 flex flex-col gap-2">
+                <div className="border-hairline flex shrink-0 flex-col gap-2 border-t px-4 py-3">
                   {footer}
                 </div>
               ))}

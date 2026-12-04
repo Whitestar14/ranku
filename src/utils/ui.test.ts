@@ -25,6 +25,8 @@ describe("widthForHeight", () => {
   });
 
   it("uses the default ratio when none is set", () => {
-    expect(widthForHeight(undefined, 120)).toBe(widthForHeight(DEFAULT_ASPECT, 120));
+    expect(widthForHeight(undefined, 120)).toBe(
+      widthForHeight(DEFAULT_ASPECT, 120),
+    );
   });
 });

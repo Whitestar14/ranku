@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  carriedMeta,
-  localMeta,
-  metaFromSearchResult,
-} from "./imageMeta";
+import { carriedMeta, localMeta, metaFromSearchResult } from "./imageMeta";
 import type { MediaResult } from "@/core/metadata";
 
 const result = (overrides: Partial<MediaResult> = {}): MediaResult => ({
@@ -29,9 +25,9 @@ describe("metaFromSearchResult", () => {
   });
 
   it("keeps a subtitle only when the provider supplied one", () => {
-    expect(metaFromSearchResult(result({ subtitle: "TV · 1998" })).subtitle).toBe(
-      "TV · 1998",
-    );
+    expect(
+      metaFromSearchResult(result({ subtitle: "TV · 1998" })).subtitle,
+    ).toBe("TV · 1998");
     expect("subtitle" in metaFromSearchResult(result())).toBe(false);
   });
 

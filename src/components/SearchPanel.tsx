@@ -124,9 +124,9 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 animate-in fade-in">
-      <div className="flex items-center gap-2 mb-2 shrink-0">
-        <div className="flex-1 min-w-0">
+    <div className="animate-in fade-in flex h-full min-h-0 flex-col">
+      <div className="mb-2 flex shrink-0 items-center gap-2">
+        <div className="min-w-0 flex-1">
           <Input
             ref={inputRef}
             icon={<Search size={16} className="text-muted" />}
@@ -143,9 +143,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
               MODE_OPTIONS.find((option) => option.value === mode)?.noun ??
               "posters"
             }`}
-            className={`font-normal bg-surface-secondary border-transparent rounded-full h-9 pl-9
-                        transition-[background-color,border-color,box-shadow] duration-150
-                        ${isFocused ? "bg-surface-elevated border-primary/50 ring-2 ring-primary/15" : ""}`}
+            className={`bg-surface-secondary h-9 rounded-full border-transparent pl-9 font-normal transition-[background-color,border-color,box-shadow] duration-150 ${isFocused ? "bg-surface-elevated border-primary/50 ring-primary/15 ring-2" : ""}`}
             trailing={
               <button
                 type="button"
@@ -153,9 +151,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
                 aria-haspopup="menu"
                 aria-expanded={isSourceMenuOpen}
                 title="Where to search"
-                className="flex items-center gap-1 h-6.5 pl-2 pr-2.5 rounded-full
-                           bg-surface-secondary text-caption-1 font-semibold text-muted
-                           hover:text-text hover:bg-hover transition-colors duration-150"
+                className="bg-surface-secondary text-caption-1 text-muted hover:text-text hover:bg-hover flex h-6.5 items-center gap-1 rounded-full pr-2.5 pl-2 font-semibold transition-colors duration-150"
               >
                 <SlidersHorizontal size={12} />
                 <span className="tabular-nums">
@@ -166,7 +162,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
           />
         </div>
 
-        <div className="w-[150px] sm:w-[184px] shrink-0">
+        <div className="w-[150px] shrink-0 sm:w-[184px]">
           <SegmentedControl
             value={mode}
             onChange={(val) => onModeChange(val as SearchMode)}
@@ -176,20 +172,20 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
       </div>
 
       {degraded && !loading && !error && results.length > 0 && answeredBy && (
-        <p className="shrink-0 mb-2 px-1 text-caption-1 text-muted">
+        <p className="text-caption-1 text-muted mb-2 shrink-0 px-1">
           {SOURCE_SHORT[imageSource]} was slow, so these are {answeredBy}{" "}
           results.{" "}
           <button
             type="button"
             onClick={retry}
-            className="font-semibold text-primary hover:opacity-70 transition-opacity"
+            className="text-primary font-semibold transition-opacity hover:opacity-70"
           >
             Retry
           </button>
         </p>
       )}
 
-      <div className="relative flex-1 min-h-0">
+      <div className="relative min-h-0 flex-1">
         <div ref={listRef} className="h-full overflow-hidden">
           {loading ? (
             <SearchLoadingPane />
@@ -246,8 +242,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
             icon: FolderInput,
             disabled: !menu?.isAdded,
             hint: menu?.isAdded ? undefined : "Not in your library yet",
-            onClick: () =>
-              menu && onChangeCollection?.(menu.item.imageUrl),
+            onClick: () => menu && onChangeCollection?.(menu.item.imageUrl),
           },
           {
             label: "Remove from Library",
@@ -255,8 +250,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
             variant: "danger",
             disabled: !menu?.isAdded,
             separator: true,
-            onClick: () =>
-              menu && onRemoveFromLibrary?.(menu.item.imageUrl),
+            onClick: () => menu && onRemoveFromLibrary?.(menu.item.imageUrl),
           },
         ]}
       />

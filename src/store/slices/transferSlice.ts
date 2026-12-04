@@ -1,6 +1,12 @@
 import { StateCreator } from "zustand";
 import { AppState } from "../useStore";
-import type { CellData, Crop, ImageMeta, TransferSource, TransferTarget } from "@/types";
+import type {
+  CellData,
+  Crop,
+  ImageMeta,
+  TransferSource,
+  TransferTarget,
+} from "@/types";
 import { carriedMeta } from "@/utils/imageMeta";
 import {
   createBlankCell,

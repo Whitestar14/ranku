@@ -32,7 +32,7 @@ export const BoardTitle: React.FC<BoardTitleProps> = ({ activeRank, app }) => {
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
-          className="text-center mb-5 relative flex justify-center items-center overflow-hidden"
+          className="relative mb-5 flex items-center justify-center overflow-hidden text-center"
         >
           {app.isEditingTitle ? (
             <input
@@ -46,12 +46,12 @@ export const BoardTitle: React.FC<BoardTitleProps> = ({ activeRank, app }) => {
               }}
               autoFocus
               onFocus={(e) => e.target.select()}
-              className="text-large-title font-bold tracking-[-0.022em] text-center bg-transparent focus:outline-none w-full max-w-2xl placeholder:text-faint animate-in fade-in zoom-in-95"
+              className="text-large-title placeholder:text-faint animate-in fade-in zoom-in-95 w-full max-w-2xl bg-transparent text-center font-bold tracking-[-0.022em] focus:outline-none"
               style={{ color: INK }}
             />
           ) : (
             <h1
-              className="text-large-title font-bold tracking-[-0.022em] cursor-pointer hover:opacity-80 transition-opacity"
+              className="text-large-title cursor-pointer font-bold tracking-[-0.022em] transition-opacity hover:opacity-80"
               onClick={startEditing}
               style={{ color: INK }}
             >
@@ -60,7 +60,7 @@ export const BoardTitle: React.FC<BoardTitleProps> = ({ activeRank, app }) => {
           )}
           <button
             onClick={startEditing}
-            className="absolute right-0 p-2 opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-opacity touch-target"
+            className="touch-target absolute right-0 p-2 opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100"
             style={{ color: INK }}
           >
             <Edit2 size={16} />

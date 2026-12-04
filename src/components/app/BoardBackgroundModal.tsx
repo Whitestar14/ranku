@@ -82,7 +82,7 @@ export const BoardBackgroundModal: React.FC<{
     >
       <div className="flex flex-col gap-4">
         {picked && (
-          <div className="relative h-24 w-full overflow-hidden rounded-card bg-surface-secondary">
+          <div className="rounded-card bg-surface-secondary relative h-24 w-full overflow-hidden">
             <AppImage
               src={picked.src}
               alt=""
@@ -94,7 +94,7 @@ export const BoardBackgroundModal: React.FC<{
                 transform: `scale(${picked.crop?.zoom ?? 1})`,
               }}
             />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-3">
+            <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3">
               <Button
                 variant="gray"
                 size="lg"
@@ -136,23 +136,21 @@ export const BoardBackgroundModal: React.FC<{
             setIsDragOver(false);
             readFile(event.dataTransfer.files?.[0]);
           }}
-          className={`group flex w-full flex-col items-center justify-center gap-1.5
-            rounded-card border border-dashed px-4 py-6 text-center transition-colors
-            card-veil duration-150 ${
-              isDragOver
-                ? "border-primary bg-primary/10"
-                : "border-hairline hover:border-primary hover:bg-hover"
-            }`}
+          className={`group rounded-card card-veil flex w-full flex-col items-center justify-center gap-1.5 border border-dashed px-4 py-6 text-center transition-colors duration-150 ${
+            isDragOver
+              ? "border-primary bg-primary/10"
+              : "border-hairline hover:border-primary hover:bg-hover"
+          }`}
         >
           <span
             aria-hidden
-            className={`mb-1 text-muted transition-transform duration-200 ${
-              isDragOver ? "scale-110 text-primary" : "group-hover:scale-105"
+            className={`text-muted mb-1 transition-transform duration-200 ${
+              isDragOver ? "text-primary scale-110" : "group-hover:scale-105"
             }`}
           >
             <PixelIcon name="upload" size={26} />
           </span>
-          <span className="text-subheadline font-medium text-text">
+          <span className="text-subheadline text-text font-medium">
             {isDragOver ? "Drop image" : "Drop an image here"}
           </span>
           <span className="text-footnote text-faint">or click to browse</span>
@@ -176,19 +174,18 @@ export const BoardBackgroundModal: React.FC<{
               Nothing in the library yet.
             </p>
           ) : (
-            <div className="grid max-h-52 grid-cols-5 gap-1.5 overflow-y-auto scrollbar-ios p-0.5">
+            <div className="scrollbar-ios grid max-h-52 grid-cols-5 gap-1.5 overflow-y-auto p-0.5">
               {libraryImages.map((src) => (
                 <button
                   key={src}
                   type="button"
                   aria-label="Use this image as the background"
                   onClick={() => apply(src)}
-                  className={`relative aspect-3/4 rounded-mini overflow-hidden squircle transition-transform
-                             duration-75 active:scale-95 ${
-                               picked?.src === src
-                                 ? "shadow-[0_0_0_2px_var(--color-primary)]"
-                                 : ""
-                             }`}
+                  className={`rounded-mini squircle relative aspect-3/4 overflow-hidden transition-transform duration-75 active:scale-95 ${
+                    picked?.src === src
+                      ? "shadow-[0_0_0_2px_var(--color-primary)]"
+                      : ""
+                  }`}
                 >
                   <AppImage
                     src={src}

@@ -22,7 +22,7 @@ export const Pressable = React.forwardRef<HTMLButtonElement, PressableProps>(
       whileTap={disabled ? undefined : { scale }}
       transition={motionPreset.snappy}
       className={cn(
-        "outline-none focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-40",
+        "focus-visible:focus-ring outline-none disabled:pointer-events-none disabled:opacity-40",
         className,
       )}
       {...(props as unknown as HTMLMotionProps<"button">)}

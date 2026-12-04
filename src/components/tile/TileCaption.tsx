@@ -99,9 +99,7 @@ export const TileCaption: React.FC<{
             }}
             placeholder="Title"
             aria-label="Poster caption"
-            className="absolute inset-0 h-full w-full min-w-0 resize-none border-none
-                       bg-transparent p-0 text-white outline-none
-                       placeholder:text-white/60 focus-visible:focus-ring"
+            className="focus-visible:focus-ring absolute inset-0 h-full w-full min-w-0 resize-none border-none bg-transparent p-0 text-white outline-none placeholder:text-white/60"
             style={{ ...type, textAlign: align }}
             autoCorrect=""
           />
@@ -111,9 +109,7 @@ export const TileCaption: React.FC<{
             onClick={() => setIsEditing(true)}
             title={text || "Add a title"}
             aria-label={text ? `Caption: ${text}` : "Add a poster caption"}
-            className="absolute inset-0 w-full min-w-0 outline-none
-                       transition-opacity duration-150 hover:opacity-80
-                       focus-visible:focus-ring"
+            className="focus-visible:focus-ring absolute inset-0 w-full min-w-0 transition-opacity duration-150 outline-none hover:opacity-80"
           />
         )}
       </div>

@@ -45,7 +45,7 @@ export function useDockDropZone({
     () => () => {
       window.clearTimeout(timers.current.expand);
     },
-    []
+    [],
   );
 
   const setDockRefs = useCallback(
@@ -53,7 +53,7 @@ export function useDockDropZone({
       dockRef.current = node;
       setDroppableRef(node);
     },
-    [setDroppableRef]
+    [setDroppableRef],
   );
 
   /** Dock bounds, measured once per drag instead of per pointer move. */
@@ -90,7 +90,7 @@ export function useDockDropZone({
         if (!isExpanded) {
           timers.current.expand = window.setTimeout(
             () => setIsExpanded(true),
-            SPRING_LOAD_DELAY
+            SPRING_LOAD_DELAY,
           );
         }
         return;

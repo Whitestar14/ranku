@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { encodeRanku, decodeRanku, isRankuFile, rankuFileName } from "./rankuFile";
+import {
+  encodeRanku,
+  decodeRanku,
+  isRankuFile,
+  rankuFileName,
+} from "./rankuFile";
 
 const sample = {
   version: 9,
@@ -36,7 +41,9 @@ describe("ranku file", () => {
   });
 
   it("refuses a file it cannot read", async () => {
-    await expect(decodeRanku(new Uint8Array([1, 2, 3]).buffer)).rejects.toThrow();
+    await expect(
+      decodeRanku(new Uint8Array([1, 2, 3]).buffer),
+    ).rejects.toThrow();
   });
 
   it("names the download after its date", () => {

@@ -13,5 +13,10 @@ export const PixelWordmark: React.FC<{
   height?: number;
   className?: string;
 }> = ({ word = "RANKU", height = 14, className }) => (
-  <PixelText text={word} height={height} className={className} label={word.toUpperCase()} />
+  <PixelText
+    text={word}
+    height={height}
+    className={className}
+    label={word.toUpperCase()}
+  />
 );

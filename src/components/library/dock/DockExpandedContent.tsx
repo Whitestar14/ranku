@@ -24,7 +24,7 @@ export const DockExpandedContent: React.FC<DockExpandedContentProps> = ({
   };
 
   return (
-    <div className="flex flex-col w-full h-full grow-0 shrink-0 animate-in fade-in duration-300">
+    <div className="animate-in fade-in flex h-full w-full shrink-0 grow-0 flex-col duration-300">
       <DockHeader title="Library" onCollapse={dock.toggleExpand}>
         <div onClick={(e) => e.stopPropagation()}>
           <SegmentedControl
@@ -50,8 +50,8 @@ export const DockExpandedContent: React.FC<DockExpandedContentProps> = ({
         </div>
       </DockHeader>
 
-      <div className="flex-1 overflow-hidden relative flex flex-col min-h-0 bg-surface-secondary">
-        <div className="flex-1 min-h-0 flex flex-col relative">
+      <div className="bg-surface-secondary relative flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="relative flex min-h-0 flex-1 flex-col">
           {dock.activeTab === "picker" && (
             <CollectionPickerPanel
               collections={dock.collections}
@@ -69,7 +69,7 @@ export const DockExpandedContent: React.FC<DockExpandedContentProps> = ({
           )}
 
           {dock.activeTab === "search" && (
-            <div className="flex flex-1 min-h-0 flex-col px-4 pt-2 pb-2">
+            <div className="flex min-h-0 flex-1 flex-col px-4 pt-2 pb-2">
               <SearchPanel
                 query={dock.searchQuery}
                 onQueryChange={dock.setSearchQuery}
@@ -87,7 +87,7 @@ export const DockExpandedContent: React.FC<DockExpandedContentProps> = ({
           )}
 
           {dock.activeTab === "stash" && (
-            <div className="flex flex-1 min-h-0 flex-col">
+            <div className="flex min-h-0 flex-1 flex-col">
               <StashToolbar dock={dock} />
               <StashGrid dock={dock} />
             </div>

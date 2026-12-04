@@ -27,9 +27,7 @@ export const RailResizeGrip: React.FC<RailResizeGripProps> = ({
     {isResizing && (
       <div
         aria-live="polite"
-        className={`pointer-events-none absolute bottom-4 right-4 z-30 rounded-chip
-                   material-thick px-2 py-1 text-caption-1 font-semibold
-                   tabular-nums ${snapClose ? "text-destructive" : "text-text"}`}
+        className={`rounded-chip material-thick text-caption-1 pointer-events-none absolute right-4 bottom-4 z-30 px-2 py-1 font-semibold tabular-nums ${snapClose ? "text-destructive" : "text-text"}`}
       >
         {snapClose ? "Release to close" : `${dragWidth}px`}
       </div>
@@ -60,15 +58,9 @@ export const RailResizeGrip: React.FC<RailResizeGripProps> = ({
         }
       }}
       title="Drag to resize (double-click to reset)"
-      className={`group/grip absolute inset-y-0 right-0 z-20 hidden w-3 cursor-ew-resize
-                  touch-none items-center justify-center outline-none
-                  focus-visible:ring-2 focus-visible:ring-primary/40 md:flex ${
-                    snapClose
-                      ? "bg-destructive/10"
-                      : isResizing
-                        ? "bg-primary/5"
-                        : ""
-                  }`}
+      className={`group/grip focus-visible:ring-primary/40 absolute inset-y-0 right-0 z-20 hidden w-3 cursor-ew-resize touch-none items-center justify-center outline-none focus-visible:ring-2 md:flex ${
+        snapClose ? "bg-destructive/10" : isResizing ? "bg-primary/5" : ""
+      }`}
     >
       <span
         aria-hidden
@@ -77,7 +69,7 @@ export const RailResizeGrip: React.FC<RailResizeGripProps> = ({
             ? "bg-destructive"
             : isResizing
               ? "bg-primary"
-              : "bg-[var(--material-hairline)] group-hover/grip:bg-primary/40 group-focus-visible/grip:bg-primary/60"
+              : "group-hover/grip:bg-primary/40 group-focus-visible/grip:bg-primary/60 bg-[var(--material-hairline)]"
         }`}
       />
     </div>

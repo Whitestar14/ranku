@@ -111,13 +111,13 @@ const AppContent: React.FC = () => {
                 requestConfirm={app.confirmAction}
               />
 
-              <div className="flex-1 flex flex-col min-w-0 relative bg-background">
+              <div className="bg-background relative flex min-w-0 flex-1 flex-col">
                 <main
                   ref={mainRef}
                   style={{
                     paddingBottom: "calc(var(--dock-clearance, 4rem) + 2.5rem)",
                   }}
-                  className={`flex-1 overflow-y-auto scrollbar-ios flex flex-col items-center ${mainPadding}`}
+                  className={`scrollbar-ios flex flex-1 flex-col items-center overflow-y-auto ${mainPadding}`}
                   onClick={() =>
                     app.interactionState && app.setInteractionState(null)
                   }
@@ -127,7 +127,7 @@ const AppContent: React.FC = () => {
                   <div className={`${SHEET_WIDTH[activeRank.type]}`}>
                     <div
                       ref={app.gridRef}
-                      className={`relative ${SHEET_WIDTH[activeRank.type]} transition-[background-color,padding] duration-200 ease-standard ${containerPaddingClass}`}
+                      className={`relative ${SHEET_WIDTH[activeRank.type]} ease-standard transition-[background-color,padding] duration-200 ${containerPaddingClass}`}
                       style={
                         {
                           backgroundColor: palette?.sheet ?? "",

@@ -19,7 +19,7 @@ export const CellDropOverlay = React.memo(function CellDropOverlay({
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute left-0 top-0 z-20"
+      className="pointer-events-none absolute top-0 left-0 z-20"
       style={{
         width: target.width,
         height: target.height,

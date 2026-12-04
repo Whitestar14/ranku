@@ -1,4 +1,3 @@
-
 @media (min-width: 768px) {
   :root[data-sidebar-open] {
     --dock-inset-left: var(--rail-width);

@@ -243,10 +243,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
   const renderSeparator = (i: number, action: PopoverAction) =>
     i > 0 && !!action.separator;
 
-  const openSubmenu = (
-    groups: PopoverAction[],
-    element: HTMLElement,
-  ) => {
+  const openSubmenu = (groups: PopoverAction[], element: HTMLElement) => {
     cancelSubmenuClose();
     const rect = element.getBoundingClientRect();
     setSubmenu({ actions: groups, x: rect.right + 2, y: rect.top });
@@ -285,24 +282,23 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
             onPointerLeave?.();
           }}
           onKeyDown={onMenuKeyDown}
-          className={`popover-menu w-max min-w-50 material-popover squircle rounded-tile
-            flex flex-col p-1 outline-none ${
-              isFixed
-                ? ""
-                : "absolute left-1/2 -translate-x-1/2 " +
-                  (align === "top"
-                    ? "bottom-full mb-2"
-                    : align === "bottom"
-                      ? "top-full mt-2"
-                      : "top-1/2 -translate-y-1/2")
-            } ${className}`}
+          className={`popover-menu material-popover squircle rounded-tile flex w-max min-w-50 flex-col p-1 outline-none ${
+            isFixed
+              ? ""
+              : "absolute left-1/2 -translate-x-1/2 " +
+                (align === "top"
+                  ? "bottom-full mb-2"
+                  : align === "bottom"
+                    ? "top-full mt-2"
+                    : "top-1/2 -translate-y-1/2")
+          } ${className}`}
         >
           {actions.map((action, i) => (
             <React.Fragment key={`${action.label}-${i}`}>
               {renderSeparator(i, action) && (
                 <div
                   aria-hidden
-                  className="h-px mx-3 my-0.5"
+                  className="mx-3 my-0.5 h-px"
                   style={{ backgroundColor: "var(--material-hairline)" }}
                 />
               )}
@@ -317,7 +313,9 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                 aria-checked={action.selected}
                 aria-haspopup={action.submenu ? "menu" : undefined}
                 aria-expanded={
-                  action.submenu ? submenu?.actions === action.submenu : undefined
+                  action.submenu
+                    ? submenu?.actions === action.submenu
+                    : undefined
                 }
                 disabled={action.disabled}
                 onPointerEnter={(e) => {
@@ -347,24 +345,20 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                   action.onClick?.(e);
                   onClose();
                 }}
-                className={`flex items-center justify-between gap-4 min-h-9 px-3.5 rounded-control
-                  text-subheadline font-normal transition-colors duration-100 outline-none
-                  focus-visible:outline-none
-                  ${
-                    action.variant === "danger"
-                      ? "text-destructive hover:bg-destructive/12 focus-visible:bg-destructive/12 active:bg-destructive/20"
-                      : "text-text hover:bg-hover focus-visible:bg-hover active:bg-hover"
-                  }
-                  ${
-                    action.disabled
-                      ? "cursor-not-allowed opacity-40 hover:bg-transparent focus-visible:bg-transparent"
-                      : ""
-                  }`}
+                className={`rounded-control text-subheadline flex min-h-9 items-center justify-between gap-4 px-3.5 font-normal transition-colors duration-100 outline-none focus-visible:outline-none ${
+                  action.variant === "danger"
+                    ? "text-destructive hover:bg-destructive/12 focus-visible:bg-destructive/12 active:bg-destructive/20"
+                    : "text-text hover:bg-hover focus-visible:bg-hover active:bg-hover"
+                } ${
+                  action.disabled
+                    ? "cursor-not-allowed opacity-40 hover:bg-transparent focus-visible:bg-transparent"
+                    : ""
+                }`}
               >
                 <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
                   <span className="block truncate">{action.label}</span>
                   {action.hint && (
-                    <span className="block truncate text-caption-1 text-muted">
+                    <span className="text-caption-1 text-muted block truncate">
                       {action.hint}
                     </span>
                   )}
@@ -373,12 +367,12 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                   <PixelIcon
                     name="check"
                     size={16}
-                    className="shrink-0 text-primary"
+                    className="text-primary shrink-0"
                   />
                 ) : action.submenu ? (
                   <ChevronRight
                     size={15}
-                    className="shrink-0 text-muted"
+                    className="text-muted shrink-0"
                     aria-hidden
                   />
                 ) : (
@@ -388,8 +382,8 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                       strokeWidth={1.8}
                       className={
                         action.variant === "danger"
-                          ? "shrink-0 text-destructive"
-                          : "shrink-0 text-muted"
+                          ? "text-destructive shrink-0"
+                          : "text-muted shrink-0"
                       }
                     />
                   )

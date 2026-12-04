@@ -181,7 +181,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
       footer={
         isSelecting ? (
           <div className="flex items-center justify-between gap-3">
-            <span className="min-w-0 text-footnote text-muted">
+            <span className="text-footnote text-muted min-w-0">
               {selectedCount === 0
                 ? "Select projects to delete"
                 : `${selectedCount} selected`}
@@ -216,7 +216,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
         ) : undefined
       }
     >
-      <div className="flex-1 overflow-y-auto scrollbar-ios min-h-0 p-4">
+      <div className="scrollbar-ios min-h-0 flex-1 overflow-y-auto p-4">
         <SectionLabel className="mb-2">New Project</SectionLabel>
 
         <div className="grid grid-cols-3 gap-2">
@@ -228,15 +228,10 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                 onNewRank(type);
                 onClose();
               }}
-              className="group flex flex-col items-center gap-2 px-2 py-4 rounded-card
-                         material-card hover:bg-hover active:opacity-80
-                         transition-[background-color,opacity] duration-150 text-center
-                         outline-none focus-visible:focus-ring"
+              className="group rounded-card material-card hover:bg-hover focus-visible:focus-ring flex flex-col items-center gap-2 px-2 py-4 text-center transition-[background-color,opacity] duration-150 outline-none active:opacity-80"
             >
               <span
-                className="grid place-items-center size-9 rounded-chip squircle
-                           transition-transform duration-200 ease-spring
-                           group-active:scale-95"
+                className="rounded-chip squircle ease-spring grid size-9 place-items-center transition-transform duration-200 group-active:scale-95"
                 style={{
                   backgroundColor: `color-mix(in srgb, ${tint} 18%, transparent)`,
                   color: tint,
@@ -244,8 +239,8 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
               >
                 <Icon size={18} strokeWidth={2.2} />
               </span>
-              <span className="flex flex-col gap-0.5 min-w-0 w-full">
-                <span className="text-subheadline font-semibold text-text leading-tight">
+              <span className="flex w-full min-w-0 flex-col gap-0.5">
+                <span className="text-subheadline text-text leading-tight font-semibold">
                   {label}
                 </span>
                 <span className="text-caption-1 text-muted leading-tight">
@@ -273,8 +268,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                   });
                   setIsSortOpen(true);
                 }}
-                className="grid place-items-center w-7 h-7 rounded-chip text-muted
-                           transition-colors hover:bg-hover hover:text-text"
+                className="rounded-chip text-muted hover:bg-hover hover:text-text grid h-7 w-7 place-items-center transition-colors"
               >
                 <ArrowUpDown size={14} strokeWidth={2.4} />
               </button>
@@ -282,8 +276,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                 <button
                   type="button"
                   onClick={toggleSelectAll}
-                  className="px-2 h-7 rounded-chip text-caption-1 font-semibold text-muted
-                             hover:text-text hover:bg-hover transition-colors"
+                  className="rounded-chip text-caption-1 text-muted hover:text-text hover:bg-hover h-7 px-2 font-semibold transition-colors"
                 >
                   {allSelected ? "Deselect All" : "Select All"}
                 </button>
@@ -291,8 +284,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
               <button
                 type="button"
                 onClick={isSelecting ? exitSelection : enterSelection}
-                className="px-2 h-7 rounded-chip text-footnote font-semibold text-primary
-                           hover:bg-hover transition-colors"
+                className="rounded-chip text-footnote text-primary hover:bg-hover h-7 px-2 font-semibold transition-colors"
               >
                 {isSelecting ? "Cancel" : "Select"}
               </button>
@@ -301,7 +293,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
         </div>
 
         {sorted.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-muted gap-3">
+          <div className="text-muted flex flex-col items-center justify-center gap-3 py-12">
             <LayoutGrid size={36} strokeWidth={1.2} className="opacity-50" />
             <span className="text-subheadline">No projects yet</span>
           </div>
@@ -328,8 +320,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                         ease: [0.32, 0.72, 0, 1],
                       },
                     }}
-                    className={`group/row relative flex items-stretch overflow-hidden
-                               ${isSelected ? "bg-primary/10" : "hover:bg-hover focus-within:bg-hover"}`}
+                    className={`group/row relative flex items-stretch overflow-hidden ${isSelected ? "bg-primary/10" : "hover:bg-hover focus-within:bg-hover"}`}
                     style={
                       i < sorted.length - 1
                         ? { borderBottom: "0.5px solid var(--color-divider)" }
@@ -337,9 +328,9 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                     }
                   >
                     {isEditing ? (
-                      <div className="flex-1 min-w-0 flex items-center gap-3 pl-3 pr-2 py-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-2 pl-3">
                         <span
-                          className="grid place-items-center w-8 h-8 rounded-chip squircle shrink-0"
+                          className="rounded-chip squircle grid h-8 w-8 shrink-0 place-items-center"
                           style={{
                             backgroundColor: `color-mix(in srgb, ${meta.tint} 18%, transparent)`,
                             color: meta.tint,
@@ -357,9 +348,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                             if (e.key === "Escape") setEditingId(null);
                           }}
                           aria-label={`Rename ${rank.title}`}
-                          className="flex-1 min-w-0 h-7 px-2 rounded-chip bg-surface-secondary
-                                     text-text text-subheadline font-semibold outline-none
-                                     focus-visible:focus-ring"
+                          className="rounded-chip bg-surface-secondary text-text text-subheadline focus-visible:focus-ring h-7 min-w-0 flex-1 px-2 font-semibold outline-none"
                         />
                       </div>
                     ) : (
@@ -375,11 +364,10 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                         }}
                         aria-current={isActive || undefined}
                         aria-pressed={isSelecting ? isSelected : undefined}
-                        className="flex-1 min-w-0 flex items-center gap-3 pl-3 pr-2 py-3 text-left
-                                   outline-none focus-visible:focus-ring"
+                        className="focus-visible:focus-ring flex min-w-0 flex-1 items-center gap-3 py-3 pr-2 pl-3 text-left outline-none"
                       >
                         <span
-                          className="grid place-items-center w-8 h-8 rounded-chip squircle shrink-0"
+                          className="rounded-chip squircle grid h-8 w-8 shrink-0 place-items-center"
                           style={{
                             backgroundColor: `color-mix(in srgb, ${meta.tint} 18%, transparent)`,
                             color: meta.tint,
@@ -388,10 +376,10 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                           <Icon size={16} strokeWidth={2.2} />
                         </span>
 
-                        <span className="flex-1 min-w-0">
-                          <span className="flex items-center gap-1.5 min-w-0">
+                        <span className="min-w-0 flex-1">
+                          <span className="flex min-w-0 items-center gap-1.5">
                             <span
-                              className={`truncate text-subheadline font-semibold ${
+                              className={`text-subheadline truncate font-semibold ${
                                 isSelecting && isActive
                                   ? "text-primary"
                                   : "text-text"
@@ -400,7 +388,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                               {rank.title}
                             </span>
                             {isActive && !isSelecting && (
-                              <span className="grid place-items-center w-4 h-4 rounded-full shrink-0 bg-primary">
+                              <span className="bg-primary grid h-4 w-4 shrink-0 place-items-center rounded-full">
                                 <Check
                                   size={10}
                                   strokeWidth={3.4}
@@ -409,7 +397,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                               </span>
                             )}
                           </span>
-                          <span className="flex items-center gap-1.5 text-caption-1 text-muted mt-0.5">
+                          <span className="text-caption-1 text-muted mt-0.5 flex items-center gap-1.5">
                             <span>{meta.label}</span>
                             <span aria-hidden>·</span>
                             <span>{formatProjectDate(rank.updatedAt)}</span>
@@ -419,12 +407,11 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                         {isSelecting && (
                           <span
                             aria-hidden
-                            className={`grid place-items-center w-5 h-5 shrink-0 rounded-full border
-                              transition-colors duration-150 ${
-                                isSelected
-                                  ? "border-primary bg-primary text-on-accent"
-                                  : "border-hairline text-transparent"
-                              }`}
+                            className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors duration-150 ${
+                              isSelected
+                                ? "border-primary bg-primary text-on-accent"
+                                : "border-hairline text-transparent"
+                            }`}
                           >
                             <Check size={11} strokeWidth={3.2} />
                           </span>
@@ -445,13 +432,11 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                             y: r.bottom + 4,
                           });
                         }}
-                        className={`shrink-0 grid place-items-center w-11 transition-colors duration-150
-                                    outline-none focus-visible:focus-ring
-                                    ${
-                                      menu?.id === rank.id
-                                        ? "text-text"
-                                        : "text-muted group-hover/row:text-text"
-                                    }`}
+                        className={`focus-visible:focus-ring grid w-11 shrink-0 place-items-center transition-colors duration-150 outline-none ${
+                          menu?.id === rank.id
+                            ? "text-text"
+                            : "text-muted group-hover/row:text-text"
+                        }`}
                       >
                         <MoreHorizontal size={17} strokeWidth={2.2} />
                       </button>

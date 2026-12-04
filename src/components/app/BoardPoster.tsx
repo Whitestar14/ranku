@@ -38,7 +38,7 @@ export const PosterImage: React.FC<{
         alt=""
         decoding="async"
         loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover pointer-events-none"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
         style={tile.imageStyle}
       />
     </div>
@@ -59,10 +59,7 @@ export const PosterMenuButton: React.FC<{
     onClick={(e) => tile.openMenu(e, e.currentTarget)}
     onDoubleClick={(e) => e.stopPropagation()}
     onPointerDown={(e) => e.stopPropagation()}
-    className="absolute right-1.5 top-1.5 z-10 flex items-center justify-center
-               size-5.5 media-scrim squircle hover:brightness-125
-               active:scale-95 transition-transform duration-150
-               affordance touch-target rounded-tile"
+    className="media-scrim squircle affordance touch-target rounded-tile absolute top-1.5 right-1.5 z-10 flex size-5.5 items-center justify-center transition-transform duration-150 hover:brightness-125 active:scale-95"
   >
     <MoreHorizontal size={iconSize} strokeWidth={2.5} />
   </button>
@@ -76,7 +73,7 @@ export const PosterDropFeedback: React.FC<{
     {tile.isFileDragOver && (
       <span
         aria-hidden
-        className="absolute inset-0 z-20 pointer-events-none"
+        className="pointer-events-none absolute inset-0 z-20"
         style={{ background: dropTint(), borderRadius: radius || undefined }}
       />
     )}
@@ -85,7 +82,7 @@ export const PosterDropFeedback: React.FC<{
       <span
         key={tile.dropPulse}
         aria-hidden
-        className="drop-land absolute inset-0 z-30 pointer-events-none"
+        className="drop-land pointer-events-none absolute inset-0 z-30"
         style={{ borderRadius: radius || undefined }}
       />
     )}

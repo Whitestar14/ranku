@@ -76,19 +76,17 @@ export const UrlInputModal: React.FC<UrlInputModalProps> = ({
         aria-label="Image URL"
         aria-invalid={showError || undefined}
         aria-describedby={showError ? "image-url-error" : undefined}
-        className={`h-10 w-full rounded-chip border bg-surface-secondary px-3
-                   text-subheadline text-text placeholder:text-faint outline-none
-                   transition-colors focus:bg-surface-elevated ${
-                     showError
-                       ? "border-destructive focus:border-destructive"
-                       : "border-transparent focus:border-border"
-                   }`}
+        className={`rounded-chip bg-surface-secondary text-subheadline text-text placeholder:text-faint focus:bg-surface-elevated h-10 w-full border px-3 transition-colors outline-none ${
+          showError
+            ? "border-destructive focus:border-destructive"
+            : "focus:border-border border-transparent"
+        }`}
       />
       {showError && (
         <p
           id="image-url-error"
           role="alert"
-          className="mt-2 text-caption-1 text-destructive leading-snug"
+          className="text-caption-1 text-destructive mt-2 leading-snug"
         >
           Enter a full image URL starting with http:// or https://.
         </p>

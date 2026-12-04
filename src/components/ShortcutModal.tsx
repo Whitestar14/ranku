@@ -57,7 +57,7 @@ export const ShortcutsModal: React.FC<{
     contentClassName="p-0"
     onDone={onClose}
   >
-    <div className="px-4 py-4 flex flex-col gap-6">
+    <div className="flex flex-col gap-6 px-4 py-4">
       {GROUPS.map((group) => (
         <SettingsSection key={group.title} title={group.title}>
           {group.items.map((item) => (

@@ -114,9 +114,7 @@ export const TierRow = React.memo(function TierRow({
       layout="position"
       transition={layoutMotion}
       exit={{ opacity: 0, height: 0 }}
-      className="item-enter group/tier relative flex items-stretch overflow-hidden
-                 bg-(--board-layer) not-first:border-t
-                 not-first:border-(--board-hairline)"
+      className="item-enter group/tier relative flex items-stretch overflow-hidden bg-(--board-layer) not-first:border-t not-first:border-(--board-hairline)"
       style={
         {
           "--enter-delay": `${Math.min(index, 14) * 26}ms`,
@@ -152,12 +150,7 @@ export const TierRow = React.memo(function TierRow({
           setIsEditorOpen(true);
         }}
         aria-label={`Edit tier ${row.label}`}
-        className="relative w-18 sm:w-25 shrink-0 grid place-items-center
-                   cursor-grab active:cursor-grabbing touch-none outline-none
-                   focus-visible:focus-ring
-                   transition-[filter,min-height,background-color]
-                   duration-200 ease-emphasized
-                   hover:brightness-110"
+        className="focus-visible:focus-ring ease-emphasized relative grid w-18 shrink-0 cursor-grab touch-none place-items-center transition-[filter,min-height,background-color] duration-200 outline-none hover:brightness-110 active:cursor-grabbing sm:w-25"
         style={{
           backgroundColor: row.color,
           minHeight: height + railInset * 2,
@@ -167,7 +160,7 @@ export const TierRow = React.memo(function TierRow({
         <span
           aria-hidden
           data-export-hide=""
-          className="absolute left-1 top-1 opacity-0 group-hover/tier:opacity-45 transition-opacity duration-150"
+          className="absolute top-1 left-1 opacity-0 transition-opacity duration-150 group-hover/tier:opacity-45"
           style={{ color: textColor }}
         >
           <GripVertical size={13} />
@@ -196,7 +189,7 @@ export const TierRow = React.memo(function TierRow({
 
       <div
         data-export-hide=""
-        className="relative w-8.5 shrink-0 flex items-center justify-center"
+        className="relative flex w-8.5 shrink-0 items-center justify-center"
       >
         <button
           type="button"
@@ -204,9 +197,7 @@ export const TierRow = React.memo(function TierRow({
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
           onClick={openMenu}
-          className="flex items-center justify-center size-7 rounded-full
-                     text-(--board-muted) hover:text-(--board-ink)
-                     hover:bg-(--board-chip) transition-colors touch-target"
+          className="touch-target flex size-7 items-center justify-center rounded-full text-(--board-muted) transition-colors hover:bg-(--board-chip) hover:text-(--board-ink)"
         >
           <MoreHorizontal size={17} />
         </button>
@@ -282,7 +273,7 @@ export const TierRow = React.memo(function TierRow({
         >
           <div className="flex items-center gap-3">
             <div
-              className="relative w-16 h-16 shrink-0 overflow-hidden rounded-chip"
+              className="rounded-chip relative h-16 w-16 shrink-0 overflow-hidden"
               style={{ backgroundColor: draftColor }}
             >
               <TierLabel
@@ -291,7 +282,7 @@ export const TierRow = React.memo(function TierRow({
                 cap={28}
               />
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1">
               <label htmlFor={`tier-label-${row.id}`}>
                 <SectionLabel className="mb-1.5">Tier Name</SectionLabel>
               </label>

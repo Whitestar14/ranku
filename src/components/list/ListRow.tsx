@@ -86,8 +86,7 @@ export const ListRow = React.memo(function ListRow({
      reorder: rows are dragged by their grip, their artwork or empty space. */
   const dragListeners = React.useMemo(() => {
     const activate = listeners?.onPointerDown as
-      | ((event: React.PointerEvent) => void)
-      | undefined;
+      ((event: React.PointerEvent) => void) | undefined;
     return {
       ...listeners,
       onPointerDown: (event: React.PointerEvent) => {
@@ -262,14 +261,7 @@ export const ListRow = React.memo(function ListRow({
       onDragOver={tile.handleFileDragOver}
       onDragLeave={tile.handleFileDragLeave}
       onDrop={tile.handleFileDrop}
-      className={`group item-enter relative flex items-stretch overflow-hidden
-        outline-none focus-visible:focus-ring focus-visible:-outline-offset-2
-        hover:bg-(--board-layer-hover)
-        ${board.rowSeparator(index) ? "border-t border-(--board-hairline)" : ""}
-        ${isDragging ? "opacity-0 z-0" : "z-10"}
-        ${isOver ? "z-20" : ""}
-        transition-colors duration-150
-      `}
+      className={`group item-enter focus-visible:focus-ring relative flex items-stretch overflow-hidden outline-none hover:bg-(--board-layer-hover) focus-visible:-outline-offset-2 ${board.rowSeparator(index) ? "border-t border-(--board-hairline)" : ""} ${isDragging ? "z-0 opacity-0" : "z-10"} ${isOver ? "z-20" : ""} transition-colors duration-150`}
     >
       {(isOver || tile.isFileDragOver) && (
         <span
@@ -302,9 +294,7 @@ export const ListRow = React.memo(function ListRow({
           <GripVertical
             data-export-hide=""
             size={15}
-            className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2
-                       text-faint opacity-0 transition-opacity duration-150
-                       group-hover:opacity-100"
+            className="text-faint pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
           />
         </div>
       )}
@@ -324,8 +314,7 @@ export const ListRow = React.memo(function ListRow({
             <div className="relative w-full min-w-0">
               <span
                 aria-hidden
-                className="block w-full text-left text-callout font-semibold
-                             leading-snug text-(--board-ink)"
+                className="text-callout block w-full text-left leading-snug font-semibold text-(--board-ink)"
                 style={{
                   display: "-webkit-box",
                   WebkitBoxOrient: "vertical",
@@ -365,10 +354,7 @@ export const ListRow = React.memo(function ListRow({
                 style={{
                   fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
                 }}
-                className="absolute inset-0 w-full border-none bg-transparent p-0
-                             text-callout font-semibold leading-snug text-(--board-ink)
-                             outline-none placeholder:font-medium
-                             placeholder:text-(--board-muted)"
+                className="text-callout absolute inset-0 w-full border-none bg-transparent p-0 leading-snug font-semibold text-(--board-ink) outline-none placeholder:font-medium placeholder:text-(--board-muted)"
               />
             </div>
           ) : (
@@ -391,8 +377,7 @@ export const ListRow = React.memo(function ListRow({
               onDoubleClick={(e) => e.stopPropagation()}
               onPointerDown={(e) => e.stopPropagation()}
               aria-label={`Edit title for row ${index + 1}`}
-              className="w-full selectable bg-transparent text-left text-callout font-semibold
-                           leading-snug text-(--board-ink) transition-colors hover:text-primary"
+              className="selectable text-callout hover:text-primary w-full bg-transparent text-left leading-snug font-semibold text-(--board-ink) transition-colors"
               style={{
                 display: "-webkit-box",
                 WebkitBoxOrient: "vertical",
@@ -445,31 +430,27 @@ export const ListRow = React.memo(function ListRow({
                 setRating(10);
               }
             }}
-            className={`flex shrink-0 flex-col items-center justify-center gap-0.5
-                      rounded-chip px-1.5 py-1 text-right outline-none transition-colors
-                      duration-150 hover:bg-(--board-chip) focus-visible:focus-ring
-                      ml-auto w-17
-                      ${isScoreOpen ? "bg-(--board-chip)" : ""}`}
+            className={`rounded-chip focus-visible:focus-ring ml-auto flex w-17 shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 py-1 text-right transition-colors duration-150 outline-none hover:bg-(--board-chip) ${isScoreOpen ? "bg-(--board-chip)" : ""}`}
           >
             {isRated ? (
               <>
                 <span className="flex items-baseline gap-1">
-                  <span className="text-title-2 font-semibold leading-none tabular-nums text-(--board-ink) sm:text-title-1">
+                  <span className="text-title-2 sm:text-title-1 leading-none font-semibold text-(--board-ink) tabular-nums">
                     {rating}
                   </span>
                   <Star
                     size={13}
                     strokeWidth={2}
                     fill="currentColor"
-                    className="shrink-0 text-primary"
+                    className="text-primary shrink-0"
                   />
                 </span>
-                <span className="text-caption-2 font-medium tabular-nums text-(--board-muted)">
+                <span className="text-caption-2 font-medium text-(--board-muted) tabular-nums">
                   /10
                 </span>
               </>
             ) : (
-              <span className="flex items-center gap-1 text-caption-1 font-semibold text-(--board-muted)">
+              <span className="text-caption-1 flex items-center gap-1 font-semibold text-(--board-muted)">
                 <Star size={13} strokeWidth={2} className="shrink-0" />
                 Rate
               </span>
@@ -509,8 +490,7 @@ export const ListRow = React.memo(function ListRow({
               fallback={
                 <div
                   aria-hidden
-                  className="pointer-events-none grid h-full w-full place-items-center
-                             text-(--board-muted) transition-colors duration-150"
+                  className="pointer-events-none grid h-full w-full place-items-center text-(--board-muted) transition-colors duration-150"
                 >
                   <PixelIcon name="plus" size={14} />
                 </div>
@@ -530,7 +510,7 @@ export const ListRow = React.memo(function ListRow({
       {/* Row actions */}
       <div
         data-export-hide=""
-        className="relative w-8.5 shrink-0 flex items-center justify-center"
+        className="relative flex w-8.5 shrink-0 items-center justify-center"
       >
         <button
           type="button"
@@ -548,9 +528,7 @@ export const ListRow = React.memo(function ListRow({
           }}
           onDoubleClick={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
-          className="flex items-center justify-center w-7 h-7 rounded-full
-                     text-(--board-muted) hover:text-(--board-ink)
-                     hover:bg-(--board-chip) transition-colors touch-target"
+          className="touch-target flex h-7 w-7 items-center justify-center rounded-full text-(--board-muted) transition-colors hover:bg-(--board-chip) hover:text-(--board-ink)"
         >
           <MoreHorizontal size={17} />
         </button>

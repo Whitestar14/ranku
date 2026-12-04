@@ -7,7 +7,7 @@ export const SettingButtonGroup: React.FC<{
 }> = ({ children, className = "", style }) => {
   const childrenArray = React.Children.toArray(children).filter(Boolean);
   return (
-    <div className={`flex flex-col shrink-0 ${className}`} style={style}>
+    <div className={`flex shrink-0 flex-col ${className}`} style={style}>
       {childrenArray.map((child, idx) => (
         <React.Fragment key={idx}>
           {child}
@@ -80,23 +80,23 @@ export const SettingRow: React.FC<{
           : undefined
       }
       {...(isAnchor ? { href, target, rel } : {})}
-      className={`relative flex items-center gap-3.5 px-4 py-2 min-h-[3rem] w-full text-left transition-colors ${
+      className={`relative flex min-h-[3rem] w-full items-center gap-3.5 px-4 py-2 text-left transition-colors ${
         isClickable
-          ? "hover:bg-hover active:bg-black/5 dark:active:bg-white/5 cursor-pointer"
+          ? "hover:bg-hover cursor-pointer active:bg-black/5 dark:active:bg-white/5"
           : ""
       } ${destructive ? "text-red-500" : "text-text"} ${className}`}
       {...rest}
     >
       {icon && (
         <div
-          className={`w-7 h-7 rounded-chip flex items-center justify-center shrink-0 ${iconBg} shadow-sm`}
+          className={`rounded-chip flex h-7 w-7 shrink-0 items-center justify-center ${iconBg} shadow-sm`}
         >
           {icon}
         </div>
       )}
-      <div className="flex-1 min-w-0 pr-2">
+      <div className="min-w-0 flex-1 pr-2">
         <div
-          className={`text-subheadline font-medium truncate ${
+          className={`text-subheadline truncate font-medium ${
             destructive ? "text-red-500" : ""
           }`}
         >
@@ -104,7 +104,7 @@ export const SettingRow: React.FC<{
         </div>
         {sublabel && (
           <div
-            className={`text-footnote leading-snug mt-0.5 line-clamp-2 ${
+            className={`text-footnote mt-0.5 line-clamp-2 leading-snug ${
               destructive ? "text-red-500/60" : "text-muted"
             }`}
           >
@@ -112,7 +112,7 @@ export const SettingRow: React.FC<{
           </div>
         )}
       </div>
-      {right && <div className="shrink-0 flex items-center">{right}</div>}
+      {right && <div className="flex shrink-0 items-center">{right}</div>}
     </Component>
   );
 };

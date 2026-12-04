@@ -8,18 +8,18 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, icon, trailing, ...props }, ref) => (
-    <div className="relative flex items-center w-full">
+    <div className="relative flex w-full items-center">
       {icon && (
-        <div className="absolute left-3 text-muted pointer-events-none flex items-center">
+        <div className="text-muted pointer-events-none absolute left-3 flex items-center">
           {icon}
         </div>
       )}
       <input
         ref={ref}
         className={cn(
-          "flex h-9 w-full rounded-chip px-3 text-body text-text",
+          "rounded-chip text-body text-text flex h-9 w-full px-3",
           "bg-surface-secondary placeholder:text-faint",
-          "outline-none ring-0 border border-transparent",
+          "border border-transparent ring-0 outline-none",
           "transition-[background-color,border-color] duration-150",
           "focus:bg-surface-elevated focus:border-border",
           "disabled:cursor-not-allowed disabled:opacity-50",

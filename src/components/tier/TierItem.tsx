@@ -92,14 +92,13 @@ export const TierItem = React.memo(function TierItem({
           tile.openMenuFromKeyboard();
         }
       }}
-      className={`relative shrink-0 group/tile outline-none touch-none @container focus-visible:focus-ring focus-visible:-outline-offset-2
-                  transition-[width,height,opacity] duration-240 ease-emphasized ${
-                    isDragging ? "opacity-25" : ""
-                  }`}
+      className={`group/tile focus-visible:focus-ring ease-emphasized @container relative shrink-0 touch-none transition-[width,height,opacity] duration-240 outline-none focus-visible:-outline-offset-2 ${
+        isDragging ? "opacity-25" : ""
+      }`}
       style={{ width, height }}
     >
       <div
-        className="relative w-full h-full overflow-hidden"
+        className="relative h-full w-full overflow-hidden"
         style={{ borderRadius: radius }}
       >
         <span
@@ -158,7 +157,7 @@ export const TierRail: React.FC<{
       onClick={(e) =>
         handleInteraction(e.clientX, e.clientY, e.target as HTMLElement)
       }
-      className={`relative flex-1 min-w-0 flex flex-wrap content-start items-start ${justifyClass} ${
+      className={`relative flex min-w-0 flex-1 flex-wrap content-start items-start ${justifyClass} ${
         isPlacing ? "cursor-crosshair" : ""
       }`}
       style={{

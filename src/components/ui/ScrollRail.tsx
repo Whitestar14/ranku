@@ -109,8 +109,7 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
       <div
         ref={scrollerRef}
         onScroll={measure}
-        className={`w-full overflow-x-auto overflow-y-hidden overscroll-x-contain
-                    scrollbar-none touch-pan-x snap-x ${scrollerClassName ?? ""}`}
+        className={`scrollbar-none w-full touch-pan-x snap-x overflow-x-auto overflow-y-hidden overscroll-x-contain ${scrollerClassName ?? ""}`}
         style={edgeMask}
       >
         <div

@@ -153,8 +153,7 @@ export const ScorePopover: React.FC<{
       ref={panelRef}
       role="dialog"
       aria-label="Score this row"
-      className="fixed z-toast w-58 rounded-card material-thick p-2 shadow-lg
-                 animate-in fade-in zoom-in-95"
+      className="z-toast rounded-card material-thick animate-in fade-in zoom-in-95 fixed w-58 p-2 shadow-lg"
       style={{
         left: position?.left ?? 0,
         top: position?.top ?? 0,
@@ -170,15 +169,13 @@ export const ScorePopover: React.FC<{
          reads as a drag of the row underneath. */
       onDragStart={(e) => e.preventDefault()}
     >
-      <div className="flex items-center justify-between pb-2 pl-1.5 pr-0.5">
-        <span className="text-caption-1 font-semibold text-muted">Score</span>
+      <div className="flex items-center justify-between pr-0.5 pb-2 pl-1.5">
+        <span className="text-caption-1 text-muted font-semibold">Score</span>
         <button
           type="button"
           disabled={rating == null}
           onClick={onClear}
-          className="text-caption-1 font-semibold text-muted outline-none
-                     transition-colors duration-100 hover:text-destructive
-                     focus-visible:focus-ring disabled:opacity-40"
+          className="text-caption-1 text-muted hover:text-destructive focus-visible:focus-ring font-semibold transition-colors duration-100 outline-none disabled:opacity-40"
         >
           Clear
         </button>
@@ -190,11 +187,7 @@ export const ScorePopover: React.FC<{
           aria-label="Decrease score"
           disabled={(rating ?? 0) <= 0}
           onClick={() => nudge(-SCORE_STEP)}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full
-                     bg-surface-secondary text-text outline-none transition-colors
-                     duration-100 hover:bg-hover active:scale-95
-                     focus-visible:focus-ring disabled:opacity-40
-                     disabled:hover:bg-surface-secondary"
+          className="bg-surface-secondary text-text hover:bg-hover focus-visible:focus-ring disabled:hover:bg-surface-secondary grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-100 outline-none active:scale-95 disabled:opacity-40"
         >
           <Minus size={15} strokeWidth={2.6} />
         </button>
@@ -233,14 +226,11 @@ export const ScorePopover: React.FC<{
             /* Equal padding on both sides, so the number sits in the middle of
                the field and `/10` hangs in the margin instead of pushing it off
                centre. */
-            className="h-full w-full rounded-chip bg-surface-secondary px-8
-                       text-center text-title-2 font-semibold tabular-nums text-text
-                       outline-none placeholder:text-faint focus-visible:focus-ring"
+            className="rounded-chip bg-surface-secondary text-title-2 text-text placeholder:text-faint focus-visible:focus-ring h-full w-full px-8 text-center font-semibold tabular-nums outline-none"
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute right-2.5 text-caption-1
-                       font-semibold text-faint"
+            className="text-caption-1 text-faint pointer-events-none absolute right-2.5 font-semibold"
           >
             /10
           </span>
@@ -251,11 +241,7 @@ export const ScorePopover: React.FC<{
           aria-label="Increase score"
           disabled={(rating ?? 0) >= SCORE_MAX}
           onClick={() => nudge(SCORE_STEP)}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full
-                     bg-surface-secondary text-text outline-none transition-colors
-                     duration-100 hover:bg-hover active:scale-95
-                     focus-visible:focus-ring disabled:opacity-40
-                     disabled:hover:bg-surface-secondary"
+          className="bg-surface-secondary text-text hover:bg-hover focus-visible:focus-ring disabled:hover:bg-surface-secondary grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-100 outline-none active:scale-95 disabled:opacity-40"
         >
           <Plus size={15} strokeWidth={2.6} />
         </button>

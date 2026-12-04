@@ -1,12 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "react",
-    "react-hooks",
-    "typescript",
-    "unicorn",
-    "import"
-  ],
+  "plugins": ["react", "react-hooks", "typescript", "unicorn", "import"],
   "rules": {
     "react/jsx-no-duplicate-props": "error",
     "react/jsx-no-undef": "error",

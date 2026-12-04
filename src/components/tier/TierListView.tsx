@@ -107,7 +107,7 @@ export const TierListView = React.memo(function TierListView() {
   if (!board) return null;
 
   return (
-    <div className="flex flex-col w-full">
+    <div className="flex w-full flex-col">
       <div
         ref={setSheetRef}
         data-export-board=""
