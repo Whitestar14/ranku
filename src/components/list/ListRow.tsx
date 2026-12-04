@@ -16,6 +16,7 @@ import { PopoverMenu } from "@/components/ui/PopoverMenu";
 import { PosterImage, PosterMenuButton } from "@app/BoardPoster";
 import { useStore } from "@/store/useStore";
 import { useShallow } from "zustand/react/shallow";
+import { useBoardInteractionState } from "@/state/interactionState";
 import type { CellData } from "@/types";
 import { dropTint, selectActiveBoard } from "@/core/board";
 import { aspectToCss, ratioValue } from "@/utils/ui";
@@ -52,6 +53,7 @@ export const ListRow = React.memo(function ListRow({
     index,
     item: data,
     isRow: true,
+    selectable: false,
     draggableWhenEmpty: true,
     /* useSortable registers this row as both its draggable and its droppable, so
        the id a drop reports is this one — the hook keys its landing pulse on it. */
@@ -113,17 +115,6 @@ export const ListRow = React.memo(function ListRow({
   } | null>(null);
   const scoreButtonRef = React.useRef<HTMLButtonElement>(null);
   const titleButtonRef = React.useRef<HTMLButtonElement>(null);
-
-  const selectRowTitle = React.useCallback(() => {
-    const node = titleButtonRef.current;
-    if (!node || isEditingTitle) return;
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    const selection = window.getSelection();
-    if (!selection) return;
-    selection.removeAllRanges();
-    selection.addRange(range);
-  }, [isEditingTitle]);
 
   useEffect(() => {
     setDraftTitle(data?.textLabel || "");
@@ -238,9 +229,22 @@ export const ListRow = React.memo(function ListRow({
         data.textLabel ? `, ${data.textLabel}` : ""
       }${isRated ? `, scored ${rating} out of 10` : ""}`}
       onClick={(e) => {
-        tile.activate(e);
-        const selection = window.getSelection();
-        if (!selection || selection.isCollapsed) selectRowTitle();
+        e.stopPropagation();
+        const target = e.target as HTMLElement;
+        if (
+          target.closest(".popover-menu") ||
+          target.closest("button") ||
+          target.closest("select") ||
+          target.closest("input")
+        ) {
+          return;
+        }
+        const ui = useBoardInteractionState.getState();
+        if (ui.placement) {
+          tile.place();
+          return;
+        }
+        if (ui.interactionState) ui.setInteractionState(null);
       }}
       onContextMenu={openRowMenu}
       onDoubleClick={tile.handleDoubleClick}
@@ -265,9 +269,8 @@ export const ListRow = React.memo(function ListRow({
         />
       )}
 
-      {/* Selection and drop indication drawn as an inset ring so the row never
-          reflows when it lights up. */}
-      {(tile.isSelected || isOver) && <TileSelectionRing isOver={isOver} />}
+      {/* Drop indication drawn as an inset ring so the row never reflows when it lights up. */}
+      {isOver && <TileSelectionRing isOver />}
 
       {tile.dropPulse > 0 && (
         <span

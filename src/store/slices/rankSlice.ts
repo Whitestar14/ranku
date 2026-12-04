@@ -26,6 +26,7 @@ import { createBlankRank, createRankLike } from "@/utils/storage";
 import { localMeta } from "@/utils/imageMeta";
 import { DEFAULT_TIER_COLORS } from "@/utils/tierColors";
 import { PATCHABLE_FIELDS } from "@/core/board/boardFields";
+import { useBoardInteractionState } from "@/state/interactionState";
 
 /** A patch any board may receive; each board applies the fields it owns. */
 export type BoardPatch = Partial<Omit<GridBoard, "id" | "type">> &
@@ -363,7 +364,7 @@ export const createRankSlice: StateCreator<
       current.updatedAt = Date.now();
     }),
 
-  handleNewRank: (type) =>
+  handleNewRank: (type) => {
     set((state) => {
       /* A new project is created *into* the current appearance, so a board made
          in light mode does not open as a black rectangle. */
@@ -371,7 +372,9 @@ export const createRankSlice: StateCreator<
       rememberRank(state, state.activeRankId);
       state.activeRankId = newRank.id;
       state.ranks[newRank.id] = newRank;
-    }),
+    });
+    useBoardInteractionState.getState().setInteractionState(null);
+  },
   handleNewRankLikeCurrent: () => {
     const source = get().ranks[get().activeRankId];
     if (!source) return undefined;
@@ -381,6 +384,7 @@ export const createRankSlice: StateCreator<
       state.activeRankId = newRank.id;
       state.ranks[newRank.id] = newRank;
     });
+    useBoardInteractionState.getState().setInteractionState(null);
     return newRank.id;
   },
 
@@ -419,13 +423,18 @@ export const createRankSlice: StateCreator<
         state.activeRankId = previous ?? resolveActiveRankId(state.ranks, "");
       }
     }),
-  setActiveRankId: (id) =>
+  setActiveRankId: (id) => {
+    const prev = get().activeRankId;
     set((state) => {
       if (id === state.activeRankId || !state.ranks[id]) return;
       rememberRank(state, state.activeRankId);
       state.ranks[id].lastOpenedAt = Date.now();
       state.activeRankId = id;
-    }),
+    });
+    if (get().activeRankId !== prev) {
+      useBoardInteractionState.getState().setInteractionState(null);
+    }
+  },
 });
 
 /** Assigns or removes metadata without leaving an `undefined` key behind. */

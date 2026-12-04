@@ -19,6 +19,7 @@ export interface TileAdapter {
   previewWidth?: number;
   rowId?: string;
   isRow?: boolean;
+  selectable?: boolean;
   draggableWhenEmpty?: boolean;
   cellId?: string;
   update: (patch: Partial<CellData>) => void;
@@ -44,6 +45,7 @@ export function useTile(adapter: TileAdapter) {
     previewWidth,
     rowId,
     isRow,
+    selectable = true,
     draggableWhenEmpty,
     update,
     setImage,
@@ -63,13 +65,18 @@ export function useTile(adapter: TileAdapter) {
   }, []);
   const panRef = useMemo(() => ({ current: imageNode }), [imageNode]);
 
-  const { isSelected, handleInteraction, clearInteraction, place } =
-    useCellInteraction({
-      type: rowId ? "tier-item" : "cell",
-      index,
-      rowId,
-      itemId: item?.id,
-    });
+  const {
+    isSelected: rawSelected,
+    handleInteraction,
+    clearInteraction,
+    place,
+  } = useCellInteraction({
+    type: rowId ? "tier-item" : "cell",
+    index,
+    rowId,
+    itemId: item?.id,
+  });
+  const isSelected = selectable && rawSelected;
 
   const { fileInputRef, triggerPicker, handleFileChange } = useCellMediaUpload(
     (src) => {
