@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore, stepHistory } from "@/store/useStore";
 import { useShortcutState } from "@/state/shortcutState";
+import { useBoardInteractionState } from "@/state/interactionState";
 import { useToast } from "@/context/ToastContext";
 import {
   CELL_WIDTH_MAX,
@@ -52,10 +53,11 @@ export function useAppShortcuts(options: ShortcutOptions) {
         return;
 
       const st = useStore.getState();
+      const ui = useBoardInteractionState.getState();
       const rank = st.ranks[st.activeRankId];
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
-
+      
       /* Handled before anything else so it works from any surface. */
       if (mod && (e.key === "/" || e.key === "?")) {
         e.preventDefault();
@@ -79,9 +81,15 @@ export function useAppShortcuts(options: ShortcutOptions) {
         optionsRef.current.onToggleDock?.();
         return;
       }
+      if (mod && !e.altKey && !e.shiftKey && key === "m") {
+        e.preventDefault();
+        const isDark = st.theme?.isDark ?? true;
+        st.updateGlobalTheme({ isDark: !isDark });
+        return;
+      }
 
       if (e.key === "Escape") {
-        st.setInteractionState(null);
+        ui.setInteractionState(null);
         optionsRef.current.setIsEditingTitle(false);
         return;
       }
@@ -114,11 +122,11 @@ export function useAppShortcuts(options: ShortcutOptions) {
 
       // Arrow navigation for grid/list
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
-        if (st.interactionState?.type === "cell" && rank) {
+        if (ui.interactionState?.type === "cell" && rank) {
           e.preventDefault();
           const maxCells = rank.type === "tierlist" ? 0 : rank.cells.length;
           const cols = rank.type === "ranking" ? rank.grid.cols : 1;
-          let newIndex = st.interactionState.index;
+          let newIndex = ui.interactionState.index;
 
           if (e.key === "ArrowRight") newIndex++;
           if (e.key === "ArrowLeft") newIndex--;
@@ -126,7 +134,7 @@ export function useAppShortcuts(options: ShortcutOptions) {
           if (e.key === "ArrowUp") newIndex -= cols;
 
           if (newIndex >= 0 && newIndex < maxCells) {
-            st.setInteractionState({ type: "cell", index: newIndex });
+            ui.setInteractionState({ type: "cell", index: newIndex });
           }
           return;
         }
@@ -134,7 +142,7 @@ export function useAppShortcuts(options: ShortcutOptions) {
 
       /* Copy puts a real image on the system clipboard. */
       if (mod && key === "c") {
-        const selected = st.interactionState;
+        const selected = ui.interactionState;
         let imageSrc: string | null = null;
         if (selected?.type === "cell") {
           imageSrc =
@@ -157,25 +165,25 @@ export function useAppShortcuts(options: ShortcutOptions) {
         }
       }
       if (mod && key === "v") {
-        if (st.interactionState?.type === "cell" && rank && internalClipboard) {
-          st.handleCellUpload(st.interactionState.index, internalClipboard);
+        if (ui.interactionState?.type === "cell" && rank && internalClipboard) {
+          st.handleCellUpload(ui.interactionState.index, internalClipboard);
         }
       }
 
       if (e.key === "Delete" || e.key === "Backspace") {
-        if (st.interactionState?.type === "cell" && rank) {
+        if (ui.interactionState?.type === "cell" && rank) {
           e.preventDefault();
-          st.handleCellClear(st.interactionState.index);
-          st.setInteractionState(null);
+          st.handleCellClear(ui.interactionState.index);
+          ui.setInteractionState(null);
           return;
         }
-        if (st.interactionState?.type === "tier-item" && rank) {
+        if (ui.interactionState?.type === "tier-item" && rank) {
           e.preventDefault();
           st.handleTierItemRemove(
-            st.interactionState.rowId,
-            st.interactionState.itemId,
+            ui.interactionState.rowId,
+            ui.interactionState.itemId,
           );
-          st.setInteractionState(null);
+          ui.setInteractionState(null);
           return;
         }
       }
