@@ -30,10 +30,8 @@ export type BoardBackground =
   | { kind: "color"; color: string }
   | { kind: "image"; src: string; crop?: Crop };
 
-/** Fields every board shares, whichever layout it draws. */
-interface BoardBase {
-  id: string;
-  title: string;
+/** Visual options shared by every board regardless of layout. */
+export interface BoardAppearance {
   aspectRatio: AspectRatio;
   background: BoardBackground;
   boardCorners: BoardCorners;
@@ -42,49 +40,57 @@ interface BoardBase {
   showWatermark: boolean;
   /** Multiplier on title/caption type, so captions can be sized per board. */
   captionScale: number;
+}
+
+/** Fields every board shares, whichever layout it draws. */
+interface BoardBase extends BoardAppearance {
+  id: string;
+  title: string;
   createdAt: number;
   updatedAt: number;
   lastOpenedAt: number;
 }
 
-/** Grid board: positions in a rows × columns lattice. */
-export interface GridBoard extends BoardBase {
-  type: "ranking";
-  grid: GridConfig;
+/** Artwork framing & numbering shared by cell-based boards (grid and list). */
+export interface CellSurfaceConfig {
   cells: CellData[];
-  cellWidth: number;
   imageRadius: number;
   imageGap: number;
   borderless: boolean;
   showNumbers: boolean;
+}
+
+/** Artwork overlay caption options shared by grid and tier boards. */
+export interface TileLabelConfig {
   showTileLabels: boolean;
   labelAlign: LabelAlign;
 }
 
+/** Grid board: positions in a rows × columns lattice. */
+export interface GridBoard
+  extends BoardBase, CellSurfaceConfig, TileLabelConfig {
+  type: "ranking";
+  grid: GridConfig;
+  cellWidth: number;
+}
+
 /** Ranked list: one row per position. */
-export interface ListBoard extends BoardBase {
+export interface ListBoard extends BoardBase, CellSurfaceConfig {
   type: "list";
-  cells: CellData[];
   rowHeight: number;
   imagePadding: boolean;
-  imageRadius: number;
-  imageGap: number;
-  borderless: boolean;
-  showNumbers: boolean;
   showScores: boolean;
   showImages: boolean;
   showRowTitles: boolean;
 }
 
 /** Tier list: rows with names and colours. */
-export interface TierBoard extends BoardBase {
+export interface TierBoard extends BoardBase, TileLabelConfig {
   type: "tierlist";
   tiers: TierRow[];
   rowHeight: number;
   spacing: TierSpacing;
   justify: TierJustify;
-  showTileLabels: boolean;
-  labelAlign: LabelAlign;
 }
 
 export type Rank = GridBoard | ListBoard | TierBoard;

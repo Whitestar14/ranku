@@ -155,16 +155,16 @@ const Sprite: React.FC<{ pal: Pal }> = ({ pal }) => (
 
 const readStored = () => {
   try {
-    return localStorage.getItem(STORAGE_KEY) !== "off";
+    return localStorage.getItem(STORAGE_KEY) === "on";
   } catch {
-    return true;
+    return false;
   }
 };
 
 const persist = (on: boolean) => {
   try {
-    if (on) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, "off");
+    if (on) localStorage.setItem(STORAGE_KEY, "on");
+    else localStorage.removeItem(STORAGE_KEY);
   } catch {
     /* private-mode storage refusal just means it resets next launch */
   }

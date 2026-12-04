@@ -1,9 +1,14 @@
 import type {
   AspectRatio,
+  BoardAppearance,
   BoardCorners,
+  GridBoard,
+  GridConfig,
   LabelAlign,
+  ListBoard,
   ProjectType,
   Rank,
+  TierBoard,
   TierJustify,
   TierSpacing,
 } from "@/types";
@@ -11,6 +16,15 @@ import type {
 export type { BoardCorners };
 
 const HAIRLINE = "var(--board-hairline)";
+
+export const ASPECT_RATIOS: readonly AspectRatio[] = [
+  "1:1",
+  "3:4",
+  "4:3",
+  "16:9",
+  "9:16",
+];
+export const DEFAULT_ASPECT_RATIO: AspectRatio = "3:4";
 
 /** Card tiles are individually rounded; this is the default when none is set. */
 export const DEFAULT_CARD_RADIUS = 16;
@@ -35,6 +49,10 @@ export const CAPTION_SCALE_MIN = 0.85;
 export const CAPTION_SCALE_MAX = 2;
 export const DEFAULT_CAPTION_SCALE = 1.25;
 
+export const DEFAULT_GRID: GridConfig = { rows: 3, cols: 3 };
+export const GRID_ROWS_MAX = 50;
+export const GRID_COLS_MAX = 20;
+
 export type { TierSpacing };
 export const TIER_SPACING: Record<TierSpacing, number> = {
   spaced: 8,
@@ -44,10 +62,55 @@ export const DEFAULT_TIER_SPACING: TierSpacing = "tight";
 
 export const tierGapFor = (spacing: TierSpacing) => TIER_SPACING[spacing];
 
-/**
- * Board's border radius default config
- */
+/** Board's border radius default config. */
 export const DEFAULT_BOARD_CORNERS: BoardCorners = "square";
+
+/** Shared base appearance defaults for newly created boards. */
+export const BASE_BOARD_APPEARANCE: Omit<BoardAppearance, "background"> = {
+  aspectRatio: DEFAULT_ASPECT_RATIO,
+  boardCorners: DEFAULT_BOARD_CORNERS,
+  showTitle: true,
+  showDate: true,
+  showWatermark: true,
+  captionScale: DEFAULT_CAPTION_SCALE,
+};
+
+/** Default config values per board type (excluding entity ids/items/timestamps). */
+export const BOARD_TYPE_DEFAULTS = {
+  ranking: {
+    grid: DEFAULT_GRID,
+    cellWidth: DEFAULT_CELL_WIDTH,
+    imageRadius: 0,
+    imageGap: 0,
+    borderless: false,
+    showNumbers: true,
+    showTileLabels: false,
+    labelAlign: "center" as LabelAlign,
+  },
+  list: {
+    aspectRatio: "16:9" as AspectRatio,
+    rowHeight: DEFAULT_LIST_ROW_HEIGHT,
+    imagePadding: false,
+    imageRadius: 0,
+    imageGap: 0,
+    borderless: false,
+    showNumbers: true,
+    showScores: true,
+    showImages: true,
+    showRowTitles: true,
+  },
+  tierlist: {
+    rowHeight: DEFAULT_TIER_ROW_HEIGHT,
+    spacing: DEFAULT_TIER_SPACING,
+    justify: "left" as TierJustify,
+    showTileLabels: false,
+    labelAlign: "center" as LabelAlign,
+  },
+} as const satisfies {
+  ranking: Omit<GridBoard, keyof BoardAppearance | "id" | "title" | "type" | "cells" | "createdAt" | "updatedAt" | "lastOpenedAt">;
+  list: Partial<BoardAppearance> & Omit<ListBoard, keyof BoardAppearance | "id" | "title" | "type" | "cells" | "createdAt" | "updatedAt" | "lastOpenedAt">;
+  tierlist: Omit<TierBoard, keyof BoardAppearance | "id" | "title" | "type" | "tiers" | "createdAt" | "updatedAt" | "lastOpenedAt">;
+};
 
 /** Board radius: the project's radius, except a List table, which keeps the
  *  board's own. */
@@ -64,7 +127,7 @@ export const boardRadiusFor = (
 /** Gutter a board seeds when the Card style is first chosen. */
 export const DEFAULT_CARD_GAP = 8;
 
-const clampInt = (
+export const clampInt = (
   value: unknown,
   min: number,
   max: number,
@@ -74,13 +137,26 @@ const clampInt = (
     ? Math.min(max, Math.max(min, Math.round(value)))
     : fallback;
 
-export const clampImageRadius = (radius?: number): number =>
+export const clampAspectRatio = (value: unknown): AspectRatio =>
+  ASPECT_RATIOS.includes(value as AspectRatio)
+    ? (value as AspectRatio)
+    : DEFAULT_ASPECT_RATIO;
+
+export const clampGridConfig = (value: unknown): GridConfig => {
+  const grid = (value ?? {}) as Partial<GridConfig>;
+  return {
+    rows: clampInt(grid.rows, 1, GRID_ROWS_MAX, DEFAULT_GRID.rows),
+    cols: clampInt(grid.cols, 1, GRID_COLS_MAX, DEFAULT_GRID.cols),
+  };
+};
+
+export const clampImageRadius = (radius?: unknown): number =>
   clampInt(radius, 0, IMAGE_RADIUS_MAX, 0);
 
-export const clampImageGap = (gap?: number): number =>
+export const clampImageGap = (gap?: unknown): number =>
   clampInt(gap, 0, IMAGE_GAP_MAX, 0);
 
-export const clampCaptionScale = (scale?: number): number => {
+export const clampCaptionScale = (scale?: unknown): number => {
   if (typeof scale !== "number" || !Number.isFinite(scale)) {
     return DEFAULT_CAPTION_SCALE;
   }
@@ -90,10 +166,10 @@ export const clampCaptionScale = (scale?: number): number => {
   );
 };
 
-export const clampCellWidth = (width?: number): number =>
+export const clampCellWidth = (width?: unknown): number =>
   clampInt(width, CELL_WIDTH_MIN, CELL_WIDTH_MAX, DEFAULT_CELL_WIDTH);
 
-export const clampTierRowHeight = (height?: number): number =>
+export const clampTierRowHeight = (height?: unknown): number =>
   clampInt(
     height,
     TIER_ROW_HEIGHT_MIN,
@@ -101,7 +177,7 @@ export const clampTierRowHeight = (height?: number): number =>
     DEFAULT_TIER_ROW_HEIGHT,
   );
 
-export const clampListRowHeight = (height?: number): number =>
+export const clampListRowHeight = (height?: unknown): number =>
   clampInt(
     height,
     LIST_ROW_HEIGHT_MIN,
@@ -109,8 +185,8 @@ export const clampListRowHeight = (height?: number): number =>
     DEFAULT_LIST_ROW_HEIGHT,
   );
 
-/** The board interface */
-export interface Board {
+/** The resolved board surface consumed by views and settings controls. */
+export interface Board extends Omit<BoardAppearance, "background"> {
   readonly rank: Rank;
   readonly type: ProjectType;
 
@@ -125,8 +201,6 @@ export interface Board {
   rowGap: number;
   borderless: boolean;
   showNumbers: boolean;
-  /** The board's own heading, above the sheet. */
-  showTitle: boolean;
   /** Whether a List row prints its own name. */
   showRowTitles: boolean;
   /** Whether a grid or tier poster prints its caption over the artwork. */
@@ -136,9 +210,6 @@ export interface Board {
   showScores: boolean;
   /** Whether a ranked List draws its artwork. */
   showImages: boolean;
-  showDate: boolean;
-  showWatermark: boolean;
-  aspectRatio: AspectRatio;
   /** Horizontal placement of tier rail contents. */
   justify: TierJustify;
   /** Tile edge length for a grid board, in px. */
@@ -149,14 +220,10 @@ export interface Board {
   spacing: TierSpacing;
   /** The gutter a spacing preset resolves to, in px. */
   spacingGap: number;
-  /** Whether the board surface is rounded or square. */
-  boardCorners: BoardCorners;
   /** Outer radius of the board surface, in px. */
   boardRadius: number;
   /** Inset around a List row's artwork, in px. 0 means flush. */
   imageInset: number;
-  /** Multiplier applied to title captions and List row names. */
-  captionScale: number;
 
   /** The hairline a grid position draws against its neighbours, if any. */
   tileShadow: (
@@ -214,11 +281,32 @@ const tileShadowFor = (
     .join(", ");
 };
 
-/** builds a single flattened shape for the views to read from. */
+const NEUTRAL_VIEW_FIELDS = {
+  isCard: false,
+  isSeamless: true,
+  gap: 0,
+  rowGap: 0,
+  borderless: false,
+  showNumbers: false,
+  showScores: false,
+  showImages: true,
+  showRowTitles: false,
+  showTileLabels: false,
+  labelAlign: "center" as LabelAlign,
+  justify: "left" as TierJustify,
+  cellWidth: DEFAULT_CELL_WIDTH,
+  rowHeight: DEFAULT_TIER_ROW_HEIGHT,
+  spacing: DEFAULT_TIER_SPACING,
+  spacingGap: 0,
+  imageInset: 0,
+};
+
+/** Builds a single flattened shape for the views to read from. */
 const buildBoard = (rank: Rank): Board => {
   const imageRadius =
     rank.type === "tierlist" ? 0 : clampImageRadius(rank.imageRadius);
-  const common = {
+  const base = {
+    ...NEUTRAL_VIEW_FIELDS,
     rank,
     type: rank.type,
     aspectRatio: rank.aspectRatio,
@@ -237,24 +325,13 @@ const buildBoard = (rank: Rank): Board => {
 
   if (rank.type === "tierlist") {
     return {
-      ...common,
-      isCard: false,
-      isSeamless: true,
-      gap: 0,
-      rowGap: 0,
-      borderless: false,
-      showNumbers: false,
-      showScores: false,
-      showImages: true,
-      showRowTitles: false,
+      ...base,
       showTileLabels: rank.showTileLabels,
       labelAlign: rank.labelAlign,
       justify: rank.justify,
-      cellWidth: DEFAULT_CELL_WIDTH,
       rowHeight: clampTierRowHeight(rank.rowHeight),
       spacing: rank.spacing,
       spacingGap: tierGapFor(rank.spacing),
-      imageInset: 0,
       tileShadow: () => undefined,
       rowSeparator: (index) => index > 0,
     };
@@ -265,31 +342,26 @@ const buildBoard = (rank: Rank): Board => {
   const rowGap = rank.type === "list" ? gap : 0;
 
   return {
-    ...common,
+    ...base,
     isCard,
     isSeamless: !isCard,
     gap,
     rowGap,
     borderless: rank.borderless,
     showNumbers: rank.showNumbers,
-    showScores: rank.type === "list" ? rank.showScores : false,
-    showImages: rank.type === "list" ? rank.showImages : true,
-    showRowTitles: rank.type === "list" ? rank.showRowTitles : false,
-    showTileLabels: rank.type === "ranking" ? rank.showTileLabels : false,
-    labelAlign: rank.type === "ranking" ? rank.labelAlign : "center",
-    justify: "left",
-    cellWidth:
-      rank.type === "ranking"
-        ? clampCellWidth(rank.cellWidth)
-        : DEFAULT_CELL_WIDTH,
-    rowHeight:
-      rank.type === "list"
-        ? clampListRowHeight(rank.rowHeight)
-        : DEFAULT_TIER_ROW_HEIGHT,
-    spacing: DEFAULT_TIER_SPACING,
-    spacingGap: 0,
-    imageInset:
-      rank.type === "list" && rank.imagePadding ? LIST_IMAGE_PADDING : 0,
+    ...(rank.type === "list"
+      ? {
+          showScores: rank.showScores,
+          showImages: rank.showImages,
+          showRowTitles: rank.showRowTitles,
+          rowHeight: clampListRowHeight(rank.rowHeight),
+          imageInset: rank.imagePadding ? LIST_IMAGE_PADDING : 0,
+        }
+      : {
+          showTileLabels: rank.showTileLabels,
+          labelAlign: rank.labelAlign,
+          cellWidth: clampCellWidth(rank.cellWidth),
+        }),
     tileShadow: (index, cols, count) =>
       tileShadowFor(rank.borderless, gap, index, cols, count),
     rowSeparator: (index) => rowGap === 0 && !rank.borderless && index > 0,

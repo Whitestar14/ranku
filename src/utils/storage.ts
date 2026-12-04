@@ -1,35 +1,32 @@
 import { createStore, get, set, del, keys } from "idb-keyval";
 import type { PersistStorage } from "zustand/middleware";
 import type {
-  AspectRatio,
   BoardBackground,
   BoardCorners,
   CellData,
   Crop,
   GlobalState,
-  GridConfig,
   ProjectType,
   Rank,
   TierRow,
 } from "@/types";
 import { DEFAULT_TIER_COLORS, normalizeTierColor } from "@/utils/tierColors";
 import { createBlankCell, createId } from "@/utils/storeUtils";
-import { DEFAULT_ASPECT } from "@/utils/ui";
 import {
+  BASE_BOARD_APPEARANCE,
+  BOARD_TYPE_DEFAULTS,
   DEFAULT_BOARD_CORNERS,
-  DEFAULT_CELL_WIDTH,
-  DEFAULT_LIST_ROW_HEIGHT,
-  DEFAULT_TIER_ROW_HEIGHT,
+  DEFAULT_GRID,
   DEFAULT_TIER_SPACING,
+  clampAspectRatio,
   clampCaptionScale,
-  DEFAULT_CAPTION_SCALE,
-  LIST_ROW_HEIGHT_MAX,
-  LIST_ROW_HEIGHT_MIN,
-  TIER_ROW_HEIGHT_MAX,
-  TIER_ROW_HEIGHT_MIN,
   clampCellWidth,
+  clampGridConfig,
   clampImageGap,
   clampImageRadius,
+  clampInt,
+  clampListRowHeight,
+  clampTierRowHeight,
 } from "@/core/board";
 import { logError } from "@/utils/log";
 import { encodeRanku, rankuFileName } from "@/utils/rankuFile";
@@ -44,40 +41,6 @@ export const systemAccentFor = (isDark: boolean) =>
   isDark ? ACCENT_BLUE_DARK : ACCENT_BLUE_LIGHT;
 
 export const defaultBoardBackground = (): BoardBackground => ({ kind: "auto" });
-
-const ASPECT_RATIOS: readonly AspectRatio[] = [
-  "1:1",
-  "3:4",
-  "4:3",
-  "16:9",
-  "9:16",
-];
-
-const asAspectRatio = (value: unknown): AspectRatio =>
-  ASPECT_RATIOS.includes(value as AspectRatio)
-    ? (value as AspectRatio)
-    : DEFAULT_ASPECT;
-
-const intIn = (value: unknown, min: number, max: number, fallback: number) =>
-  typeof value === "number" && Number.isFinite(value)
-    ? Math.min(max, Math.max(min, Math.round(value)))
-    : fallback;
-
-const clampListRowHeightIn = (value: unknown) =>
-  intIn(
-    value,
-    LIST_ROW_HEIGHT_MIN,
-    LIST_ROW_HEIGHT_MAX,
-    DEFAULT_LIST_ROW_HEIGHT,
-  );
-
-const clampTierRowHeightIn = (value: unknown) =>
-  intIn(
-    value,
-    TIER_ROW_HEIGHT_MIN,
-    TIER_ROW_HEIGHT_MAX,
-    DEFAULT_TIER_ROW_HEIGHT,
-  );
 
 /**
  * How long writes are held before hitting IndexedDB.
@@ -244,8 +207,13 @@ const createDefaultTierRows = (): TierRow[] =>
 const blankCells = (count: number): CellData[] =>
   Array.from({ length: count }, createBlankCell);
 
-const DEFAULT_GRID: GridConfig = { rows: 3, cols: 3 };
 const LIST_START_LENGTH = 5;
+
+const DEFAULT_TITLES: Record<ProjectType, string> = {
+  ranking: "My Ranking",
+  list: "My List",
+  tierlist: "My Tier List",
+};
 
 export const createBlankRank = (
   type: ProjectType = "ranking",
@@ -254,20 +222,10 @@ export const createBlankRank = (
 ): Rank => {
   const now = Date.now();
   const base = {
+    ...BASE_BOARD_APPEARANCE,
     id: createId("rank"),
-    title:
-      type === "tierlist"
-        ? "My Tier List"
-        : type === "list"
-          ? "My List"
-          : "My Ranking",
-    aspectRatio: DEFAULT_ASPECT,
+    title: DEFAULT_TITLES[type],
     background,
-    boardCorners: DEFAULT_BOARD_CORNERS,
-    showTitle: true,
-    showDate: true,
-    showWatermark: true,
-    captionScale: DEFAULT_CAPTION_SCALE,
     createdAt: now,
     updatedAt: now,
     lastOpenedAt: now,
@@ -276,46 +234,27 @@ export const createBlankRank = (
   if (type === "tierlist") {
     return {
       ...base,
+      ...BOARD_TYPE_DEFAULTS.tierlist,
       type: "tierlist",
       tiers: createDefaultTierRows(),
-      rowHeight: DEFAULT_TIER_ROW_HEIGHT,
-      spacing: DEFAULT_TIER_SPACING,
-      justify: "left",
-      showTileLabels: false,
-      labelAlign: "center",
     };
   }
 
   if (type === "list") {
     return {
       ...base,
+      ...BOARD_TYPE_DEFAULTS.list,
       type: "list",
       cells: blankCells(LIST_START_LENGTH),
-      rowHeight: DEFAULT_LIST_ROW_HEIGHT,
-      aspectRatio: "16:9",
-      imagePadding: false,
-      imageRadius: 0,
-      imageGap: 0,
-      borderless: false,
-      showNumbers: true,
-      showScores: true,
-      showImages: true,
-      showRowTitles: true,
     };
   }
 
   return {
     ...base,
+    ...BOARD_TYPE_DEFAULTS.ranking,
     type: "ranking",
     grid: { ...DEFAULT_GRID },
     cells: blankCells(DEFAULT_GRID.rows * DEFAULT_GRID.cols),
-    cellWidth: DEFAULT_CELL_WIDTH,
-    imageRadius: 0,
-    imageGap: 0,
-    borderless: false,
-    showNumbers: true,
-    showTileLabels: false,
-    labelAlign: "center",
   };
 };
 
@@ -403,8 +342,8 @@ const coerceCrop = (value: unknown): Crop | undefined => {
   if (!crop || !Number.isFinite(crop.zoom)) return undefined;
   return {
     zoom: crop.zoom as number,
-    x: intIn(crop.x, 0, 100, 50),
-    y: intIn(crop.y, 0, 100, 50),
+    x: clampInt(crop.x, 0, 100, 50),
+    y: clampInt(crop.y, 0, 100, 50),
   };
 };
 
@@ -413,7 +352,7 @@ const coerceCells = (value: unknown): CellData[] =>
 
 const coerceCell = (value: unknown): CellData => {
   const cell = (value ?? {}) as Partial<CellData>;
-  const crop = cell.crop;
+  const crop = coerceCrop(cell.crop);
   return {
     id: typeof cell.id === "string" ? cell.id : createId("cell"),
     imageSrc: typeof cell.imageSrc === "string" ? cell.imageSrc : null,
@@ -421,15 +360,7 @@ const coerceCell = (value: unknown): CellData => {
       ? { textLabel: cell.textLabel }
       : {}),
     ...(typeof cell.rating === "number" ? { rating: cell.rating } : {}),
-    ...(crop && Number.isFinite(crop.zoom)
-      ? {
-          crop: {
-            zoom: crop.zoom,
-            x: intIn(crop.x, 0, 100, 50),
-            y: intIn(crop.y, 0, 100, 50),
-          },
-        }
-      : {}),
+    ...(crop ? { crop } : {}),
     ...(cell.meta ? { meta: cell.meta } : {}),
   };
 };
@@ -451,14 +382,6 @@ const coerceTiers = (value: unknown): TierRow[] => {
       })
     : [];
   return rows.length > 0 ? rows : createDefaultTierRows();
-};
-
-const coerceGrid = (value: unknown): GridConfig => {
-  const grid = (value ?? {}) as Partial<GridConfig>;
-  return {
-    rows: intIn(grid.rows, 1, 50, DEFAULT_GRID.rows),
-    cols: intIn(grid.cols, 1, 20, DEFAULT_GRID.cols),
-  };
 };
 
 /**
@@ -483,24 +406,21 @@ export const coerceRank = (candidate: unknown): Rank | null => {
 
   const boardCorners: BoardCorners =
     rank.boardCorners === "rounded" ? "rounded" : DEFAULT_BOARD_CORNERS;
+  const now = Date.now();
+  const updatedAt = clampInt(rank.updatedAt, 0, Number.MAX_SAFE_INTEGER, now);
   const base = {
     id: rank.id,
     title: rank.title,
-    aspectRatio: asAspectRatio(rank.aspectRatio),
+    aspectRatio: clampAspectRatio(rank.aspectRatio),
     background: coerceBackground(rank),
     boardCorners,
     showTitle: rank.showTitle !== false,
     showDate: rank.showDate !== false,
     showWatermark: rank.showWatermark !== false,
-    captionScale: clampCaptionScale(rank.captionScale as number),
-    createdAt: intIn(rank.createdAt, 0, Number.MAX_SAFE_INTEGER, Date.now()),
-    updatedAt: intIn(rank.updatedAt, 0, Number.MAX_SAFE_INTEGER, Date.now()),
-    lastOpenedAt: intIn(
-      rank.lastOpenedAt,
-      0,
-      Number.MAX_SAFE_INTEGER,
-      intIn(rank.updatedAt, 0, Number.MAX_SAFE_INTEGER, Date.now()),
-    ),
+    captionScale: clampCaptionScale(rank.captionScale),
+    createdAt: clampInt(rank.createdAt, 0, Number.MAX_SAFE_INTEGER, now),
+    updatedAt,
+    lastOpenedAt: clampInt(rank.lastOpenedAt, 0, Number.MAX_SAFE_INTEGER, updatedAt),
   };
 
   if (rank.type === "tierlist") {
@@ -508,7 +428,7 @@ export const coerceRank = (candidate: unknown): Rank | null => {
       ...base,
       type: "tierlist",
       tiers: coerceTiers(rank.tiers),
-      rowHeight: clampTierRowHeightIn(rank.rowHeight),
+      rowHeight: clampTierRowHeight(rank.rowHeight),
       spacing: rank.spacing === "spaced" ? "spaced" : DEFAULT_TIER_SPACING,
       justify:
         rank.justify === "center" || rank.justify === "right"
@@ -520,15 +440,15 @@ export const coerceRank = (candidate: unknown): Rank | null => {
   }
 
   const cells = coerceCells(rank.cells);
-  const imageRadius = clampImageRadius(rank.imageRadius as number);
-  const imageGap = clampImageGap(rank.imageGap as number);
+  const imageRadius = clampImageRadius(rank.imageRadius);
+  const imageGap = clampImageGap(rank.imageGap);
 
   if (rank.type === "list") {
     return {
       ...base,
       type: "list",
       cells,
-      rowHeight: clampListRowHeightIn(rank.rowHeight),
+      rowHeight: clampListRowHeight(rank.rowHeight),
       imagePadding: rank.imagePadding === true,
       imageRadius,
       imageGap,
@@ -540,7 +460,7 @@ export const coerceRank = (candidate: unknown): Rank | null => {
     };
   }
 
-  const grid = coerceGrid(rank.grid);
+  const grid = clampGridConfig(rank.grid);
   const total = grid.rows * grid.cols;
   while (cells.length < total) cells.push(createBlankCell());
   if (cells.length > total) cells.length = total;
@@ -550,7 +470,7 @@ export const coerceRank = (candidate: unknown): Rank | null => {
     type: "ranking",
     grid,
     cells,
-    cellWidth: clampCellWidth(rank.cellWidth as number),
+    cellWidth: clampCellWidth(rank.cellWidth),
     imageRadius,
     imageGap,
     borderless: rank.borderless === true,

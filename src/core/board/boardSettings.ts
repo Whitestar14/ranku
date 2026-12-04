@@ -28,6 +28,7 @@ export { PROJECT_FIELDS, typeAccepts, type RankField };
 
 import type { Board } from "@/core/board";
 import {
+  ASPECT_RATIOS,
   CAPTION_SCALE_MAX,
   CAPTION_SCALE_MIN,
   CELL_WIDTH_MAX,
@@ -157,14 +158,6 @@ const combo = (
   },
   ...extra,
 });
-
-const ASPECT_RATIOS: readonly AspectRatio[] = [
-  "1:1",
-  "3:4",
-  "4:3",
-  "16:9",
-  "9:16",
-];
 
 const aspectRatioItem = (id: string, types: ProjectType[]): SettingItem => ({
   id,
