@@ -101,7 +101,7 @@ export const Slider: React.FC<SliderProps> = ({
         style={{ backgroundColor: "var(--color-surface-secondary)" }}
       >
         <div
-          className="bg-primary h-full rounded-full"
+          className="h-full rounded-full bg-primary"
           style={{ width: `${pct}%` }}
         />
       </div>

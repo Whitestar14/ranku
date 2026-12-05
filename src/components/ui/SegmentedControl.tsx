@@ -101,10 +101,10 @@ export function SegmentedControl<T extends string>({
             /* `px-2` in fill mode rather than `px-3`: five segments in a 20rem
                rail left so little room that a large system font size truncated
                every label to an ellipsis ("9:16" rendered as "9..."). */
-            className={`text-footnote focus-visible:focus-ring relative z-10 flex items-center justify-center gap-1.5 py-1.5 transition-colors duration-150 outline-none ${shape} ${hug ? "px-3" : "min-w-0 flex-1 px-2"} ${
+            className={`focus-visible:focus-ring relative z-10 flex items-center justify-center gap-1.5 py-1.5 text-footnote transition-colors duration-150 outline-none ${shape} ${hug ? "px-3" : "min-w-0 flex-1 px-2"} ${
               isActive
-                ? "text-text font-semibold"
-                : "text-muted hover:text-text font-medium"
+                ? "font-semibold text-text"
+                : "font-medium text-muted hover:text-text"
             } `}
           >
             {/* Hug mode cannot pre-measure, so the pill lives in the segment

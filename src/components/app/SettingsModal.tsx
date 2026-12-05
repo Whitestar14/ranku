@@ -157,7 +157,7 @@ export const SettingsModal: React.FC = () => {
 
           <div className="flex flex-col gap-3 px-4 py-3.5">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-footnote text-text font-semibold">
+              <span className="text-footnote font-semibold text-text">
                 Accent Colour
               </span>
               <span className="text-caption-1 text-muted">

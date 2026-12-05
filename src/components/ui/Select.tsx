@@ -270,7 +270,7 @@ export const Select: React.FC<SelectProps> = ({
                   onClick={() => choose(option.value)}
                   className={cn(
                     "flex min-h-11 shrink-0 items-center justify-between gap-4",
-                    "rounded-control text-subheadline text-text px-3.5",
+                    "rounded-control px-3.5 text-subheadline text-text",
                     "cursor-pointer transition-colors duration-100",
                     i === activeIndex && "bg-hover",
                   )}
@@ -281,7 +281,7 @@ export const Select: React.FC<SelectProps> = ({
                       size={17}
                       strokeWidth={1.8}
                       aria-hidden
-                      className="text-primary shrink-0"
+                      className="shrink-0 text-primary"
                     />
                   )}
                 </li>
@@ -312,7 +312,7 @@ export const Select: React.FC<SelectProps> = ({
               onTriggerKeyDown(e);
             }
           }}
-          className="rounded-control focus-visible:focus-ring flex cursor-pointer items-center justify-center outline-none"
+          className="focus-visible:focus-ring flex cursor-pointer items-center justify-center rounded-control outline-none"
         >
           {customTrigger}
         </div>
@@ -326,9 +326,9 @@ export const Select: React.FC<SelectProps> = ({
           onClick={() => (isOpen ? close() : open())}
           onKeyDown={onTriggerKeyDown}
           className={cn(
-            "text-subheadline flex h-10 w-full items-center justify-between gap-2 px-3.5 text-left",
+            "flex h-10 w-full items-center justify-between gap-2 px-3.5 text-left text-subheadline",
             "material-thin squircle rounded-control text-text",
-            "hover:bg-hover transition-colors duration-150 active:opacity-80",
+            "transition-colors duration-150 hover:bg-hover active:opacity-80",
             "focus-visible:focus-ring outline-none",
           )}
         >
@@ -342,7 +342,7 @@ export const Select: React.FC<SelectProps> = ({
               size={16}
               strokeWidth={2}
               className={cn(
-                "text-muted shrink-0 transition-transform duration-150",
+                "shrink-0 text-muted transition-transform duration-150",
                 isOpen && "rotate-180",
               )}
             />

@@ -10,18 +10,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, icon, trailing, ...props }, ref) => (
     <div className="relative flex w-full items-center">
       {icon && (
-        <div className="text-muted pointer-events-none absolute left-3 flex items-center">
+        <div className="pointer-events-none absolute left-3 flex items-center text-muted">
           {icon}
         </div>
       )}
       <input
         ref={ref}
         className={cn(
-          "rounded-chip text-body text-text flex h-9 w-full px-3",
+          "flex h-9 w-full rounded-chip px-3 text-body text-text",
           "bg-surface-secondary placeholder:text-faint",
           "border border-transparent ring-0 outline-none",
           "transition-[background-color,border-color] duration-150",
-          "focus:bg-surface-elevated focus:border-border",
+          "focus:border-border focus:bg-surface-elevated",
           "disabled:cursor-not-allowed disabled:opacity-50",
           icon && "pl-9",
           trailing && "pr-22",

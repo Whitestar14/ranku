@@ -120,9 +120,9 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
                 onUploadClick();
               }
             }}
-            className={`text-muted text-footnote border-hairline rounded-card card-veil m-3 flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto border border-dashed p-3 font-medium transition-colors select-none md:m-4 md:p-4 ${
+            className={`card-veil m-3 flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto rounded-card border border-dashed border-hairline p-3 text-footnote font-medium text-muted transition-colors select-none md:m-4 md:p-4 ${
               !isAllView
-                ? "hover:border-primary hover:bg-hover hover:text-text cursor-pointer"
+                ? "cursor-pointer hover:border-primary hover:bg-hover hover:text-text"
                 : ""
             }`}
           >
@@ -143,7 +143,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
               }
               action={
                 !isAllView && (
-                  <span className="text-caption-1 text-primary/80 group-hover/grid:text-primary font-semibold">
+                  <span className="text-caption-1 font-semibold text-primary/80 group-hover/grid:text-primary">
                     Tap to upload
                   </span>
                 )
@@ -170,7 +170,7 @@ export const StashGrid = React.memo<{ dock: DockController }>(({ dock }) => {
                 <button
                   type="button"
                   onClick={onUploadClick}
-                  className="border-hairline rounded-tile text-muted hover:text-primary hover:border-primary card-veil hover:bg-hover group mr-1.5 flex h-40 w-28 shrink-0 flex-col items-center justify-center border border-dashed text-sm transition-colors"
+                  className="card-veil group mr-1.5 flex h-40 w-28 shrink-0 flex-col items-center justify-center rounded-tile border border-dashed border-hairline text-sm text-muted transition-colors hover:border-primary hover:bg-hover hover:text-primary"
                 >
                   <span className="mb-3 transition-transform duration-200 group-hover:scale-110">
                     <PixelIcon name="upload" size={27} />

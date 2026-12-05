@@ -43,28 +43,28 @@ export const CollectionPickerPanel: React.FC<CollectionPickerPanelProps> = ({
   onCommitRename,
   onCancelRename,
 }) => (
-  <div className="bg-surface-secondary animate-in fade-in slide-in-from-right-2 absolute inset-0 z-20 flex flex-col duration-200">
-    <header className="border-hairline flex h-12 shrink-0 items-center gap-2 border-b pr-4 pl-1.5">
+  <div className="animate-in fade-in slide-in-from-right-2 absolute inset-0 z-20 flex flex-col bg-surface-secondary duration-200">
+    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-hairline pr-4 pl-1.5">
       <button
         type="button"
         onClick={onBack}
         aria-label="Back to search"
-        className="text-primary hover:bg-hover touch-target grid size-9 place-items-center rounded-full transition-colors"
+        className="touch-target grid size-9 place-items-center rounded-full text-primary transition-colors hover:bg-hover"
       >
         <ArrowLeft size={19} strokeWidth={2.2} />
       </button>
-      <h3 className="text-headline text-text font-semibold">
+      <h3 className="text-headline font-semibold text-text">
         Add to Collection
       </h3>
     </header>
 
     <div className="scrollbar-ios flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-4 pb-8">
       <div className="flex flex-col gap-1.5">
-        <p className="text-caption-1 text-muted px-1 font-semibold">
+        <p className="px-1 text-caption-1 font-semibold text-muted">
           Collections
         </p>
 
-        <div className="material-card rounded-card overflow-hidden">
+        <div className="material-card overflow-hidden rounded-card">
           {collections.map((col) => {
             const isEditing = editingNameId === col.id;
             const isRecent = col.id === lastTargetCollectionId;
@@ -73,7 +73,7 @@ export const CollectionPickerPanel: React.FC<CollectionPickerPanelProps> = ({
             return (
               <div
                 key={col.id}
-                className="border-hairline border-b last:border-b-0"
+                className="border-b border-hairline last:border-b-0"
               >
                 {isEditing ? (
                   <div className={`${rowClass} pr-3`}>
@@ -92,7 +92,7 @@ export const CollectionPickerPanel: React.FC<CollectionPickerPanelProps> = ({
                         if (e.key === "Escape") onCancelRename();
                       }}
                       aria-label="Collection name"
-                      className="rounded-chip bg-background text-subheadline text-text focus-visible:focus-ring h-9 min-w-0 flex-1 px-2.5 font-semibold outline-none"
+                      className="focus-visible:focus-ring h-9 min-w-0 flex-1 rounded-chip bg-background px-2.5 text-subheadline font-semibold text-text outline-none"
                     />
                   </div>
                 ) : (
@@ -100,30 +100,30 @@ export const CollectionPickerPanel: React.FC<CollectionPickerPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => onPickCollection(col.id)}
-                      className={`${rowClass} hover:bg-hover active:bg-hover/70 min-w-0 flex-1 rounded-none`}
+                      className={`${rowClass} min-w-0 flex-1 rounded-none hover:bg-hover active:bg-hover/70`}
                     >
                       <span className={ICON_CHIP}>
                         <Package size={16} strokeWidth={2.2} />
                       </span>
 
                       <span className="min-w-0 flex-1">
-                        <span className="text-subheadline text-text block truncate font-semibold">
+                        <span className="block truncate text-subheadline font-semibold text-text">
                           {col.name}
                         </span>
-                        <span className="text-caption-1 text-muted block">
+                        <span className="block text-caption-1 text-muted">
                           {count} {count === 1 ? "image" : "images"}
                           {isRecent && " · Last used"}
                         </span>
                       </span>
 
                       {isRecent ? (
-                        <span className="bg-primary text-on-accent grid size-5 shrink-0 place-items-center rounded-full">
+                        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-on-accent">
                           <Check size={12} strokeWidth={3.2} />
                         </span>
                       ) : (
                         <ChevronRight
                           size={16}
-                          className="text-faint shrink-0"
+                          className="shrink-0 text-faint"
                           aria-hidden
                         />
                       )}
@@ -135,7 +135,7 @@ export const CollectionPickerPanel: React.FC<CollectionPickerPanelProps> = ({
                       type="button"
                       aria-label={`Rename ${col.name}`}
                       onClick={() => onStartRename(col.id, col.name)}
-                      className="text-faint hover:text-text focus-visible:text-text grid w-11 shrink-0 place-items-center self-center transition-colors"
+                      className="grid w-11 shrink-0 place-items-center self-center text-faint transition-colors hover:text-text focus-visible:text-text"
                     >
                       <Pencil size={14} />
                     </button>
@@ -149,12 +149,12 @@ export const CollectionPickerPanel: React.FC<CollectionPickerPanelProps> = ({
         <button
           type="button"
           onClick={onAddCollection}
-          className="material-card rounded-card hover:bg-hover active:bg-hover/70 flex min-h-12 w-full items-center gap-3 pr-4 pl-3 text-left transition-colors"
+          className="material-card flex min-h-12 w-full items-center gap-3 rounded-card pr-4 pl-3 text-left transition-colors hover:bg-hover active:bg-hover/70"
         >
-          <span className="rounded-chip border-border text-muted grid size-8 shrink-0 place-items-center border border-dashed">
+          <span className="grid size-8 shrink-0 place-items-center rounded-chip border border-dashed border-border text-muted">
             <FolderPlus size={16} />
           </span>
-          <span className="text-subheadline text-primary font-semibold">
+          <span className="text-subheadline font-semibold text-primary">
             New Collection
           </span>
         </button>

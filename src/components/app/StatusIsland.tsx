@@ -102,7 +102,7 @@ export const StatusIsland: React.FC<{
               exit={{ opacity: 0 }}
               whileTap={busy ? undefined : { scale: 0.9 }}
               transition={motionPreset.snappy}
-              className="touch-target text-muted hover:text-text hover:bg-hover focus-visible:focus-ring relative z-10 grid h-8 w-8 place-items-center rounded-full active:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
+              className="touch-target focus-visible:focus-ring relative z-10 grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-hover hover:text-text active:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus size={18} strokeWidth={2} />
             </motion.button>

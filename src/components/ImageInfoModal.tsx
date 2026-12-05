@@ -38,11 +38,11 @@ const Row: React.FC<{
   wrap?: boolean;
 }> = ({ label, value, wrap }) => (
   <div className="flex items-start justify-between gap-4 px-4 py-2.5">
-    <span className="text-footnote text-muted shrink-0 font-medium">
+    <span className="shrink-0 text-footnote font-medium text-muted">
       {label}
     </span>
     <span
-      className={`text-footnote text-text min-w-0 text-right ${
+      className={`min-w-0 text-right text-footnote text-text ${
         wrap ? "break-all" : "truncate"
       }`}
     >
@@ -106,7 +106,7 @@ export const ImageInfoModal: React.FC<ImageInfoModalProps> = ({
           style={CHECKERBOARD}
         >
           {previewFailed ? (
-            <span className="text-footnote text-destructive px-6 text-center font-medium">
+            <span className="px-6 text-center text-footnote font-medium text-destructive">
               This image could not be loaded
             </span>
           ) : (
@@ -129,7 +129,7 @@ export const ImageInfoModal: React.FC<ImageInfoModalProps> = ({
           )}
         </div>
 
-        <div className="divide-hairline border-hairline divide-y border-t">
+        <div className="divide-y divide-hairline border-t border-hairline">
           {item.meta?.title && (
             <Row label="Title" value={item.meta.title} wrap />
           )}
@@ -164,12 +164,12 @@ export const ImageInfoModal: React.FC<ImageInfoModalProps> = ({
               wrap
               value={
                 <span className="inline-flex max-w-full items-start gap-1.5">
-                  <span className="text-muted break-all">{item.imageSrc}</span>
+                  <span className="break-all text-muted">{item.imageSrc}</span>
                   <button
                     type="button"
                     onClick={copyLink}
                     aria-label="Copy image link"
-                    className="rounded-hairline text-muted hover:text-text mt-0.5 shrink-0 p-0.5 transition-colors"
+                    className="mt-0.5 shrink-0 rounded-hairline p-0.5 text-muted transition-colors hover:text-text"
                   >
                     <Copy size={13} strokeWidth={2.2} />
                   </button>

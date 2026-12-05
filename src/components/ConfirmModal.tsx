@@ -49,13 +49,13 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       }
     >
       {toggle ? (
-        <div className="rounded-control bg-surface-secondary/60 -mx-2 mt-2 flex items-center justify-between gap-3 px-3 py-2.5 text-left">
+        <div className="-mx-2 mt-2 flex items-center justify-between gap-3 rounded-control bg-surface-secondary/60 px-3 py-2.5 text-left">
           <div className="min-w-0">
-            <p className="text-footnote text-text leading-snug font-medium">
+            <p className="text-footnote leading-snug font-medium text-text">
               {toggle.label}
             </p>
             {toggle.hint && (
-              <p className="text-caption-1 text-muted mt-0.5 leading-snug">
+              <p className="mt-0.5 text-caption-1 leading-snug text-muted">
                 {toggle.hint}
               </p>
             )}

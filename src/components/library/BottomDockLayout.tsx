@@ -71,7 +71,7 @@ export const BottomDockLayout: React.FC<{
 
   return (
     <div
-      className="z-rail fixed flex justify-center md:px-4"
+      className="fixed z-rail flex justify-center md:px-4"
       // shift by a distance of the sidebar's railwidth on desktop
       style={{
         left: "var(--dock-inset-left, 0px)",

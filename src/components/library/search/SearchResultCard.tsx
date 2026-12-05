@@ -60,7 +60,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
             loading="lazy"
             decoding="async"
             className={cn(
-              "bg-surface-secondary pointer-events-none h-full w-full object-cover",
+              "pointer-events-none h-full w-full bg-surface-secondary object-cover",
               isAdded && "opacity-55 grayscale",
             )}
           />
@@ -80,7 +80,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
             }}
             className={cn(
               "group/badge absolute top-1.5 right-1.5 z-10 grid size-6 place-items-center",
-              "rounded-tile touch-target transition-[transform,background-color,color] duration-150 active:scale-95",
+              "touch-target rounded-tile transition-[transform,background-color,color] duration-150 active:scale-95",
               isAdded
                 ? "bg-accent-green text-on-accent hover:bg-destructive hover:text-white"
                 : "material-thin text-text",
@@ -105,7 +105,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
           </button>
         </div>
 
-        <span className="text-caption-1 text-muted line-clamp-2 h-[2.1em] px-0.5 leading-tight">
+        <span className="line-clamp-2 h-[2.1em] px-0.5 text-caption-1 leading-tight text-muted">
           {item.title}
         </span>
       </div>

@@ -30,7 +30,7 @@ export const ToastContainer: React.FC<ToastProps> = ({ toasts, onRemove }) => (
   <div
     aria-live="polite"
     aria-atomic="false"
-    className="z-toast pointer-events-none fixed inset-x-0 flex flex-col items-center gap-1.5 px-4"
+    className="pointer-events-none fixed inset-x-0 z-toast flex flex-col items-center gap-1.5 px-4"
     style={{ top: "calc(4rem + env(safe-area-inset-top, 0px))" }}
   >
     <AnimatePresence mode="popLayout" initial={false}>
@@ -88,7 +88,7 @@ const Toast: React.FC<{
         <PixelIcon name={tone.icon} size={18} />
       </span>
 
-      <span className="text-footnote text-text min-w-0 leading-snug font-medium">
+      <span className="min-w-0 text-footnote leading-snug font-medium text-text">
         {toast.message}
       </span>
 
@@ -99,7 +99,7 @@ const Toast: React.FC<{
             toast.action?.();
             dismiss();
           }}
-          className="text-footnote text-primary hover:bg-hover ml-0.5 h-7 shrink-0 rounded-full px-2 font-semibold transition-colors duration-150 active:opacity-70"
+          className="ml-0.5 h-7 shrink-0 rounded-full px-2 text-footnote font-semibold text-primary transition-colors duration-150 hover:bg-hover active:opacity-70"
         >
           {toast.actionLabel}
         </button>

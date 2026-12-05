@@ -10,7 +10,7 @@ export const SectionLabel: React.FC<{
   as?: "span" | "h3";
 }> = ({ children, className = "", as: Tag = "span" }) => (
   <Tag
-    className={`text-caption-1 text-muted block font-semibold ${className}`.trim()}
+    className={`block text-caption-1 font-semibold text-muted ${className}`.trim()}
   >
     {children}
   </Tag>

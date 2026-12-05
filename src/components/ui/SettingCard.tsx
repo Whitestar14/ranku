@@ -82,21 +82,21 @@ export const SettingRow: React.FC<{
       {...(isAnchor ? { href, target, rel } : {})}
       className={`relative flex min-h-[3rem] w-full items-center gap-3.5 px-4 py-2 text-left transition-colors ${
         isClickable
-          ? "hover:bg-hover cursor-pointer active:bg-black/5 dark:active:bg-white/5"
+          ? "cursor-pointer hover:bg-hover active:bg-black/5 dark:active:bg-white/5"
           : ""
       } ${destructive ? "text-red-500" : "text-text"} ${className}`}
       {...rest}
     >
       {icon && (
         <div
-          className={`rounded-chip flex h-7 w-7 shrink-0 items-center justify-center ${iconBg} shadow-sm`}
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-chip ${iconBg} shadow-sm`}
         >
           {icon}
         </div>
       )}
       <div className="min-w-0 flex-1 pr-2">
         <div
-          className={`text-subheadline truncate font-medium ${
+          className={`truncate text-subheadline font-medium ${
             destructive ? "text-red-500" : ""
           }`}
         >
@@ -104,7 +104,7 @@ export const SettingRow: React.FC<{
         </div>
         {sublabel && (
           <div
-            className={`text-footnote mt-0.5 line-clamp-2 leading-snug ${
+            className={`mt-0.5 line-clamp-2 text-footnote leading-snug ${
               destructive ? "text-red-500/60" : "text-muted"
             }`}
           >

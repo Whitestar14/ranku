@@ -53,16 +53,16 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
           ))}
         </span>
 
-        <p className="text-caption-1 text-muted mt-3 text-center leading-snug">
+        <p className="mt-3 text-center text-caption-1 leading-snug text-muted">
           Anime posters and rankings
         </p>
-        <p className="text-caption-2 text-faint mt-1 tabular-nums">
+        <p className="mt-1 text-caption-2 text-faint tabular-nums">
           Happy Holidays! (v{APP_VERSION})
         </p>
       </div>
 
       <div className="relative px-4 pb-4">
-        <SettingButtonGroup className="material-card rounded-card overflow-hidden">
+        <SettingButtonGroup className="material-card overflow-hidden rounded-card">
           <SettingRow
             as="a"
             href="https://anilist.co/user/machu"
@@ -71,7 +71,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
             label="Developer"
             right={
               <>
-                <span className="text-subheadline text-muted mr-1">machu</span>
+                <span className="mr-1 text-subheadline text-muted">machu</span>
                 <span className="sr-only"> (opens in a new tab)</span>
               </>
             }
@@ -100,16 +100,16 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => (
         </SettingButtonGroup>
       </div>
 
-      <p className="text-caption-1 text-muted/70 relative px-7 pb-6 text-center leading-relaxed">
+      <p className="relative px-7 pb-6 text-center text-caption-1 leading-relaxed text-muted/70">
         The easiest and sleekest way to make 3×3s, tier grids and beautiful
         anime posters.
       </p>
 
-      <div className="border-hairline relative border-t">
+      <div className="relative border-t border-hairline">
         <button
           type="button"
           onClick={onClose}
-          className="text-body text-primary hover:bg-hover w-full py-3.5 font-semibold transition-colors duration-150 active:bg-black/5 dark:active:bg-white/5"
+          className="w-full py-3.5 text-body font-semibold text-primary transition-colors duration-150 hover:bg-hover active:bg-black/5 dark:active:bg-white/5"
         >
           Done
         </button>

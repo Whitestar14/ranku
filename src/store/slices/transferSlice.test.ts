@@ -391,9 +391,8 @@ describe("atomic transfers and duplicate handling", () => {
   });
 
   it("does not file a search result into the inbox if a duplicate prompt is cancelled", async () => {
-    const { useDuplicateModalState } = await import(
-      "@/state/duplicateModalState"
-    );
+    const { useDuplicateModalState } =
+      await import("@/state/duplicateModalState");
     setCell(0, { imageSrc: "https://cdn/dup.jpg" });
 
     useStore

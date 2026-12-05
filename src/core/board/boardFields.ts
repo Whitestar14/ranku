@@ -1,4 +1,10 @@
-import type { GridBoard, ListBoard, ProjectType, Rank, TierBoard } from "@/types";
+import type {
+  GridBoard,
+  ListBoard,
+  ProjectType,
+  Rank,
+  TierBoard,
+} from "@/types";
 
 type FieldsOf<T extends ProjectType> = keyof Extract<Rank, { type: T }>;
 

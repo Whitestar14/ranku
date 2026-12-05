@@ -420,7 +420,12 @@ export const coerceRank = (candidate: unknown): Rank | null => {
     captionScale: clampCaptionScale(rank.captionScale),
     createdAt: clampInt(rank.createdAt, 0, Number.MAX_SAFE_INTEGER, now),
     updatedAt,
-    lastOpenedAt: clampInt(rank.lastOpenedAt, 0, Number.MAX_SAFE_INTEGER, updatedAt),
+    lastOpenedAt: clampInt(
+      rank.lastOpenedAt,
+      0,
+      Number.MAX_SAFE_INTEGER,
+      updatedAt,
+    ),
   };
 
   if (rank.type === "tierlist") {

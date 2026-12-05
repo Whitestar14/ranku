@@ -282,7 +282,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
             onPointerLeave?.();
           }}
           onKeyDown={onMenuKeyDown}
-          className={`popover-menu material-popover squircle rounded-tile flex w-max min-w-50 flex-col p-1 outline-none ${
+          className={`popover-menu material-popover squircle flex w-max min-w-50 flex-col rounded-tile p-1 outline-none ${
             isFixed
               ? ""
               : "absolute left-1/2 -translate-x-1/2 " +
@@ -345,7 +345,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                   action.onClick?.(e);
                   onClose();
                 }}
-                className={`rounded-control text-subheadline flex min-h-9 items-center justify-between gap-4 px-3.5 font-normal transition-colors duration-100 outline-none focus-visible:outline-none ${
+                className={`flex min-h-9 items-center justify-between gap-4 rounded-control px-3.5 text-subheadline font-normal transition-colors duration-100 outline-none focus-visible:outline-none ${
                   action.variant === "danger"
                     ? "text-destructive hover:bg-destructive/12 focus-visible:bg-destructive/12 active:bg-destructive/20"
                     : "text-text hover:bg-hover focus-visible:bg-hover active:bg-hover"
@@ -358,7 +358,7 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                 <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
                   <span className="block truncate">{action.label}</span>
                   {action.hint && (
-                    <span className="text-caption-1 text-muted block truncate">
+                    <span className="block truncate text-caption-1 text-muted">
                       {action.hint}
                     </span>
                   )}
@@ -367,12 +367,12 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                   <PixelIcon
                     name="check"
                     size={16}
-                    className="text-primary shrink-0"
+                    className="shrink-0 text-primary"
                   />
                 ) : action.submenu ? (
                   <ChevronRight
                     size={15}
-                    className="text-muted shrink-0"
+                    className="shrink-0 text-muted"
                     aria-hidden
                   />
                 ) : (
@@ -382,8 +382,8 @@ export const PopoverMenu: React.FC<PopoverMenuProps> = ({
                       strokeWidth={1.8}
                       className={
                         action.variant === "danger"
-                          ? "text-destructive shrink-0"
-                          : "text-muted shrink-0"
+                          ? "shrink-0 text-destructive"
+                          : "shrink-0 text-muted"
                       }
                     />
                   )

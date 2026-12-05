@@ -145,7 +145,11 @@ export const createTransferSlice: StateCreator<
           const originalIdx = sRow?.items.findIndex(
             (i) => i.id === source.itemId,
           );
-          if (originalIdx !== undefined && originalIdx !== -1 && originalIdx < insertIdx) {
+          if (
+            originalIdx !== undefined &&
+            originalIdx !== -1 &&
+            originalIdx < insertIdx
+          ) {
             insertIdx -= 1;
           }
         }

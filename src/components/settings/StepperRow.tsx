@@ -39,7 +39,7 @@ export const StepperRow: React.FC<{
     <div className="flex items-center gap-1.5 px-4 py-2.5">
       <label
         htmlFor={id}
-        className="text-footnote text-text min-w-0 flex-1 truncate font-medium"
+        className="min-w-0 flex-1 truncate text-footnote font-medium text-text"
       >
         {label}
       </label>

@@ -58,11 +58,11 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
           MEDIA_CARD,
           "transition-transform duration-150 ease-out",
           isPlacing
-            ? "ring-primary opacity-50 ring-3"
+            ? "opacity-50 ring-3 ring-primary"
             : isSelected
-              ? "ring-primary scale-95 opacity-100 ring-3"
+              ? "scale-95 opacity-100 ring-3 ring-primary"
               : isDragging
-                ? "ring-accent-green scale-95 opacity-50 ring-3"
+                ? "scale-95 opacity-50 ring-3 ring-accent-green"
                 : "ring-3 ring-transparent",
           isDragging && !isSelected && !isPlacing && "scale-95 opacity-50",
           /* Siblings keep still while anything is being dragged over them. */
@@ -79,7 +79,7 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
           alt="Item"
           loading="lazy"
           decoding="async"
-          className={`bg-surface-secondary pointer-events-none h-full w-full object-cover ${
+          className={`pointer-events-none h-full w-full bg-surface-secondary object-cover ${
             isUsed
               ? "opacity-55 grayscale transition-opacity duration-150 group-hover:opacity-80"
               : ""
@@ -102,7 +102,7 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
             }}
             className={cn(
               "absolute top-1.5 right-1.5 grid size-6 place-items-center",
-              "material-thin squircle text-text z-10 opacity-60 hover:opacity-100",
+              "material-thin squircle z-10 text-text opacity-60 hover:opacity-100",
               /* `bg-none` drops the material's grain wash so the hover is the
                  accent colour itself, not a tint of it. */
               "hover:bg-destructive hover:bg-none hover:text-white",

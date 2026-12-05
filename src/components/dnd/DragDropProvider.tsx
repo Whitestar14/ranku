@@ -134,7 +134,7 @@ const CustomDragOverlay: React.FC<{ data: ActivePayload }> = ({ data }) => {
   if (data.type === DRAG_TYPE.TIER_ROW) {
     return (
       <div
-        className="material-thick rounded-tile squircle pointer-events-none flex items-center justify-center px-5 py-3"
+        className="material-thick squircle pointer-events-none flex items-center justify-center rounded-tile px-5 py-3"
         style={{
           backgroundColor: data.color || "var(--color-surface-elevated)",
           minWidth: 96,
@@ -142,7 +142,7 @@ const CustomDragOverlay: React.FC<{ data: ActivePayload }> = ({ data }) => {
         }}
       >
         <span
-          className="text-title-2 truncate font-bold"
+          className="truncate text-title-2 font-bold"
           style={{ color: data.textColor || "#fff" }}
         >
           {data.label || ""}
@@ -161,7 +161,7 @@ const CustomDragOverlay: React.FC<{ data: ActivePayload }> = ({ data }) => {
     const size = previewSize(data.aspectRatio, data.width, rank.aspectRatio);
     return (
       <div
-        className="material squircle rounded-tile pointer-events-none overflow-hidden shadow-(--material-shadow-high)"
+        className="material squircle pointer-events-none overflow-hidden rounded-tile shadow-(--material-shadow-high)"
         style={{
           width: size.width,
           aspectRatio: size.aspectRatio,
@@ -182,7 +182,7 @@ const CustomDragOverlay: React.FC<{ data: ActivePayload }> = ({ data }) => {
   const size = previewSize(data.aspectRatio, data.width, rank.aspectRatio);
   return (
     <div
-      className="material squircle rounded-tile pointer-events-none overflow-hidden shadow-(--material-shadow-high)"
+      className="material squircle pointer-events-none overflow-hidden rounded-tile shadow-(--material-shadow-high)"
       style={{
         width: size.width,
         aspectRatio: size.aspectRatio,

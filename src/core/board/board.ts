@@ -107,9 +107,40 @@ export const BOARD_TYPE_DEFAULTS = {
     labelAlign: "center" as LabelAlign,
   },
 } as const satisfies {
-  ranking: Omit<GridBoard, keyof BoardAppearance | "id" | "title" | "type" | "cells" | "createdAt" | "updatedAt" | "lastOpenedAt">;
-  list: Partial<BoardAppearance> & Omit<ListBoard, keyof BoardAppearance | "id" | "title" | "type" | "cells" | "createdAt" | "updatedAt" | "lastOpenedAt">;
-  tierlist: Omit<TierBoard, keyof BoardAppearance | "id" | "title" | "type" | "tiers" | "createdAt" | "updatedAt" | "lastOpenedAt">;
+  ranking: Omit<
+    GridBoard,
+    | keyof BoardAppearance
+    | "id"
+    | "title"
+    | "type"
+    | "cells"
+    | "createdAt"
+    | "updatedAt"
+    | "lastOpenedAt"
+  >;
+  list: Partial<BoardAppearance> &
+    Omit<
+      ListBoard,
+      | keyof BoardAppearance
+      | "id"
+      | "title"
+      | "type"
+      | "cells"
+      | "createdAt"
+      | "updatedAt"
+      | "lastOpenedAt"
+    >;
+  tierlist: Omit<
+    TierBoard,
+    | keyof BoardAppearance
+    | "id"
+    | "title"
+    | "type"
+    | "tiers"
+    | "createdAt"
+    | "updatedAt"
+    | "lastOpenedAt"
+  >;
 };
 
 /** Board radius: the project's radius, except a List table, which keeps the

@@ -85,13 +85,13 @@ const crossOriginFor = (
 
 const NoPreview: React.FC<{ className?: string }> = ({ className = "" }) => (
   <span
-    className={`bg-surface-secondary text-faint @container relative grid place-items-center overflow-hidden ${className}`}
+    className={`@container relative grid place-items-center overflow-hidden bg-surface-secondary text-faint ${className}`}
     aria-label="Image unavailable"
     role="img"
   >
     <span className="flex flex-col items-center gap-1 px-1 text-center leading-none">
       <PixelIcon name="broken" size={16} className="shrink-0" />
-      <span className="text-caption-2 hidden leading-none font-medium select-none @[64px]:block">
+      <span className="hidden text-caption-2 leading-none font-medium select-none @[64px]:block">
         No preview
       </span>
     </span>
@@ -154,7 +154,7 @@ export const AppImage: React.FC<AppImageProps> = ({
         crossOrigin={asked}
         draggable={false}
         referrerPolicy="no-referrer"
-        className={`ease-standard pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300 ease-standard ${
           fit === "contain" ? "object-contain" : "object-cover"
         }`}
         style={{

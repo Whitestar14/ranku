@@ -46,12 +46,12 @@ export const BoardTitle: React.FC<BoardTitleProps> = ({ activeRank, app }) => {
               }}
               autoFocus
               onFocus={(e) => e.target.select()}
-              className="text-large-title placeholder:text-faint animate-in fade-in zoom-in-95 w-full max-w-2xl bg-transparent text-center font-bold tracking-[-0.022em] focus:outline-none"
+              className="animate-in fade-in zoom-in-95 w-full max-w-2xl bg-transparent text-center text-large-title font-bold tracking-[-0.022em] placeholder:text-faint focus:outline-none"
               style={{ color: INK }}
             />
           ) : (
             <h1
-              className="text-large-title cursor-pointer font-bold tracking-[-0.022em] transition-opacity hover:opacity-80"
+              className="cursor-pointer text-large-title font-bold tracking-[-0.022em] transition-opacity hover:opacity-80"
               onClick={startEditing}
               style={{ color: INK }}
             >

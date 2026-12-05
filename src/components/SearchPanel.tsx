@@ -143,7 +143,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
               MODE_OPTIONS.find((option) => option.value === mode)?.noun ??
               "posters"
             }`}
-            className={`bg-surface-secondary h-9 rounded-full border-transparent pl-9 font-normal transition-[background-color,border-color,box-shadow] duration-150 ${isFocused ? "bg-surface-elevated border-primary/50 ring-primary/15 ring-2" : ""}`}
+            className={`h-9 rounded-full border-transparent bg-surface-secondary pl-9 font-normal transition-[background-color,border-color,box-shadow] duration-150 ${isFocused ? "border-primary/50 bg-surface-elevated ring-2 ring-primary/15" : ""}`}
             trailing={
               <button
                 type="button"
@@ -151,7 +151,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
                 aria-haspopup="menu"
                 aria-expanded={isSourceMenuOpen}
                 title="Where to search"
-                className="bg-surface-secondary text-caption-1 text-muted hover:text-text hover:bg-hover flex h-6.5 items-center gap-1 rounded-full pr-2.5 pl-2 font-semibold transition-colors duration-150"
+                className="flex h-6.5 items-center gap-1 rounded-full bg-surface-secondary pr-2.5 pl-2 text-caption-1 font-semibold text-muted transition-colors duration-150 hover:bg-hover hover:text-text"
               >
                 <SlidersHorizontal size={12} />
                 <span className="tabular-nums">
@@ -172,13 +172,13 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
       </div>
 
       {degraded && !loading && !error && results.length > 0 && answeredBy && (
-        <p className="text-caption-1 text-muted mb-2 shrink-0 px-1">
+        <p className="mb-2 shrink-0 px-1 text-caption-1 text-muted">
           {SOURCE_SHORT[imageSource]} was slow, so these are {answeredBy}{" "}
           results.{" "}
           <button
             type="button"
             onClick={retry}
-            className="text-primary font-semibold transition-opacity hover:opacity-70"
+            className="font-semibold text-primary transition-opacity hover:opacity-70"
           >
             Retry
           </button>

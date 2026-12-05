@@ -57,7 +57,7 @@ export function useAppShortcuts(options: ShortcutOptions) {
       const rank = st.ranks[st.activeRankId];
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
-      
+
       /* Handled before anything else so it works from any surface. */
       if (mod && (e.key === "/" || e.key === "?")) {
         e.preventDefault();

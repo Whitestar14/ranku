@@ -43,7 +43,7 @@ export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
       className={cn(
         "relative inline-flex h-7.75 w-12.75 shrink-0 items-center rounded-full",
         "touch-target",
-        "ease-standard transition-colors duration-200",
+        "transition-colors duration-200 ease-standard",
         "focus-visible:focus-ring outline-none",
         checked ? "bg-accent-green" : "bg-surface-secondary",
         disabled && "cursor-not-allowed opacity-40",
@@ -54,7 +54,7 @@ export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
         className={cn(
           "pointer-events-none block h-6.75 w-6.75 rounded-full bg-white",
           "shadow-[0_3px_8px_rgba(0,0,0,0.15),0_1px_1px_rgba(0,0,0,0.16)]",
-          "ease-standard transition-transform duration-200",
+          "transition-transform duration-200 ease-standard",
           checked ? "translate-x-5.5" : "translate-x-0.5",
           "rtl:-translate-x-5.5",
           !checked && "rtl:-translate-x-0.5",

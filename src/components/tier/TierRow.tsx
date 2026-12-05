@@ -151,7 +151,7 @@ export const TierRow = React.memo(function TierRow({
           setIsEditorOpen(true);
         }}
         aria-label={`Edit tier ${row.label}`}
-        className="focus-visible:focus-ring ease-emphasized relative grid w-18 shrink-0 cursor-grab touch-none place-items-center transition-[filter,min-height,background-color] duration-200 outline-none hover:brightness-110 active:cursor-grabbing sm:w-25"
+        className="focus-visible:focus-ring relative grid w-18 shrink-0 cursor-grab touch-none place-items-center transition-[filter,min-height,background-color] duration-200 ease-emphasized outline-none hover:brightness-110 active:cursor-grabbing sm:w-25"
         style={{
           backgroundColor: row.color,
           minHeight: height + railInset * 2,
@@ -274,7 +274,7 @@ export const TierRow = React.memo(function TierRow({
         >
           <div className="flex items-center gap-3">
             <div
-              className="rounded-chip relative h-16 w-16 shrink-0 overflow-hidden"
+              className="relative h-16 w-16 shrink-0 overflow-hidden rounded-chip"
               style={{ backgroundColor: draftColor }}
             >
               <TierLabel

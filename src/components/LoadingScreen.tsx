@@ -14,7 +14,7 @@ export const LoadingScreen: React.FC = () => {
     <motion.div
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="bg-background fixed inset-0 z-9999 grid place-items-center overflow-hidden"
+      className="fixed inset-0 z-9999 grid place-items-center overflow-hidden bg-background"
     >
       <div
         aria-hidden

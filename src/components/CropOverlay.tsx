@@ -108,7 +108,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
 
   return (
     <motion.div
-      className="z-modal fixed inset-0 flex items-center justify-center overflow-hidden px-4"
+      className="fixed inset-0 z-modal flex items-center justify-center overflow-hidden px-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -178,12 +178,12 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
                   so the window keeps reading as a frame even against flat art. */}
               <div
                 aria-hidden
-                className={`rounded-card pointer-events-none absolute inset-0 z-10 transition-opacity duration-150 ${
+                className={`pointer-events-none absolute inset-0 z-10 rounded-card transition-opacity duration-150 ${
                   isInteracting ? "opacity-100" : "opacity-90"
                 }`}
               >
                 <span
-                  className="rounded-card absolute inset-0"
+                  className="absolute inset-0 rounded-card"
                   style={{
                     boxShadow:
                       "inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset 0 0 0 2px rgba(0, 0, 0, 0.22)",
@@ -216,7 +216,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -2, scale: 0.97 }}
                   transition={{ duration: 0.18, ease: "easeOut" }}
-                  className="material-popover text-caption-1 text-text inline-flex h-8 items-center rounded-full px-3.5 font-semibold tabular-nums"
+                  className="material-popover inline-flex h-8 items-center rounded-full px-3.5 text-caption-1 font-semibold text-text tabular-nums"
                 >
                   {Math.round(zoom * 100)}%
                 </motion.span>
@@ -225,7 +225,7 @@ const CropSurface: React.FC<{ session: CropSession }> = ({ session }) => {
           </div>
         </div>
 
-        <p className="text-caption-1 text-muted font-medium">
+        <p className="text-caption-1 font-medium text-muted">
           Drag to reposition, scroll or pinch to zoom
         </p>
 

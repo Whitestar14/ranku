@@ -111,7 +111,7 @@ const AppContent: React.FC = () => {
                 requestConfirm={app.confirmAction}
               />
 
-              <div className="bg-background relative flex min-w-0 flex-1 flex-col">
+              <div className="relative flex min-w-0 flex-1 flex-col bg-background">
                 <main
                   ref={mainRef}
                   data-app-scroller=""
@@ -128,7 +128,7 @@ const AppContent: React.FC = () => {
                   <div className={`${SHEET_WIDTH[activeRank.type]}`}>
                     <div
                       ref={app.gridRef}
-                      className={`relative ${SHEET_WIDTH[activeRank.type]} ease-standard transition-[background-color,padding] duration-200 ${containerPaddingClass}`}
+                      className={`relative ${SHEET_WIDTH[activeRank.type]} transition-[background-color,padding] duration-200 ease-standard ${containerPaddingClass}`}
                       style={
                         {
                           backgroundColor: palette?.sheet ?? "",

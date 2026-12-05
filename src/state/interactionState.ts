@@ -12,21 +12,23 @@ interface BoardInteractionStore {
   reset: () => void;
 }
 
-export const useBoardInteractionState = create<BoardInteractionStore>((set) => ({
-  interactionState: null,
-  isDraggingFromDock: false,
-  placement: null,
-  setInteractionState: (interactionState) => set({ interactionState }),
-  setIsDraggingFromDock: (isDraggingFromDock) => set({ isDraggingFromDock }),
-  setPlacement: (placement) =>
-    set((state) => ({
-      placement,
-      interactionState: placement ? null : state.interactionState,
-    })),
-  reset: () =>
-    set({
-      interactionState: null,
-      isDraggingFromDock: false,
-      placement: null,
-    }),
-}));
+export const useBoardInteractionState = create<BoardInteractionStore>(
+  (set) => ({
+    interactionState: null,
+    isDraggingFromDock: false,
+    placement: null,
+    setInteractionState: (interactionState) => set({ interactionState }),
+    setIsDraggingFromDock: (isDraggingFromDock) => set({ isDraggingFromDock }),
+    setPlacement: (placement) =>
+      set((state) => ({
+        placement,
+        interactionState: placement ? null : state.interactionState,
+      })),
+    reset: () =>
+      set({
+        interactionState: null,
+        isDraggingFromDock: false,
+        placement: null,
+      }),
+  }),
+);

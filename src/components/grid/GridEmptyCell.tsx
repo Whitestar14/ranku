@@ -27,7 +27,7 @@ export const GridEmptyCell: React.FC<GridEmptyCellProps> = ({
     }
     onClick={onOpen}
     className={`card-veil absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-1.5 transition-colors duration-150 ${
-      isPlacementTarget ? "text-primary bg-primary/10" : "cursor-pointer"
+      isPlacementTarget ? "bg-primary/10 text-primary" : "cursor-pointer"
     }`}
     style={
       isPlacementTarget
@@ -36,7 +36,7 @@ export const GridEmptyCell: React.FC<GridEmptyCellProps> = ({
     }
   >
     <span
-      className={`media-scrim ease-spring flex h-[19cqi] max-h-14 min-h-8 w-[19cqi] max-w-14 min-w-8 items-center justify-center rounded-full transition-transform duration-200 ${
+      className={`media-scrim flex h-[19cqi] max-h-14 min-h-8 w-[19cqi] max-w-14 min-w-8 items-center justify-center rounded-full transition-transform duration-200 ease-spring ${
         isDraggingAny ? "scale-110" : "group-hover/tile:scale-105"
       }`}
       style={

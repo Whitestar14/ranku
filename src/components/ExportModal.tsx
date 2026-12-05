@@ -98,7 +98,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             { value: "board", label: "Padded" },
           ]}
         />
-        <p className="text-caption-1 text-muted leading-snug">
+        <p className="text-caption-1 leading-snug text-muted">
           {trimPadding
             ? "Fit tightly around the board."
             : "Keep the board's margin around the board."}

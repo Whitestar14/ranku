@@ -38,7 +38,7 @@ export const BoardAddButton: React.FC<{
         onClick={addRow}
         aria-label={label}
         title={label}
-        className={`border-border bg-surface-secondary text-muted touch-target hover:border-primary/50 hover:bg-hover hover:text-primary focus-visible:focus-ring mt-2 grid size-6 shrink-0 place-items-center rounded-full border transition-[color,border-color,background-color,transform] duration-150 active:scale-95 ${className}`}
+        className={`touch-target focus-visible:focus-ring mt-2 grid size-6 shrink-0 place-items-center rounded-full border border-border bg-surface-secondary text-muted transition-[color,border-color,background-color,transform] duration-150 hover:border-primary/50 hover:bg-hover hover:text-primary active:scale-95 ${className}`}
       >
         <Plus size={18} strokeWidth={2.2} />
       </button>

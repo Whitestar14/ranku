@@ -29,7 +29,7 @@ export const ListView = React.memo(function ListView() {
           <div
             className={`flex flex-col ${
               !isStacked && board.boardRadius > 0 ? "overflow-hidden" : ""
-            } ${showsFrame ? "border-hairline border" : ""}`}
+            } ${showsFrame ? "border border-hairline" : ""}`}
             style={{
               gap: rowGap || undefined,
               borderRadius: isStacked ? undefined : board.boardRadius,

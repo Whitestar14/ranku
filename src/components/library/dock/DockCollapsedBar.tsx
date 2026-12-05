@@ -49,7 +49,7 @@ export const DockCollapsedBar: React.FC<DockCollapsedBarProps> = ({
       {isDraggingItem ? (
         <div
           aria-live="polite"
-          className="text-muted flex flex-1 items-center justify-center gap-2"
+          className="flex flex-1 items-center justify-center gap-2 text-muted"
         >
           <span aria-hidden className="flex items-center gap-1">
             {[0, 1, 2].map((i) => (
@@ -71,10 +71,10 @@ export const DockCollapsedBar: React.FC<DockCollapsedBarProps> = ({
         <button
           type="button"
           aria-label="Open Library"
-          className="text-subheadline text-text hover:bg-hover rounded-control flex min-w-0 flex-1 items-center justify-center gap-2 font-medium transition-colors duration-150"
+          className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-control text-subheadline font-medium text-text transition-colors duration-150 hover:bg-hover"
           onClick={onOpenLibrary}
         >
-          <span className="text-headline truncate tracking-wide">Library</span>
+          <span className="truncate text-headline tracking-wide">Library</span>
         </button>
       )}
     </div>

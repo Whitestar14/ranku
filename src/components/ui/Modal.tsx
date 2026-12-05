@@ -74,7 +74,7 @@ export const Modal: React.FC<ModalProps> = ({
         variant="ghostPrimary"
         size="md"
         onClick={onDone}
-        className="text-body px-3"
+        className="px-3 text-body"
       >
         Done
       </Button>
@@ -123,14 +123,14 @@ export const Modal: React.FC<ModalProps> = ({
         /* The shell must be the direct child, or the panel's exit never runs. */
         <motion.div
           key="modal-shell"
-          className="z-modal fixed inset-0 flex items-center justify-center overflow-hidden p-4 sm:p-6"
+          className="fixed inset-0 z-modal flex items-center justify-center overflow-hidden p-4 sm:p-6"
         >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.12, ease: "linear" }}
-            className="bg-overlay absolute inset-0"
+            className="absolute inset-0 bg-overlay"
             onClick={() => {
               if (overlay.isTop(overlayId.current)) onClose();
             }}
@@ -167,22 +167,22 @@ export const Modal: React.FC<ModalProps> = ({
             {title &&
               (isAction ? (
                 <div className="relative shrink-0 px-3 pt-5 pb-1 text-center">
-                  <h2 className="text-body text-text line-clamp-2 leading-tight font-semibold wrap-break-word">
+                  <h2 className="line-clamp-2 text-body leading-tight font-semibold wrap-break-word text-text">
                     {title}
                   </h2>
                   {description && (
-                    <p className="text-footnote text-muted mt-1 line-clamp-3 leading-snug wrap-break-word">
+                    <p className="mt-1 line-clamp-3 text-footnote leading-snug wrap-break-word text-muted">
                       {description}
                     </p>
                   )}
                 </div>
               ) : (
-                <div className="border-hairline relative shrink-0 border-b px-12 pt-4 pb-3 text-center">
-                  <h2 className="text-headline text-text truncate font-semibold">
+                <div className="relative shrink-0 border-b border-hairline px-12 pt-4 pb-3 text-center">
+                  <h2 className="truncate text-headline font-semibold text-text">
                     {title}
                   </h2>
                   {description && (
-                    <p className="text-footnote text-muted mt-0.5 line-clamp-2 leading-snug wrap-break-word">
+                    <p className="mt-0.5 line-clamp-2 text-footnote leading-snug wrap-break-word text-muted">
                       {description}
                     </p>
                   )}
@@ -201,7 +201,7 @@ export const Modal: React.FC<ModalProps> = ({
                       type="button"
                       onClick={onClose}
                       aria-label="Close"
-                      className="text-muted hover:text-text hover:bg-hover touch-target absolute top-2 left-2 flex h-8 w-8 items-center justify-center rounded-full transition-colors"
+                      className="touch-target absolute top-2 left-2 flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-hover hover:text-text"
                     >
                       <X className="h-4 w-4" strokeWidth={2.4} />
                     </button>
@@ -226,7 +226,7 @@ export const Modal: React.FC<ModalProps> = ({
               (isAction || footerFlush ? (
                 <div className="shrink-0 pt-3">{footer}</div>
               ) : (
-                <div className="border-hairline flex shrink-0 flex-col gap-2 border-t px-4 py-3">
+                <div className="flex shrink-0 flex-col gap-2 border-t border-hairline px-4 py-3">
                   {footer}
                 </div>
               ))}

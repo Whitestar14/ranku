@@ -164,7 +164,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
 
       <div
         aria-hidden={!isOpen || undefined}
-        className={`bg-overlay z-rail-panel fixed inset-0 transition-opacity duration-200 md:hidden ${
+        className={`fixed inset-0 z-rail-panel bg-overlay transition-opacity duration-200 md:hidden ${
           isOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={onClose}
@@ -175,7 +175,7 @@ export const ProjectSettingsSidebar: React.FC<ProjectSettingsSidebarProps> = ({
         tabIndex={-1}
         inert={!isOpen || undefined}
         aria-label="Project settings"
-        className={`z-rail-panel rounded-r-panel fixed top-14 bottom-0 left-0 shrink-0 overflow-hidden md:relative md:top-auto md:bottom-auto md:left-auto md:rounded-none ${rail.animateWidth ? "ease-emphasized transition-[width,opacity] duration-240" : "transition-none"} outline-none ${isOpen ? "rail-elevation" : ""} ${rail.isResizing ? "select-none" : ""} `}
+        className={`fixed top-14 bottom-0 left-0 z-rail-panel shrink-0 overflow-hidden rounded-r-panel md:relative md:top-auto md:bottom-auto md:left-auto md:rounded-none ${rail.animateWidth ? "transition-[width,opacity] duration-240 ease-emphasized" : "transition-none"} outline-none ${isOpen ? "rail-elevation" : ""} ${rail.isResizing ? "select-none" : ""} `}
         style={{
           width: isOpen ? `min(${rail.railWidth}px, 86vw)` : "0rem",
           opacity: isOpen ? 1 : 0,

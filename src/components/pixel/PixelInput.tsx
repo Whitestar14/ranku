@@ -52,7 +52,7 @@ export const PixelInput = React.forwardRef<HTMLInputElement, PixelInputProps>(
 
     return (
       <span
-        className={`rounded-chip bg-surface-secondary focus-within:border-border relative flex items-center border border-transparent transition-colors duration-150 ${className}`}
+        className={`relative flex items-center rounded-chip border border-transparent bg-surface-secondary transition-colors duration-150 focus-within:border-border ${className}`}
         style={{ height: 32 }}
       >
         <span
@@ -96,7 +96,7 @@ export const PixelInput = React.forwardRef<HTMLInputElement, PixelInputProps>(
           autoComplete="off"
           autoCapitalize="characters"
           aria-label={label}
-          className="selection:bg-primary/25 absolute inset-0 h-full w-full bg-transparent px-2.5 text-transparent caret-transparent outline-none"
+          className="absolute inset-0 h-full w-full bg-transparent px-2.5 text-transparent caret-transparent outline-none selection:bg-primary/25"
         />
       </span>
     );

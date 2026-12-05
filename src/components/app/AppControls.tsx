@@ -39,7 +39,7 @@ export const AppControls = React.memo(function AppControls({
 
   return (
     <header
-      className={`z-chrome material-chrome ease-standard fixed top-0 right-0 left-0 h-14 transition-shadow duration-300 ${
+      className={`material-chrome fixed top-0 right-0 left-0 z-chrome h-14 transition-shadow duration-300 ease-standard ${
         isScrolled ? "shadow-[0_1px_0_0_var(--material-hairline)]" : ""
       }`}
     >
@@ -68,7 +68,7 @@ export const AppControls = React.memo(function AppControls({
             layout
             transition={{ layout: layoutMotion, ...motionPreset.snappy }}
             aria-live="polite"
-            className="material-thin hover:bg-hover flex h-9 min-w-0 items-center gap-1.5 rounded-full px-3 transition-colors duration-150"
+            className="material-thin flex h-9 min-w-0 items-center gap-1.5 rounded-full px-3 transition-colors duration-150 hover:bg-hover"
             title={statusText ? statusText : "Switch project"}
           >
             <span className="relative block h-5 max-w-[40vw] min-w-[1ch] overflow-hidden text-left leading-5 sm:max-w-[320px]">
@@ -80,7 +80,7 @@ export const AppControls = React.memo(function AppControls({
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: "-120%", opacity: 0 }}
                     transition={motionPreset.control}
-                    className="text-subheadline text-primary block font-medium whitespace-nowrap"
+                    className="block text-subheadline font-medium whitespace-nowrap text-primary"
                   >
                     {statusText}
                   </motion.span>
@@ -91,14 +91,14 @@ export const AppControls = React.memo(function AppControls({
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: "-120%", opacity: 0 }}
                     transition={motionPreset.control}
-                    className="text-subheadline text-text block truncate font-semibold tracking-tight whitespace-nowrap"
+                    className="block truncate text-subheadline font-semibold tracking-tight whitespace-nowrap text-text"
                   >
                     {projectName || "Untitled"}
                   </motion.span>
                 )}
               </AnimatePresence>
             </span>
-            <ChevronDown size={14} className="text-muted shrink-0" />
+            <ChevronDown size={14} className="shrink-0 text-muted" />
           </motion.button>
 
           <StatusIsland onCreateProject={onCreateProject} />

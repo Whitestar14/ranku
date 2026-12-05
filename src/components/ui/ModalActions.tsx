@@ -41,7 +41,7 @@ export const ModalActions: React.FC<{ actions: ModalAction[] }> = ({
 
   if (actions.length === 2) {
     return (
-      <div className="border-hairline flex border-t">
+      <div className="flex border-t border-hairline">
         {ordered(actions, false).map((action, i) => (
           <button
             key={action.label}
@@ -50,7 +50,7 @@ export const ModalActions: React.FC<{ actions: ModalAction[] }> = ({
             onClick={action.onClick}
             className={cn(
               cell,
-              i > 0 && "border-hairline border-l",
+              i > 0 && "border-l border-hairline",
               TONES[action.tone ?? "primary"],
             )}
           >
@@ -62,7 +62,7 @@ export const ModalActions: React.FC<{ actions: ModalAction[] }> = ({
   }
 
   return (
-    <div className="border-hairline border-t">
+    <div className="border-t border-hairline">
       {ordered(actions, true).map((action, i) => (
         <button
           key={action.label}
@@ -70,10 +70,10 @@ export const ModalActions: React.FC<{ actions: ModalAction[] }> = ({
           disabled={action.disabled}
           onClick={action.onClick}
           className={cn(
-            "text-body block w-full py-3.5 transition-colors",
+            "block w-full py-3.5 text-body transition-colors",
             "hover:bg-hover active:bg-black/5 dark:active:bg-white/5",
             "disabled:pointer-events-none disabled:opacity-35",
-            i > 0 && "border-hairline border-t",
+            i > 0 && "border-t border-hairline",
             TONES[action.tone ?? "primary"],
           )}
         >

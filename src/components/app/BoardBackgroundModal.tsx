@@ -82,7 +82,7 @@ export const BoardBackgroundModal: React.FC<{
     >
       <div className="flex flex-col gap-4">
         {picked && (
-          <div className="rounded-card bg-surface-secondary relative h-24 w-full overflow-hidden">
+          <div className="relative h-24 w-full overflow-hidden rounded-card bg-surface-secondary">
             <AppImage
               src={picked.src}
               alt=""
@@ -136,7 +136,7 @@ export const BoardBackgroundModal: React.FC<{
             setIsDragOver(false);
             readFile(event.dataTransfer.files?.[0]);
           }}
-          className={`group rounded-card card-veil flex w-full flex-col items-center justify-center gap-1.5 border border-dashed px-4 py-6 text-center transition-colors duration-150 ${
+          className={`group card-veil flex w-full flex-col items-center justify-center gap-1.5 rounded-card border border-dashed px-4 py-6 text-center transition-colors duration-150 ${
             isDragOver
               ? "border-primary bg-primary/10"
               : "border-hairline hover:border-primary hover:bg-hover"
@@ -144,13 +144,13 @@ export const BoardBackgroundModal: React.FC<{
         >
           <span
             aria-hidden
-            className={`text-muted mb-1 transition-transform duration-200 ${
-              isDragOver ? "text-primary scale-110" : "group-hover:scale-105"
+            className={`mb-1 text-muted transition-transform duration-200 ${
+              isDragOver ? "scale-110 text-primary" : "group-hover:scale-105"
             }`}
           >
             <PixelIcon name="upload" size={26} />
           </span>
-          <span className="text-subheadline text-text font-medium">
+          <span className="text-subheadline font-medium text-text">
             {isDragOver ? "Drop image" : "Drop an image here"}
           </span>
           <span className="text-footnote text-faint">or click to browse</span>
@@ -181,7 +181,7 @@ export const BoardBackgroundModal: React.FC<{
                   type="button"
                   aria-label="Use this image as the background"
                   onClick={() => apply(src)}
-                  className={`rounded-mini squircle relative aspect-3/4 overflow-hidden transition-transform duration-75 active:scale-95 ${
+                  className={`squircle relative aspect-3/4 overflow-hidden rounded-mini transition-transform duration-75 active:scale-95 ${
                     picked?.src === src
                       ? "shadow-[0_0_0_2px_var(--color-primary)]"
                       : ""

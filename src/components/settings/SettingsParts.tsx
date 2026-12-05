@@ -12,9 +12,9 @@ export const Field: React.FC<{
 }> = ({ label, value, children }) => (
   <div className="flex flex-col gap-2.5 px-4 py-3.5">
     <div className="flex items-center justify-between gap-3">
-      <span className="text-footnote text-text font-semibold">{label}</span>
+      <span className="text-footnote font-semibold text-text">{label}</span>
       {value !== undefined && (
-        <span className="text-footnote text-muted font-semibold tabular-nums">
+        <span className="text-footnote font-semibold text-muted tabular-nums">
           {value}
         </span>
       )}
@@ -35,8 +35,8 @@ export const NumberedSlider: React.FC<{
 }> = ({ label, value, min, max, step, suffix = "px", onChange }) => (
   <div className="flex flex-col gap-1.5 px-4 pt-3.5 pb-3">
     <div className="flex items-center justify-between">
-      <span className="text-footnote text-text font-semibold">{label}</span>
-      <span className="text-footnote text-muted font-semibold tabular-nums">
+      <span className="text-footnote font-semibold text-text">{label}</span>
+      <span className="text-footnote font-semibold text-muted tabular-nums">
         {value}
         {suffix}
       </span>
@@ -49,7 +49,7 @@ export const NumberedSlider: React.FC<{
       value={value}
       onChange={onChange}
     />
-    <div className="text-caption-2 text-muted flex justify-between px-0.5 tabular-nums">
+    <div className="flex justify-between px-0.5 text-caption-2 text-muted tabular-nums">
       <span>
         {min}
         {suffix}

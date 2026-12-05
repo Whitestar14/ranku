@@ -24,7 +24,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     )}
   >
     <span
-      className="rounded-card squircle grid h-11 w-11 place-items-center sm:h-14 sm:w-14"
+      className="squircle grid h-11 w-11 place-items-center rounded-card sm:h-14 sm:w-14"
       style={{
         backgroundColor: "var(--color-surface-secondary)",
         color: "var(--color-muted)",
@@ -34,9 +34,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     </span>
 
     <div className="flex flex-col gap-1">
-      <span className="text-headline text-text font-semibold">{title}</span>
+      <span className="text-headline font-semibold text-text">{title}</span>
       {description && (
-        <span className="text-subheadline text-muted max-w-xs">
+        <span className="max-w-xs text-subheadline text-muted">
           {description}
         </span>
       )}

@@ -373,7 +373,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
             zIndex: 160,
             transformOrigin: coords?.above ? "bottom center" : "top center",
           }}
-          className="scrollbar-ios material-thick squircle rounded-card flex max-h-[calc(100dvh-20px)] w-[248px] flex-col gap-3 overflow-y-auto p-3.5 select-none"
+          className="scrollbar-ios material-thick squircle flex max-h-[calc(100dvh-20px)] w-[248px] flex-col gap-3 overflow-y-auto rounded-card p-3.5 select-none"
         >
           <div
             ref={svRef}
@@ -403,7 +403,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                 v: clamp01(hsv.v + delta[1]),
               });
             }}
-            className="rounded-chip focus-visible:focus-ring relative h-[132px] cursor-crosshair touch-none overflow-hidden outline-none"
+            className="focus-visible:focus-ring relative h-[132px] cursor-crosshair touch-none overflow-hidden rounded-chip outline-none"
             style={{
               backgroundColor: hueColor,
               backgroundImage:
@@ -548,7 +548,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
         aria-label={`${label}: ${value}`}
         title={`${label}: ${value}`}
         className={cn(
-          "rounded-chip relative block shrink-0 p-0 transition-transform duration-150",
+          "relative block shrink-0 rounded-chip p-0 transition-transform duration-150",
           "focus-visible:focus-ring outline-none active:scale-95",
           "disabled:opacity-40 disabled:active:scale-100",
           className,
@@ -556,7 +556,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
       >
         {trigger ?? (
           <span
-            className="rounded-chip block h-7 w-7"
+            className="block h-7 w-7 rounded-chip"
             style={{
               backgroundColor: normalizedValue,
               boxShadow: "inset 0 0 0 0.5px var(--material-hairline)",

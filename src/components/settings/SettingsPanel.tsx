@@ -105,7 +105,7 @@ const ItemBlock: React.FC<{ item: SettingItem; ctx: SettingsContext }> = ({
             transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
             className="overflow-hidden"
           >
-            <div className="divide-hairline divide-y">
+            <div className="divide-y divide-hairline">
               {children.map((child) => (
                 <ControlRow key={child.id} item={child} ctx={ctx} />
               ))}

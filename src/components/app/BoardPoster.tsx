@@ -59,7 +59,7 @@ export const PosterMenuButton: React.FC<{
     onClick={(e) => tile.openMenu(e, e.currentTarget)}
     onDoubleClick={(e) => e.stopPropagation()}
     onPointerDown={(e) => e.stopPropagation()}
-    className="media-scrim squircle affordance touch-target rounded-tile absolute top-1.5 right-1.5 z-10 flex size-5.5 items-center justify-center transition-transform duration-150 hover:brightness-125 active:scale-95"
+    className="media-scrim squircle affordance touch-target absolute top-1.5 right-1.5 z-10 flex size-5.5 items-center justify-center rounded-tile transition-transform duration-150 hover:brightness-125 active:scale-95"
   >
     <MoreHorizontal size={iconSize} strokeWidth={2.5} />
   </button>

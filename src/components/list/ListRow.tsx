@@ -291,7 +291,7 @@ export const ListRow = React.memo(function ListRow({
           <GripVertical
             data-export-hide=""
             size={15}
-            className="text-faint pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+            className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-faint opacity-0 transition-opacity duration-150 group-hover:opacity-100"
           />
         </div>
       )}
@@ -311,7 +311,7 @@ export const ListRow = React.memo(function ListRow({
             <div className="relative w-full min-w-0">
               <span
                 aria-hidden
-                className="text-callout block w-full text-left leading-snug font-semibold text-(--board-ink)"
+                className="block w-full text-left text-callout leading-snug font-semibold text-(--board-ink)"
                 style={{
                   display: "-webkit-box",
                   WebkitBoxOrient: "vertical",
@@ -351,7 +351,7 @@ export const ListRow = React.memo(function ListRow({
                 style={{
                   fontSize: `${(17 * board.captionScale).toFixed(1)}px`,
                 }}
-                className="text-callout absolute inset-0 w-full border-none bg-transparent p-0 leading-snug font-semibold text-(--board-ink) outline-none placeholder:font-medium placeholder:text-(--board-muted)"
+                className="absolute inset-0 w-full border-none bg-transparent p-0 text-callout leading-snug font-semibold text-(--board-ink) outline-none placeholder:font-medium placeholder:text-(--board-muted)"
               />
             </div>
           ) : (
@@ -374,7 +374,7 @@ export const ListRow = React.memo(function ListRow({
               onDoubleClick={(e) => e.stopPropagation()}
               onPointerDown={(e) => e.stopPropagation()}
               aria-label={`Edit title for row ${index + 1}`}
-              className="selectable text-callout hover:text-primary w-full bg-transparent text-left leading-snug font-semibold text-(--board-ink) transition-colors"
+              className="selectable w-full bg-transparent text-left text-callout leading-snug font-semibold text-(--board-ink) transition-colors hover:text-primary"
               style={{
                 display: "-webkit-box",
                 WebkitBoxOrient: "vertical",
@@ -427,19 +427,19 @@ export const ListRow = React.memo(function ListRow({
                 setRating(10);
               }
             }}
-            className={`rounded-chip focus-visible:focus-ring ml-auto flex w-17 shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 py-1 text-right transition-colors duration-150 outline-none hover:bg-(--board-chip) ${isScoreOpen ? "bg-(--board-chip)" : ""}`}
+            className={`focus-visible:focus-ring ml-auto flex w-17 shrink-0 flex-col items-center justify-center gap-0.5 rounded-chip px-1.5 py-1 text-right transition-colors duration-150 outline-none hover:bg-(--board-chip) ${isScoreOpen ? "bg-(--board-chip)" : ""}`}
           >
             {isRated ? (
               <>
                 <span className="flex items-baseline gap-1">
-                  <span className="text-title-2 sm:text-title-1 leading-none font-semibold text-(--board-ink) tabular-nums">
+                  <span className="text-title-2 leading-none font-semibold text-(--board-ink) tabular-nums sm:text-title-1">
                     {rating}
                   </span>
                   <Star
                     size={13}
                     strokeWidth={2}
                     fill="currentColor"
-                    className="text-primary shrink-0"
+                    className="shrink-0 text-primary"
                   />
                 </span>
                 <span className="text-caption-2 font-medium text-(--board-muted) tabular-nums">
@@ -447,7 +447,7 @@ export const ListRow = React.memo(function ListRow({
                 </span>
               </>
             ) : (
-              <span className="text-caption-1 flex items-center gap-1 font-semibold text-(--board-muted)">
+              <span className="flex items-center gap-1 text-caption-1 font-semibold text-(--board-muted)">
                 <Star size={13} strokeWidth={2} className="shrink-0" />
                 Rate
               </span>

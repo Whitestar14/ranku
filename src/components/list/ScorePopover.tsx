@@ -153,7 +153,7 @@ export const ScorePopover: React.FC<{
       ref={panelRef}
       role="dialog"
       aria-label="Score this row"
-      className="z-toast rounded-card material-thick animate-in fade-in zoom-in-95 fixed w-58 p-2 shadow-lg"
+      className="material-thick animate-in fade-in zoom-in-95 fixed z-toast w-58 rounded-card p-2 shadow-lg"
       style={{
         left: position?.left ?? 0,
         top: position?.top ?? 0,
@@ -170,12 +170,12 @@ export const ScorePopover: React.FC<{
       onDragStart={(e) => e.preventDefault()}
     >
       <div className="flex items-center justify-between pr-0.5 pb-2 pl-1.5">
-        <span className="text-caption-1 text-muted font-semibold">Score</span>
+        <span className="text-caption-1 font-semibold text-muted">Score</span>
         <button
           type="button"
           disabled={rating == null}
           onClick={onClear}
-          className="text-caption-1 text-muted hover:text-destructive focus-visible:focus-ring font-semibold transition-colors duration-100 outline-none disabled:opacity-40"
+          className="focus-visible:focus-ring text-caption-1 font-semibold text-muted transition-colors duration-100 outline-none hover:text-destructive disabled:opacity-40"
         >
           Clear
         </button>
@@ -187,7 +187,7 @@ export const ScorePopover: React.FC<{
           aria-label="Decrease score"
           disabled={(rating ?? 0) <= 0}
           onClick={() => nudge(-SCORE_STEP)}
-          className="bg-surface-secondary text-text hover:bg-hover focus-visible:focus-ring disabled:hover:bg-surface-secondary grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-100 outline-none active:scale-95 disabled:opacity-40"
+          className="focus-visible:focus-ring grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface-secondary text-text transition-colors duration-100 outline-none hover:bg-hover active:scale-95 disabled:opacity-40 disabled:hover:bg-surface-secondary"
         >
           <Minus size={15} strokeWidth={2.6} />
         </button>
@@ -226,11 +226,11 @@ export const ScorePopover: React.FC<{
             /* Equal padding on both sides, so the number sits in the middle of
                the field and `/10` hangs in the margin instead of pushing it off
                centre. */
-            className="rounded-chip bg-surface-secondary text-title-2 text-text placeholder:text-faint focus-visible:focus-ring h-full w-full px-8 text-center font-semibold tabular-nums outline-none"
+            className="focus-visible:focus-ring h-full w-full rounded-chip bg-surface-secondary px-8 text-center text-title-2 font-semibold text-text tabular-nums outline-none placeholder:text-faint"
           />
           <span
             aria-hidden
-            className="text-caption-1 text-faint pointer-events-none absolute right-2.5 font-semibold"
+            className="pointer-events-none absolute right-2.5 text-caption-1 font-semibold text-faint"
           >
             /10
           </span>
@@ -241,7 +241,7 @@ export const ScorePopover: React.FC<{
           aria-label="Increase score"
           disabled={(rating ?? 0) >= SCORE_MAX}
           onClick={() => nudge(SCORE_STEP)}
-          className="bg-surface-secondary text-text hover:bg-hover focus-visible:focus-ring disabled:hover:bg-surface-secondary grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-100 outline-none active:scale-95 disabled:opacity-40"
+          className="focus-visible:focus-ring grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface-secondary text-text transition-colors duration-100 outline-none hover:bg-hover active:scale-95 disabled:opacity-40 disabled:hover:bg-surface-secondary"
         >
           <Plus size={15} strokeWidth={2.6} />
         </button>

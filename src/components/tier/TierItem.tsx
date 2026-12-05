@@ -93,7 +93,7 @@ export const TierItem = React.memo(function TierItem({
           tile.openMenuFromKeyboard();
         }
       }}
-      className={`group/tile focus-visible:focus-ring ease-emphasized @container relative shrink-0 touch-none transition-[width,height,opacity] duration-240 outline-none focus-visible:-outline-offset-2 ${
+      className={`group/tile focus-visible:focus-ring @container relative shrink-0 touch-none transition-[width,height,opacity] duration-240 ease-emphasized outline-none focus-visible:-outline-offset-2 ${
         isDragging ? "opacity-25" : ""
       }`}
       style={{ width, height }}

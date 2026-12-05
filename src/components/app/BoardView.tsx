@@ -50,7 +50,7 @@ export const BoardWatermark: React.FC<{ activeRank: Rank }> = ({
       </div>
 
       {showDate ? (
-        <div className="text-caption-2 justify-self-end font-medium text-(--board-ink) tabular-nums opacity-45">
+        <div className="justify-self-end text-caption-2 font-medium text-(--board-ink) tabular-nums opacity-45">
           {new Date().toLocaleDateString().replace(/\//g, "-")}
         </div>
       ) : (
