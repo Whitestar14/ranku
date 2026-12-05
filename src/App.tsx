@@ -114,6 +114,7 @@ const AppContent: React.FC = () => {
               <div className="bg-background relative flex min-w-0 flex-1 flex-col">
                 <main
                   ref={mainRef}
+                  data-app-scroller=""
                   style={{
                     paddingBottom: "calc(var(--dock-clearance, 4rem) + 2.5rem)",
                   }}

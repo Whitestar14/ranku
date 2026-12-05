@@ -5,7 +5,7 @@ import { useIsDragging } from "@/state/dragState";
 import type { InboxItem } from "@/types";
 import { AppImage } from "@/components/app/AppImage";
 import { cn } from "@/utils";
-import { MEDIA_CARD, MEDIA_CARD_HOVER } from "./mediaCard";
+import { MEDIA_CARD, MEDIA_CARD_ASPECT, MEDIA_CARD_HOVER } from "./mediaCard";
 
 export interface LibraryItemCardProps {
   item: InboxItem;
@@ -42,6 +42,7 @@ export const LibraryItemCard = React.memo<LibraryItemCardProps>(
         id: item.id,
         collectionId,
         imageSrc: item.imageSrc,
+        aspectRatio: MEDIA_CARD_ASPECT,
       },
     });
 

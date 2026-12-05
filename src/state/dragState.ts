@@ -43,3 +43,28 @@ export const useDropPulse = (id: string) =>
 
 /** True whenever anything at all is being dragged — used to reveal targets. */
 export const useIsDragging = () => useDragState((s) => s.activeDrag !== null);
+
+export interface DragPoint {
+  x: number;
+  y: number;
+}
+
+/** The live pointer during a drag, outside React so nothing re-renders. */
+let dragPoint: DragPoint | null = null;
+
+const pointListeners = new Set<(point: DragPoint | null) => void>();
+
+export const setDragPoint = (point: DragPoint | null) => {
+  if (dragPoint === point) return;
+  dragPoint = point;
+  for (const listener of pointListeners) listener(point);
+};
+
+export const subscribeDragPoint = (
+  listener: (point: DragPoint | null) => void,
+) => {
+  pointListeners.add(listener);
+  return () => {
+    pointListeners.delete(listener);
+  };
+};

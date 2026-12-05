@@ -16,12 +16,11 @@ import {
   DragStartEvent,
   DragEndEvent,
   pointerWithin,
-  useDndContext,
   type CollisionDetection,
 } from "@dnd-kit/core";
 import { useStore } from "@/store/useStore";
 import type { ImageMeta } from "@/types";
-import { useDragState, DragKind } from "@/state/dragState";
+import { setDragPoint, useDragState, DragKind } from "@/state/dragState";
 import { DRAG_TYPE, DROP_TYPE } from "@/constants/drag";
 import { selectActiveRank } from "@/store/selectors";
 import { useBoardInteractionState } from "@/state/interactionState";
@@ -30,6 +29,16 @@ import { cellAtPoint, useCellDrop } from "@/state/cellDropState";
 import { AppImage } from "@/components/app/AppImage";
 
 const PREVIEW_MAX = 124;
+
+/** Distance from the scroller's edge where autoscroll begins. */
+const EDGE_SCROLL_BAND = 96;
+const EDGE_SCROLL_STEP = 18;
+
+/** Full speed at the edge, easing out to nothing at the band's inner bound. */
+const edgePull = (distance: number, band: number) => {
+  const t = Math.min(1, Math.max(0, distance / band));
+  return t * t;
+};
 
 function previewSize(ratio?: string, width?: number, fallbackRatio = "3:4") {
   const source = ratio && ratio.includes(":") ? ratio : fallbackRatio;
@@ -118,12 +127,9 @@ const RowGhost: React.FC<{ index?: number }> = ({ index }) => {
   return <div ref={host} className="pointer-events-none" />;
 };
 
-const CustomDragOverlay = () => {
-  const { active } = useDndContext();
+const CustomDragOverlay: React.FC<{ data: ActivePayload }> = ({ data }) => {
   const rank = useStore(selectActiveRank);
-  if (!active?.data.current || !rank) return null;
-
-  const data = active.data.current;
+  if (!rank) return null;
 
   if (data.type === DRAG_TYPE.TIER_ROW) {
     return (
@@ -206,69 +212,46 @@ const pointerOf = (event: Event | null): { x: number; y: number } | null => {
     : null;
 };
 
-const DragPreview: React.FC = () => {
-  const { active, activatorEvent } = useDndContext();
+const DragPreview: React.FC<{
+  /** Captured at drag start so the ghost outlives its source. */
+  payload: ActivePayload | null;
+  start: { x: number; y: number } | null;
+}> = ({ payload, start }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const activeData = active?.data.current as
-    { isRow?: boolean; index?: number } | undefined;
-  const isRow = !!activeData?.isRow;
-  const rowIndex = activeData?.index;
+  const isRow = !!payload?.isRow;
 
   useEffect(() => {
-    if (!active) return;
+    if (!payload) return;
     const node = ref.current;
     if (!node) return;
 
-    const start = pointerOf(activatorEvent as Event | null);
-    const initial = active.rect.current.initial;
-    let origin = initial ? { left: initial.left, top: initial.top } : null;
-
-    if (isRow && typeof rowIndex === "number") {
+    /* A row ghost keeps its offset from the pointer; a poster is centred. */
+    let offset = { x: 0, y: 0 };
+    if (payload.isRow && typeof payload.index === "number") {
       const source = document.querySelector<HTMLElement>(
-        `[data-list-row="${rowIndex}"]`,
+        `[data-list-row="${payload.index}"]`,
       );
-      if (source) {
-        const rect = source.getBoundingClientRect();
-        origin = { left: rect.left, top: rect.top };
-      }
+      if (!source) return;
+      const rect = source.getBoundingClientRect();
+      if (start) offset = { x: rect.left - start.x, y: rect.top - start.y };
     }
 
-    const place = (left: number, top: number) => {
-      node.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    const place = (x: number, y: number) => {
+      node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       node.style.opacity = "1";
     };
 
-    if (isRow) {
-      if (!origin) return;
-      const base = origin;
-      place(base.left, base.top);
+    /* The real pointer, not dnd-kit's scroll-compensated delta. */
+    const onMove = (event: PointerEvent) =>
+      place(event.clientX + offset.x, event.clientY + offset.y);
 
-      if (!start) return;
-      const onMove = (event: PointerEvent) =>
-        place(
-          base.left + event.clientX - start.x,
-          base.top + event.clientY - start.y,
-        );
-      window.addEventListener("pointermove", onMove, { passive: true });
-      return () => window.removeEventListener("pointermove", onMove);
-    }
+    if (start) place(start.x + offset.x, start.y + offset.y);
 
-    const anchor =
-      start ??
-      (initial
-        ? {
-            x: initial.left + initial.width / 2,
-            y: initial.top + initial.height / 2,
-          }
-        : null);
-    if (anchor) place(anchor.x, anchor.y);
-
-    const onMove = (event: PointerEvent) => place(event.clientX, event.clientY);
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
-  }, [active, activatorEvent, isRow, rowIndex]);
+  }, [payload, start, isRow]);
 
-  if (!active?.data.current) return null;
+  if (!payload) return null;
 
   return createPortal(
     <div
@@ -277,7 +260,7 @@ const DragPreview: React.FC = () => {
       className="pointer-events-none fixed top-0 left-0 z-9999 opacity-0 will-change-transform"
     >
       <div className={isRow ? "" : "-translate-x-1/2 -translate-y-1/2"}>
-        <CustomDragOverlay />
+        <CustomDragOverlay data={payload} />
       </div>
     </div>,
     document.body,
@@ -293,7 +276,14 @@ interface ActivePayload {
   imageSrc?: string;
   /** Catalogue facts travelling with a search result. */
   meta?: ImageMeta;
+  /** The frame the ghost wears: the board's config, or a card's own 3:4. */
+  aspectRatio?: string;
+  width?: number;
   isRow?: boolean;
+  /** Tier row label paint. */
+  label?: string;
+  color?: string;
+  textColor?: string;
 }
 
 interface OverPayload {
@@ -466,6 +456,8 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
 }) => {
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const dragPoint = useRef<{ x: number; y: number } | null>(null);
+  /* dnd-kit drops a payload when its node unmounts; a collapsing dock does. */
+  const dragPayload = useRef<ActivePayload | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const resolveOver = useCallback(() => {
@@ -477,7 +469,9 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
   useEffect(() => {
     if (!isDragging) return;
     const onPointerMove = (event: PointerEvent) => {
-      dragPoint.current = { x: event.clientX, y: event.clientY };
+      const point = { x: event.clientX, y: event.clientY };
+      dragPoint.current = point;
+      setDragPoint(point);
       resolveOver();
     };
     window.addEventListener("pointermove", onPointerMove, {
@@ -492,6 +486,54 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
       window.removeEventListener("pointermove", onPointerMove, true);
       window.removeEventListener("scroll", resolveOver, true);
     };
+  }, [isDragging, resolveOver]);
+
+  /* dnd-kit only scrolls the drag source's ancestors, and the dock is fixed. */
+  useEffect(() => {
+    if (!isDragging) return;
+    const type = dragPayload.current?.type;
+    if (type !== DRAG_TYPE.INBOX_ITEM && type !== DRAG_TYPE.SEARCH_ITEM) return;
+
+    const scroller = document.querySelector<HTMLElement>("[data-app-scroller]");
+    if (!scroller) return;
+
+    let frame = 0;
+    const step = () => {
+      frame = window.requestAnimationFrame(step);
+      const point = dragPoint.current;
+      if (!point) return;
+
+      const rect = scroller.getBoundingClientRect();
+      const band = Math.min(EDGE_SCROLL_BAND, rect.height / 3);
+      let dy = 0;
+
+      if (point.y < rect.top + band) {
+        dy = -EDGE_SCROLL_STEP * edgePull(rect.top + band - point.y, band);
+      } else if (point.y > rect.bottom - band) {
+        dy = EDGE_SCROLL_STEP * edgePull(point.y - (rect.bottom - band), band);
+      }
+      if (!dy) return;
+
+      /* Hovering the dock is a decision to drop there, not to scroll. */
+      const dock = document.querySelector<HTMLElement>("[data-dock-surface]");
+      if (dock) {
+        const box = dock.getBoundingClientRect();
+        if (
+          point.x >= box.left &&
+          point.x <= box.right &&
+          point.y >= box.top &&
+          point.y <= box.bottom
+        )
+          return;
+      }
+
+      const before = scroller.scrollTop;
+      scroller.scrollTop = before + dy;
+      if (scroller.scrollTop !== before) resolveOver();
+    };
+
+    frame = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frame);
   }, [isDragging, resolveOver]);
 
   const mouseSensor = useSensor(MouseSensor, {
@@ -524,6 +566,8 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
     const start = pointerOf(event.activatorEvent as Event | null);
     dragStart.current = start;
     dragPoint.current = start;
+    dragPayload.current = (event.active.data.current as ActivePayload) ?? null;
+    setDragPoint(start);
     setIsDragging(true);
   }, []);
 
@@ -532,23 +576,29 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
     useDragState.getState().endDrag();
     setIsDragging(false);
 
-    const { active, over } = event;
+    const { over } = event;
     const start = dragStart.current;
     const point = dragPoint.current ?? start;
-    const activePayload = active.data.current as ActivePayload | undefined;
-    const overPayload = over?.data.current as OverPayload | undefined;
+    const activePayload = dragPayload.current;
+    const overData = over?.data.current as OverPayload | undefined;
 
-    /* Read before the cache is dropped, so a landing pulse still lands. */
+    /* Read before the cache is dropped so the landing pulse still lands. A
+       parked pointer that only scrolled never re-ran dnd-kit's collisions. */
+    const cached = point ? cellAtPoint(point.x, point.y) : null;
     const droppedCell =
-      point && overPayload?.cells ? cellAtPoint(point.x, point.y) : null;
+      cached && (overData ? overData.cells : true) ? cached : null;
+    const overPayload: OverPayload | undefined =
+      overData ??
+      (droppedCell ? { type: DROP_TYPE.CELL, cells: true } : undefined);
     dragStart.current = null;
     dragPoint.current = null;
+    dragPayload.current = null;
+    setDragPoint(null);
     useCellDrop.getState().release();
 
-    if (!over || !overPayload) return;
+    if (!overPayload) return;
 
-    /* A press that never really moved is a click, not a drop. Measured from the
-       pointer rather than from `delta`, which scrolling inflates. */
+    /* A press that never moved is a click, not a drop. */
     if (
       !start ||
       !point ||
@@ -556,8 +606,7 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
     )
       return;
 
-    /* A surface answers with whatever its geometry found there, so the handlers
-       keep seeing a plain `index` — and a tier label reports itself as a row. */
+    /* Surfaces report what their geometry found; a tier label is a row. */
     const overTarget: OverPayload = overPayload.cells
       ? { ...overPayload, ...droppedCell?.cell.target }
       : overPayload;
@@ -567,7 +616,9 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
     if (!handler.silent) {
       useDragState
         .getState()
-        .setLastDrop(droppedCell?.cell.pulseId ?? String(over.id));
+        .setLastDrop(
+          droppedCell?.cell.pulseId ?? (over ? String(over.id) : ""),
+        );
     }
 
     if (
@@ -590,6 +641,8 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
     setIsDragging(false);
     dragStart.current = null;
     dragPoint.current = null;
+    dragPayload.current = null;
+    setDragPoint(null);
     useCellDrop.getState().release();
   }, []);
 
@@ -602,7 +655,7 @@ export const DragDropProvider: React.FC<{ children: ReactNode }> = ({
       onDragCancel={handleDragCancel}
     >
       {children}
-      <DragPreview />
+      <DragPreview payload={dragPayload.current} start={dragStart.current} />
     </DndContext>
   );
 };

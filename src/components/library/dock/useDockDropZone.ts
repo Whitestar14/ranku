@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useDndMonitor, useDroppable } from "@dnd-kit/core";
+import { useDroppable } from "@dnd-kit/core";
+import { subscribeDragPoint } from "@/state/dragState";
 
-/**
- * How long the pointer must dwell over a collapsed dock before it springs open,
- * mirroring Apple's spring-loading behaviour. A short dwell keeps a drag that
- * merely passes over the dock from popping it open.
- */
+/** Dwell before a collapsed dock springs open. */
 const SPRING_LOAD_DELAY = 400;
 
 interface DockDropZoneOptions {
@@ -16,8 +13,8 @@ interface DockDropZoneOptions {
 }
 
 /**
- * Makes the dock a drop target, highlights it during a drag, spring-loads it
- * open on dwell, and collapses it again once a dock item is dragged clear.
+ * The dock as a drop target: highlight, spring-load on dwell, collapse on
+ * leave — all from the pointer the drag provider publishes.
  */
 export function useDockDropZone({
   isExpanded,
@@ -25,7 +22,7 @@ export function useDockDropZone({
   isDraggingFromDock,
   autoCloseOnDragDesktop,
 }: DockDropZoneOptions) {
-  /** True when a drag is hovering the dock — the pre-drop highlight. */
+  /** A drag is hovering the dock. */
   const [isDockHot, setIsDockHot] = useState(false);
 
   const { isOver: isDndOver, setNodeRef: setDroppableRef } = useDroppable({
@@ -34,19 +31,30 @@ export function useDockDropZone({
   });
 
   const dockRef = useRef<HTMLDivElement>(null);
-  const isDraggingFromDockRef = useRef(isDraggingFromDock);
   const timers = useRef<{ expand?: number }>({});
 
-  useEffect(() => {
-    isDraggingFromDockRef.current = isDraggingFromDock;
-  }, [isDraggingFromDock]);
+  const latest = useRef({
+    isExpanded,
+    setIsExpanded,
+    isDraggingFromDock,
+    autoCloseOnDragDesktop,
+  });
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(timers.current.expand);
-    },
+  useEffect(() => {
+    latest.current = {
+      isExpanded,
+      setIsExpanded,
+      isDraggingFromDock,
+      autoCloseOnDragDesktop,
+    };
+  }, [isExpanded, setIsExpanded, isDraggingFromDock, autoCloseOnDragDesktop]);
+
+  const clearExpandTimer = useCallback(
+    () => window.clearTimeout(timers.current.expand),
     [],
   );
+
+  useEffect(() => clearExpandTimer, [clearExpandTimer]);
 
   const setDockRefs = useCallback(
     (node: HTMLDivElement | null) => {
@@ -56,66 +64,50 @@ export function useDockDropZone({
     [setDroppableRef],
   );
 
-  /** Dock bounds, measured once per drag instead of per pointer move. */
-  const dockRectRef = useRef<DOMRect | null>(null);
+  useEffect(
+    () =>
+      subscribeDragPoint((point) => {
+        const {
+          isExpanded: open,
+          setIsExpanded: setOpen,
+          isDraggingFromDock: fromDock,
+          autoCloseOnDragDesktop: autoClose,
+        } = latest.current;
 
-  const clearExpandTimer = () => window.clearTimeout(timers.current.expand);
-
-  useDndMonitor({
-    onDragStart() {
-      setIsDockHot(false);
-      dockRectRef.current = dockRef.current?.getBoundingClientRect() ?? null;
-    },
-    onDragMove(event) {
-      const rect = dockRectRef.current;
-      const translated = event.active.rect.current.translated;
-      if (!rect || !translated) return;
-
-      // The dragged node's centre stands in for the pointer, which dnd-kit does
-      // not expose on drag-move.
-      const cx = translated.left + translated.width / 2;
-      const cy = translated.top + translated.height / 2;
-      const inside =
-        cx >= rect.left &&
-        cx <= rect.right &&
-        cy >= rect.top &&
-        cy <= rect.bottom;
-
-      setIsDockHot(inside);
-      clearExpandTimer();
-
-      if (inside) {
-        // Spring-load: a collapsed dock opens after a dwell so it can accept the
-        // drop instead of silently rejecting it.
-        if (!isExpanded) {
-          timers.current.expand = window.setTimeout(
-            () => setIsExpanded(true),
-            SPRING_LOAD_DELAY,
-          );
+        if (!point) {
+          setIsDockHot(false);
+          clearExpandTimer();
+          return;
         }
-        return;
-      }
 
-      const isMobile = window.innerWidth < 768;
-      if (
-        isExpanded &&
-        isDraggingFromDockRef.current &&
-        (isMobile || autoCloseOnDragDesktop)
-      ) {
-        setIsExpanded(false);
-      }
-    },
-    onDragEnd() {
-      setIsDockHot(false);
-      dockRectRef.current = null;
-      clearExpandTimer();
-    },
-    onDragCancel() {
-      setIsDockHot(false);
-      dockRectRef.current = null;
-      clearExpandTimer();
-    },
-  });
+        const rect = dockRef.current?.getBoundingClientRect();
+        if (!rect) return;
+
+        const inside =
+          point.x >= rect.left &&
+          point.x <= rect.right &&
+          point.y >= rect.top &&
+          point.y <= rect.bottom;
+
+        setIsDockHot(inside);
+        clearExpandTimer();
+
+        if (inside) {
+          // Spring-load: open on dwell so the drop is accepted.
+          if (!open) {
+            timers.current.expand = window.setTimeout(
+              () => setOpen(true),
+              SPRING_LOAD_DELAY,
+            );
+          }
+          return;
+        }
+
+        const isMobile = window.innerWidth < 768;
+        if (open && fromDock && (isMobile || autoClose)) setOpen(false);
+      }),
+    [clearExpandTimer],
+  );
 
   return { isDockHot, isDndOver, setDockRefs };
 }

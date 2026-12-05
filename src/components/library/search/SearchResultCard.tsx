@@ -6,6 +6,7 @@ import { useIsDragging } from "@/state/dragState";
 import { cn } from "@/utils";
 import {
   MEDIA_CARD,
+  MEDIA_CARD_ASPECT,
   MEDIA_CARD_DRAGGING,
   MEDIA_CARD_HOVER,
 } from "../mediaCard";
@@ -30,7 +31,12 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = React.memo(
     const draggingAny = useIsDragging();
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
       id: `search-${item.id}`,
-      data: { type: "search-item", imageSrc: item.imageUrl, meta },
+      data: {
+        type: "search-item",
+        imageSrc: item.imageUrl,
+        meta,
+        aspectRatio: MEDIA_CARD_ASPECT,
+      },
     });
 
     return (

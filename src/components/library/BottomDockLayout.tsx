@@ -92,6 +92,7 @@ export const BottomDockLayout: React.FC<{
 
       <div
         ref={setDockRefs}
+        data-dock-surface=""
         className={`squircle relative flex flex-col overflow-hidden overscroll-contain ${open ? "material-thick" : "material-thin material-lit drop-shadow-surface-elevated-deep drop-shadow-xl"} ${isDropActive ? "dock-drop-active" : isDockHot ? "dock-drop-hot" : ""} `}
         style={{
           width: open ? "100%" : "clamp(220px, calc(100vw - 120px), 310px)",
