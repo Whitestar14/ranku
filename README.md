@@ -78,7 +78,7 @@ This is definitely not intended behavior and is likely caused by caching issues 
 
 I didn't like the original candidate "anigrid" -- which is just the token magic identifier ("ani") + the product ("rank") -- because it sounded generic and also a bit misleading for what was increasingly becoming more than just a basic app for ranking with grids. A quick google search for "rankr" -- the first candidate I considered after -- informed me that the name, and every other name related to "ranks" or "grids" was likely already used by a database search service or a CRM. I wanted a name that made it immediately recognizable what the project was and what demographic it was tailored for, so I wanted to at least keep "rank" in the final name.
 
-Then I reached out and realized that if you add a "u", "-pai" or "-sama" to any word, it turns it Japanese. So that's what I did.
+Then I reached out and realized that if you add a "u", "ota-" or "-senpai" to any word, it turns it Japanese. So that's what I did.
 
 ## Contributions
 

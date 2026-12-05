@@ -17,30 +17,21 @@ export interface ModalProps {
   footer?: React.ReactNode;
   /** Rows and bars that draw their own dividers and padding. */
   footerFlush?: boolean;
-  /**
-   * `action` is the compact alert/sheet used for confirmations. It is narrower,
-   * keeps its title inside the body instead of a raised header, and its footer
-   * is always flush so the actions read as one block.
-   */
+  /** The compact alert/sheet used for confirmations. */
   variant?: "panel" | "action";
   /** Compact alerts can share the panel's own entrance. */
   ariaLabel?: string;
   className?: string;
   contentClassName?: string;
+  /** The content owns its scrolling — a pinned block above a list, say. */
+  contentScroll?: boolean;
   headerAction?: React.ReactNode;
   /** A control on the header's left corner, opposite the Done affordance. */
   headerLeading?: React.ReactNode;
-  /**
-   * The standard sheet dismissal: a ghost "Done" in the header's right corner.
-   * Projects, Shortcuts and Settings all end this way, so they say so here
-   * rather than each composing the same button.
-   */
+  /** The standard ghost "Done" in the header's right corner. */
   onDone?: () => void;
   showClose?: boolean;
-  /**
-   * Identity on the app's modal stack. A modal opened while another is open
-   * sits above it, and the one below returns when it closes.
-   */
+  /** Identity on the app's modal stack. */
   modalKey?: string;
 }
 
@@ -56,6 +47,7 @@ export const Modal: React.FC<ModalProps> = ({
   ariaLabel,
   className,
   contentClassName,
+  contentScroll = true,
   headerAction,
   headerLeading,
   onDone,
@@ -128,9 +120,7 @@ export const Modal: React.FC<ModalProps> = ({
   return createPortal(
     <AnimatePresence>
       {visible && (
-        /* The direct child of AnimatePresence must be the motion element;
-           otherwise the shell unmounts immediately and the panel's exit never
-           gets a frame to run. */
+        /* The shell must be the direct child, or the panel's exit never runs. */
         <motion.div
           key="modal-shell"
           className="z-modal fixed inset-0 flex items-center justify-center overflow-hidden p-4 sm:p-6"
@@ -223,7 +213,8 @@ export const Modal: React.FC<ModalProps> = ({
               <div
                 className={cn(
                   isAction ? "px-5 pb-4" : "px-5 py-4",
-                  "scrollbar-ios overflow-y-auto",
+                  "min-h-0",
+                  contentScroll && "scrollbar-ios overflow-y-auto",
                   contentClassName,
                 )}
               >
